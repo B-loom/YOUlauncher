@@ -30,6 +30,12 @@ if (Test-Path "$root\target\release\youlauncher-multi.exe") {
         Copy-Item "$root\engine-server\valence\LICENSE.txt", "$root\engine-server\NOTICE-YOULAUNCHER.md" "$out\licences\valence"
     }
 } else { Write-Warning "youlauncher-multi.exe absent : lance packaging\build-multi.ps1" }
+# RustCraft (packaging\build-rustcraft.ps1): its folder, which holds its LICENSE. Its license
+# allows sharing a modified build only with its source public (the youlauncher-fixes branch).
+if (Test-Path "$root\target\release\rustcraft\rustcraft.exe") {
+    Copy-Item -Recurse "$root\target\release\rustcraft" "$out\rustcraft"
+    Write-Warning "RustCraft inclus : avant de partager ce zip, publie le code de la branche youlauncher-fixes (licence RustCraft)."
+} else { Write-Warning "RustCraft absent : lance packaging\build-rustcraft.ps1" }
 Copy-Item "$root\README.md", "$root\LICENSE", "$root\CHANGELOG.md" $out
 Set-Content -Path (Join-Path $out 'portable.txt') -Value 'Ce fichier active le mode portable : les données de YOUlauncher sont rangées dans le dossier data\ à côté de YOUlauncher.exe.' -Encoding utf8
 

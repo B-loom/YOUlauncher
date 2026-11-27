@@ -196,6 +196,8 @@ pub struct Session {
     pub access_token: String,
     pub user_type: &'static str,
     pub client_id: String,
+    /// When `access_token` expires (Unix seconds); 0 without a Microsoft token.
+    pub expires_at: i64,
 }
 
 impl std::fmt::Debug for Session {
@@ -206,7 +208,7 @@ impl std::fmt::Debug for Session {
 
 /// An unauthenticated local session (Horizon's account-free single player).
 pub fn local_session(name: &str) -> Session {
-    Session { name: name.to_string(), uuid: offline_uuid(name), access_token: "0".into(), user_type: "legacy", client_id: String::new() }
+    Session { name: name.to_string(), uuid: offline_uuid(name), access_token: "0".into(), user_type: "legacy", client_id: String::new(), expires_at: 0 }
 }
 
 /// A session for the account, renewing the Minecraft token when it expires within 10 minutes.
@@ -218,6 +220,7 @@ pub async fn session(core: &Core, account: &Account) -> Result<Session> {
             access_token: "0".into(),
             user_type: "legacy",
             client_id: String::new(),
+            expires_at: 0,
         });
     }
     let id = client_id(core)?;
@@ -234,7 +237,7 @@ pub async fn session(core: &Core, account: &Account) -> Result<Session> {
             (token, renewed)
         }
     };
-    Ok(Session { name: account.name, uuid: account.uuid, access_token: token, user_type: "msa", client_id: id })
+    Ok(Session { name: account.name, uuid: account.uuid, access_token: token, user_type: "msa", client_id: id, expires_at: account.token_expires_at })
 }
 
 /// Renews a Microsoft account now (name and skin included).

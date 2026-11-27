@@ -30,6 +30,8 @@ pub enum Engine {
     Rust189,
     /// Real multiplayer client in Rust (Leafish), 1.7.10 to 1.16.5, no JVM.
     RustMulti,
+    /// RustCraft, a third-party Minecraft 1.8.9 client in Rust (`crate::rustcraft`), no JVM.
+    RustCraft,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -116,6 +118,15 @@ impl Instance {
         Instance { engine: Engine::RustMulti, ..Instance::new(name, minecraft, None) }
     }
 
+    /// A RustCraft 1.8.9 instance.
+    pub fn new_rustcraft(name: &str) -> Instance {
+        Instance { engine: Engine::RustCraft, ..Instance::new(name, crate::rustcraft::VERSION, None) }
+    }
+
+    pub fn is_rustcraft(&self) -> bool {
+        self.engine == Engine::RustCraft
+    }
+
     pub fn is_rust189(&self) -> bool {
         self.engine == Engine::Rust189
     }
@@ -132,7 +143,7 @@ impl Instance {
     pub fn horizon_build(&self) -> Option<&str> {
         match &self.engine {
             Engine::Horizon { build } => Some(build),
-            Engine::Java | Engine::Rust189 | Engine::RustMulti => None,
+            Engine::Java | Engine::Rust189 | Engine::RustMulti | Engine::RustCraft => None,
         }
     }
 
@@ -150,6 +161,9 @@ impl Instance {
         }
         if self.is_multi() {
             return "Rust multijoueur".into();
+        }
+        if self.is_rustcraft() {
+            return "RustCraft 1.8.9".into();
         }
         if self.horizon_build().is_some() {
             return if self.servers.is_some() { "moteur Rust 26.3".into() } else { "Rust 26.3".into() };

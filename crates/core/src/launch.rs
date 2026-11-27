@@ -6,6 +6,7 @@ use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
@@ -27,6 +28,8 @@ pub struct RunningGame {
     child: Mutex<Child>,
     log: Mutex<VecDeque<String>>,
     exit: Mutex<Option<String>>,
+    /// Exited with an error code (a crash, as opposed to the player closing the game).
+    failed: AtomicBool,
 }
 
 impl RunningGame {
@@ -36,6 +39,7 @@ impl RunningGame {
             Ok(Some(status)) => {
                 let mut exit = self.exit.lock().expect("exit lock");
                 if exit.is_none() {
+                    self.failed.store(!status.success(), Ordering::Relaxed);
                     *exit = Some(match status.code() {
                         Some(0) => "Jeu fermé normalement".into(),
                         Some(c) => format!("Le jeu s'est arrêté avec le code {c}"),
@@ -50,6 +54,15 @@ impl RunningGame {
     }
     pub fn exit_message(&self) -> Option<String> {
         self.exit.lock().expect("exit lock").clone()
+    }
+    /// Whether the game has exited with an error code.
+    pub fn failed(&self) -> bool {
+        !self.is_running() && self.failed.load(Ordering::Relaxed)
+    }
+    /// The last `n` lines of the game's output.
+    pub fn log_tail(&self, n: usize) -> Vec<String> {
+        let log = self.log.lock().expect("log lock");
+        log.iter().skip(log.len().saturating_sub(n)).cloned().collect()
     }
     pub fn kill(&self) -> Result<()> {
         self.child.lock().expect("child lock").kill().context("Impossible d'arrêter le jeu")
@@ -86,6 +99,11 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
     }
     if inst.is_multi() {
         let game = crate::multi::launch(core, job, inst, session, opts).await?;
+        core.games.lock().expect("games lock").push(game.clone());
+        return Ok(game);
+    }
+    if inst.is_rustcraft() {
+        let game = crate::rustcraft::launch(core, job, inst, session, opts).await?;
         core.games.lock().expect("games lock").push(game.clone());
         return Ok(game);
     }
@@ -299,6 +317,7 @@ pub(crate) fn spawn(core: &Arc<Core>, inst: &Instance, mut cmd: Command, s: Spaw
         child: Mutex::new(child),
         log: Mutex::new(VecDeque::new()),
         exit: Mutex::new(None),
+        failed: AtomicBool::new(false),
     });
     for line in s.header {
         game.push(line);

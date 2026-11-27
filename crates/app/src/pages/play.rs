@@ -35,6 +35,8 @@ pub struct NewInstance {
     pub multi: bool,
     /// The Rust 26.3 engine on Minecraft 1.8.9 servers (`horizon` holds its build).
     pub servers_1_8: bool,
+    /// RustCraft, a third-party Minecraft 1.8.9 client in Rust.
+    pub rustcraft: bool,
 }
 
 impl NewInstance {
@@ -52,9 +54,13 @@ impl NewInstance {
             rust189: false,
             multi: false,
             servers_1_8: false,
+            rustcraft: false,
         }
     }
     fn default_name(&self) -> String {
+        if self.rustcraft {
+            return "RustCraft 1.8.9".into();
+        }
         if self.servers_1_8 {
             return "Rust 1.8.9".into();
         }
@@ -108,6 +114,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     }
                 });
             });
+            // A crash: the end of its output, so the cause shows without opening the log.
+            if game.failed() {
+                ui.add_space(4.0);
+                for line in game.log_tail(8) {
+                    ui.label(RichText::new(line).monospace().small().color(theme::DANGER));
+                }
+            }
         });
         ui.add_space(10.0);
     }
@@ -216,6 +229,11 @@ pub fn engine_badge(ui: &mut egui::Ui, inst: &Instance) {
     if inst.is_multi() {
         theme::badge(ui, "Rust natif · sans JVM · serveurs", theme::SUCCESS)
             .on_hover_text(if inst.minecraft == "1.19.2" { "Client Minecraft 1.19.2 écrit en Rust (Leafish) : menu titre, Solo (monde Rust de YOUlauncher, créatif) et vrais serveurs 1.19.2." } else { "Client Minecraft écrit en Rust (Leafish) : rejoint les vrais serveurs de cette version. Pas de solo." });
+    } else if inst.is_rustcraft() {
+        let version = youlauncher_core::rustcraft::installed_version().unwrap_or_else(|| "non compilé".into());
+        theme::badge(ui, "Rust natif · sans JVM · RustCraft", theme::SUCCESS).on_hover_text(format!(
+            "RustCraft ({version}) : client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale). Ton compte Microsoft et la 1.8.9 officielle téléchargée par YOUlauncher."
+        ));
     } else if inst.is_rust189() {
         theme::badge(ui, "Rust natif · sans JVM · prototype", theme::SUCCESS)
             .on_hover_text("Minecraft 1.8.9 réécrit en Rust par YOUlauncher : solo, mode créatif. Pas encore de mobs, survie, redstone ni multijoueur.");
@@ -331,8 +349,8 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
             ui.label("Moteur");
             ui.vertical(|ui| {
                 // 0 = Java Edition, 1 = Rust 26.3, 2 = Rust 1.8.9 solo, 3 = Rust multiplayer client,
-                // 4 = the Rust 26.3 engine on 1.8.9 servers.
-                let before = if n.servers_1_8 { 4 } else if n.multi { 3 } else if n.rust189 { 2 } else if n.horizon.is_some() { 1 } else { 0 };
+                // 4 = the Rust 26.3 engine on 1.8.9 servers, 5 = RustCraft 1.8.9.
+                let before = if n.rustcraft { 5 } else if n.servers_1_8 { 4 } else if n.multi { 3 } else if n.rust189 { 2 } else if n.horizon.is_some() { 1 } else { 0 };
                 let mut engine = before;
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut engine, 0, "Java Edition (JVM)");
@@ -342,11 +360,13 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                 ui.horizontal(|ui| {
                     ui.selectable_value(&mut engine, 3, "Rust 1.19.2 et serveurs (Leafish)");
                     ui.selectable_value(&mut engine, 2, "Rust 1.8.9 solo (prototype)");
+                    ui.selectable_value(&mut engine, 5, "RustCraft 1.8.9");
                 });
                 if engine != before {
                     n.rust189 = engine == 2;
                     n.multi = engine == 3;
                     n.servers_1_8 = engine == 4;
+                    n.rustcraft = engine == 5;
                     n.horizon = if engine == 1 || engine == 4 { builds.first().map(|b| b.id.clone()).or(Some(String::new())) } else { None };
                     match engine {
                         1 | 4 => {
@@ -355,12 +375,14 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                             }
                         }
                         2 => n.minecraft = "1.8.9".into(),
+                        5 => n.minecraft = youlauncher_core::rustcraft::VERSION.into(),
                         3 => n.minecraft = "1.19.2".into(),
                         _ => {}
                     }
                     n.loader = None;
                 }
                 ui.label(theme::small(match engine {
+                    5 => "RustCraft, un client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale), sans JVM : menus, serveurs 1.8.9 (Hypixel, etc.). YOUlauncher télécharge la 1.8.9 officielle et lui transmet ton compte Microsoft.",
                     4 => "Le moteur Rust 26.3 de YOUlauncher (ses graphismes, menus et sons) sur les vrais serveurs Minecraft 1.8.9 (Hypixel, etc.), sans JVM : le moteur traduit lui-même le protocole 1.8.9. Ton compte Microsoft pour les serveurs en ligne. Le solo reste un monde 26.3.",
                     1 => "Moteur Rust de YOUlauncher : sans JVM pendant le jeu. Une seule version (26.3), mods natifs uniquement.",
                     2 => "Minecraft 1.8.9 réécrit en Rust par YOUlauncher : sans JVM. Prototype : solo en mode créatif, construire et explorer (pas encore de mobs, survie, redstone ni multijoueur). Mondes compatibles 1.8.9.",
@@ -383,6 +405,32 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                     ui.label(RichText::new("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe.").color(theme::WARNING));
                     ui.end_row();
                 }
+                return;
+            }
+
+            if n.rustcraft {
+                ui.label("Version");
+                ui.label(RichText::new("Minecraft 1.8.9").strong());
+                ui.end_row();
+                ui.label("RustCraft");
+                match youlauncher_core::rustcraft::installed_version() {
+                    Some(v) if youlauncher_core::rustcraft::available() => {
+                        ui.label(v);
+                    }
+                    _ if youlauncher_core::rustcraft::available() => {
+                        ui.label(theme::muted("compilé (version inconnue)"));
+                    }
+                    _ => {
+                        ui.label(
+                            RichText::new(format!(
+                                "Non compilé : {} introuvable. Lance packaging\\build-rustcraft.ps1.",
+                                youlauncher_core::rustcraft::exe().display()
+                            ))
+                            .color(theme::WARNING),
+                        );
+                    }
+                }
+                ui.end_row();
                 return;
             }
 
@@ -483,7 +531,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
             }
         });
         ui.add_space(6.0);
-        if n.horizon.is_none() && !n.rust189 && !n.multi {
+        if n.horizon.is_none() && !n.rust189 && !n.multi && !n.rustcraft {
             ui.label(theme::small("Forge et NeoForge arrivent en 0.2."));
         }
         if !n.name_touched {
@@ -492,6 +540,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         ui.add_space(12.0);
         let engine_ready = match &n.horizon {
             _ if n.multi => youlauncher_core::multi::available(),
+            _ if n.rustcraft => youlauncher_core::rustcraft::available(),
             _ if n.rust189 => youlauncher_core::rust189::available(),
             Some(id) => builds.iter().any(|b| &b.id == id),
             None => n.loader.is_none() || !n.loader_version.is_empty(),
@@ -509,6 +558,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
     if create {
         let new = match &n.horizon {
             _ if n.multi => Instance::new_multi(&n.name, &n.minecraft),
+            _ if n.rustcraft => Instance::new_rustcraft(&n.name),
             _ if n.rust189 => Instance::new_rust189(&n.name),
             Some(build) if n.servers_1_8 => Instance::new_horizon_1_8(&n.name, &n.minecraft, build),
             Some(build) => Instance::new_horizon(&n.name, &n.minecraft, build),

@@ -1,0 +1,78 @@
+{
+  "project": "YOUlauncher",
+  "version": "0.7.0",
+  "updated": "2026-11-27",
+  "summary": "Launcher Minecraft natif en Rust (interface egui, moteur Tokio). Lance Minecraft: Java Edition (JVM) et plusieurs moteurs Rust natifs, chacun dans une instance indépendante.",
+  "repository": {
+    "path": "D:\\Projet\\Minecraft\\YOUlauncher",
+    "git": "dépôt créé le 2026-11-27 (commit initial = état 0.7.0 avant intégration RustCraft)",
+    "branches": {
+      "main": "état initial",
+      "rustcraft-integration": "intégration de RustCraft 1.8.9"
+    }
+  },
+  "architecture": {
+    "workspace": "Cargo.toml : crates/core, crates/app, crates/rust189 ; engine/, engine-multi/, engine-server/ ont leur propre workspace (exclus)",
+    "crates/core": "youlauncher-core : versions, téléchargements vérifiés, Java, comptes, instances, lancement (aucune UI)",
+    "crates/app": "youlauncher (YOUlauncher.exe) : interface egui ; pages/play.rs = instances, création, journal",
+    "crates/rust189": "youlauncher-189.exe : prototype Minecraft 1.8.9 en Rust écrit par YOUlauncher",
+    "engine/": "Horizon (Minecraft 26.3 en Rust, tiers, LGPL-3.0)",
+    "engine-multi/": "Leafish (client Rust 1.7.10 à 1.19.2, tiers, MIT/Apache-2.0)",
+    "engine-server/": "serveur 1.19.2 sur Valence (tiers, MIT)"
+  },
+  "key_files": {
+    "crates/core/src/instance.rs": "Instance, enum Engine (Java, Horizon, Rust189, RustMulti, RustCraft)",
+    "crates/core/src/launch.rs": "launch() : aiguillage par moteur ; spawn() : processus, journal, masquage du jeton, temps de jeu",
+    "crates/core/src/accounts.rs": "comptes Microsoft/hors ligne ; Session (nom, uuid, jeton, expires_at)",
+    "crates/core/src/install.rs": "install_vanilla() : JSON de version, jar, index et objets d'assets depuis Mojang, vérifiés par hash",
+    "crates/core/src/rustcraft.rs": "intégration RustCraft : dossier de jeu, session sur stdin, lancement",
+    "crates/core/src/multi.rs": "intégration Leafish (même schéma : exe à côté du launcher, session sur stdin)",
+    "crates/app/src/pages/play.rs": "création d'instance (choix du moteur), badges, carte du dernier jeu",
+    "packaging/build-rustcraft.ps1": "compile RustCraft depuis son clone et l'installe dans target\\release\\rustcraft",
+    "packaging/make-portable.ps1": "version portable (inclut rustcraft\\ s'il est compilé)"
+  },
+  "data": {
+    "root": "%APPDATA%\\YOUlauncher (ou YOULAUNCHER_HOME, ou data\\ en mode portable)",
+    "shared": "versions/, libraries/, assets/ (indexes, objects) : même disposition que .minecraft",
+    "instances": "instances/<id>/instance.json et instances/<id>/minecraft (dossier de jeu)",
+    "minecraft_dir": "%APPDATA%\\.minecraft n'est jamais modifié par YOUlauncher"
+  },
+  "rustcraft": {
+    "upstream": "https://github.com/RustCraftMC/RustCraft-Public",
+    "clone": "D:\\Projet\\Minecraft\\RustCraft",
+    "branch": "youlauncher-fixes",
+    "license": "RustCraft Noncommercial Source-Available License 1.0 : usage personnel non commercial ; une version modifiée distribuée doit avoir son code source public",
+    "runtime_layout": "RustCraft lit tout relativement à son dossier courant : assets/indexes/1.8.json, assets/objects/, assets/minecraft/ (ressources du jar), assets/fonts, mods/, options.json, servers.json, auth_accounts.json, logs/",
+    "install_dir": "<dossier de YOUlauncher.exe>\\rustcraft\\ (ou YOULAUNCHER_RUSTCRAFT_DIR) : rustcraft.exe, assets\\ propres à RustCraft, mods\\, LICENSE, version.txt",
+    "toolchain": "Rust stable-x86_64-pc-windows-gnu + WinLibs gcc 16.2/cmake/ninja (D:\\Projet\\Minecraft\\horizon-build\\tools\\mingw64) + Python 3 (shaderc)"
+  },
+  "decisions": [
+    {
+      "date": "2026-11-27",
+      "decision": "Le compte Microsoft passe à RustCraft sur l'entrée standard (--launcher-session, JSON nom/uuid/jeton/expiration), comme pour Leafish.",
+      "why": "RustCraft n'avait aucun moyen de recevoir un compte ; stdin évite la ligne de commande et le disque. Le compte n'est jamais écrit dans auth_accounts.json."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "Le launcher prépare le dossier de jeu de l'instance comme le README de RustCraft le décrit : objets d'assets en liens physiques vers le stock partagé (copie en secours), ressources extraites du jar 1.8.9 téléchargé par YOUlauncher, fichiers propres à RustCraft par-dessus.",
+      "why": "RustCraft code en dur le chemin relatif « assets » ; préparer le dossier évite de modifier tout son code. Les liens physiques évitent de dupliquer les sons."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "La 1.8.9 vient du système de téléchargement du launcher (manifeste Mojang, hash vérifiés), pas de .minecraft.",
+      "why": "Même chemin que les instances officielles ; .minecraft reste en lecture seule."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "Mise à jour de RustCraft : packaging\\build-rustcraft.ps1 -Update (git fetch + merge origin/main, puis rebuild). Le launcher affiche la version installée (version.txt).",
+      "why": "Compiler depuis l'interface demanderait toute la chaîne de compilation côté joueur ; le minimum demandé est d'afficher la version."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "« Rejoindre » un serveur depuis le launcher pré-remplit la connexion directe de RustCraft (RUSTCRAFT_SERVER).",
+      "why": "RustCraft n'a pas de connexion automatique au démarrage."
+    }
+  ],
+  "known_issues": "voir BUGS_RUSTCRAFT.md",
+  "todo": []
+}

@@ -354,6 +354,9 @@ impl App {
                     if inst.is_rust189() {
                         return youlauncher_core::rust189::prepare(&core, &job, verify).await.map(|_| ());
                     }
+                    if inst.is_rustcraft() {
+                        return youlauncher_core::rustcraft::prepare(&core, &job, verify).await.map(|_| ());
+                    }
                     match inst.horizon_build() {
                         // Horizon: its resources, prepared once from the player's Minecraft.
                         Some(id) => {
