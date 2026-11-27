@@ -100,6 +100,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
                         format!("[YOUlauncher] Joueur : {} (profil hors ligne : serveurs en mode hors ligne seulement)", session.name)
                     },
                 ],
+                on_exit: None,
             },
         )
     })

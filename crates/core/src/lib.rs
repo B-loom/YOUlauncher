@@ -7,6 +7,7 @@
 //! - [`java`]: detection and Mojang Java runtimes.
 //! - [`accounts`], [`microsoft`], [`secrets`]: Microsoft and offline profiles, token storage.
 //! - [`instance`], [`launch`]: independent game folders and starting the JVM.
+//! - [`local_server`]: Mojang's official server run locally for a solo world.
 //! - [`horizon`]: the Horizon engine (Minecraft in Rust): builds, preparation, native launch.
 //! - [`rustcraft`]: RustCraft, a third-party Minecraft 1.8.9 client in Rust, started natively.
 //! - [`modrinth`], [`mods`], [`mrpack`]: mod search, installation and modpacks.
@@ -22,6 +23,7 @@ pub mod instance;
 pub mod java;
 pub mod jobs;
 pub mod launch;
+pub mod local_server;
 pub mod loaders;
 pub mod manifest;
 pub mod microsoft;

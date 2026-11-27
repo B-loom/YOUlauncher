@@ -270,6 +270,7 @@ fn start(core: &Arc<Core>, inst: &Instance, v: &VersionJson, java: &Path, sessio
             secret: session.access_token.clone(),
             stdin: None,
             header: vec![format!("[YOUlauncher] Java : {}", java.display()), format!("[YOUlauncher] Dossier : {}", game_dir.display())],
+            on_exit: None,
         },
     )
 }
@@ -284,6 +285,8 @@ pub(crate) struct Spawn {
     /// Written to the game's standard input, then closed (Horizon's `--session-stdin`).
     pub stdin: Option<String>,
     pub header: Vec<String>,
+    /// Run once the game has exited (stopping the local server of a solo world).
+    pub on_exit: Option<Box<dyn FnOnce() + Send>>,
 }
 
 /// Starts a game process: output to the log view and `logs/youlauncher-latest.log`, play time
@@ -303,7 +306,16 @@ pub(crate) fn spawn(core: &Arc<Core>, inst: &Instance, mut cmd: Command, s: Spaw
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let mut child = cmd.spawn().with_context(|| format!("Impossible de démarrer {}", s.program.display()))?;
+    let mut on_exit = s.on_exit;
+    let mut child = match cmd.spawn() {
+        Ok(child) => child,
+        Err(e) => {
+            if let Some(f) = on_exit.take() {
+                f();
+            }
+            return Err(e).with_context(|| format!("Impossible de démarrer {}", s.program.display()));
+        }
+    };
     if let (Some(text), Some(mut stdin)) = (s.stdin, child.stdin.take()) {
         // Dropping stdin closes it, which tells the game the JSON is complete.
         stdin.write_all(text.as_bytes()).context("Impossible de transmettre la session au jeu")?;
@@ -353,6 +365,9 @@ pub(crate) fn spawn(core: &Arc<Core>, inst: &Instance, mut cmd: Command, s: Spaw
     std::thread::spawn(move || {
         while watch.is_running() {
             std::thread::sleep(std::time::Duration::from_secs(1));
+        }
+        if let Some(f) = on_exit {
+            f();
         }
         if let Ok(mut i) = instance::load(&dirs, &watch.instance_id) {
             i.play_time_secs += watch.started.elapsed().as_secs();

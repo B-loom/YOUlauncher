@@ -29,6 +29,9 @@ pub struct Settings {
     /// Azure application (client) ID used for Microsoft sign-in. See docs/microsoft-auth.md.
     pub msa_client_id: String,
     pub last_instance: Option<String>,
+    /// The player accepted the Minecraft EULA in the launcher (needed to run Mojang's server
+    /// for a solo world, see `local_server`).
+    pub minecraft_eula_accepted: bool,
 }
 
 impl Default for Settings {
@@ -50,6 +53,7 @@ impl Default for Settings {
             show_historical: false,
             msa_client_id: String::new(),
             last_instance: None,
+            minecraft_eula_accepted: false,
         }
     }
 }

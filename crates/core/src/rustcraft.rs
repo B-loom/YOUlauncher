@@ -22,7 +22,7 @@ use crate::jobs::Job;
 use crate::launch::{self, RunningGame, Spawn};
 use crate::paths::Dirs;
 use crate::version::VersionJson;
-use crate::{assets, install, util, Core};
+use crate::{assets, install, local_server, util, Core};
 
 pub const VERSION: &str = "1.8.9";
 /// The asset index RustCraft opens (`assets/indexes/1.8.json`, fixed in its code).
@@ -163,15 +163,34 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
             program.display()
         );
     }
-    prepare(core, job, Verify::Size).await?;
+    let v = prepare(core, job, Verify::Size).await?;
+    // Solo: Mojang's official 1.8.9 server, on this computer only, for the Singleplayer button.
+    let solo = if inst.solo {
+        if !core.settings().minecraft_eula_accepted {
+            bail!(
+                "Le monde solo utilise le serveur officiel de Mojang : accepte d'abord le CLUF de Minecraft ({}) dans « Modifier l'instance ».",
+                local_server::EULA_URL
+            );
+        }
+        Some(local_server::prepare(core, job, &v, Verify::Size).await?)
+    } else {
+        None
+    };
     job.check()?;
-    job.set_stage("Préparation du dossier RustCraft…");
+    job.set_stage(if solo.is_some() { "Démarrage du monde solo (serveur officiel 1.8.9)…" } else { "Préparation du dossier RustCraft…" });
     let core2 = core.clone();
     let inst2 = inst.clone();
     tokio::task::spawn_blocking(move || -> Result<Arc<RunningGame>> {
         let game_dir = inst2.game_dir(&core2.dirs);
         std::fs::create_dir_all(&game_dir)?;
         prepare_game_dir(&core2.dirs, &game_dir, &dir())?;
+        let server = match &solo {
+            Some((jar, java)) => {
+                let log = inst2.dir(&core2.dirs).join("logs").join("solo-server-latest.log");
+                Some(local_server::start(jar, java, &game_dir.join("solo"), &log, &format!("{} (solo)", inst2.name))?)
+            }
+            None => None,
+        };
 
         let online = session.user_type == "msa";
         let mut args: Vec<String> = Vec::new();
@@ -190,6 +209,10 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
             // RustCraft has no auto-join: the address fills its direct connection field.
             cmd.env("RUSTCRAFT_SERVER", format!("{host}:{port}"));
         }
+        if let Some(server) = &server {
+            // Enables RustCraft's Singleplayer button, which joins this server.
+            cmd.env("RUSTCRAFT_SINGLEPLAYER_SERVER", server.address());
+        }
         cmd.args(&args);
         let version = installed_version().unwrap_or_else(|| "version inconnue".into());
         let mut header = vec![
@@ -203,6 +226,12 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         if let Some((host, port)) = &opts.server {
             header.push(format!("[YOUlauncher] Serveur {host}:{port} : adresse pré-remplie dans Multijoueur > Connexion directe"));
         }
+        if let Some(server) = &server {
+            header.push(format!(
+                "[YOUlauncher] Monde solo : serveur officiel 1.8.9 sur {} (ce PC seulement), bouton Singleplayer. Arrêté et sauvegardé à la fermeture du jeu.",
+                server.address()
+            ));
+        }
         launch::spawn(
             &core2,
             &inst2,
@@ -213,6 +242,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
                 secret: session.access_token.clone(),
                 stdin: online.then(|| session_json(&session)),
                 header,
+                on_exit: server.map(|server| Box::new(move || server.stop()) as Box<dyn FnOnce() + Send>),
             },
         )
     })

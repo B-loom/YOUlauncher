@@ -69,6 +69,10 @@ pub struct Instance {
     /// their protocol (1.8.9). The game itself stays 26.3 (`minecraft`).
     #[serde(default)]
     pub servers: Option<String>,
+    /// A solo world for a client without single player of its own (RustCraft): the version's
+    /// official server runs on this computer while the game is open (`crate::local_server`).
+    #[serde(default)]
+    pub solo: bool,
 }
 
 impl Instance {
@@ -90,6 +94,7 @@ impl Instance {
             last_played: None,
             play_time_secs: 0,
             servers: None,
+            solo: false,
         }
     }
 

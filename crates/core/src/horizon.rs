@@ -541,6 +541,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
                     format!("[YOUlauncher] Moteur : {} — natif Rust, sans JVM", build.label()),
                     if microsoft { format!("[YOUlauncher] Compte Microsoft : {}", session.name) } else if offline_server { format!("[YOUlauncher] Profil hors ligne {} : serveurs en mode hors ligne seulement", session.name) } else { "[YOUlauncher] Solo développeur sans compte (pas de serveurs ni de LAN)".into() },
                 ],
+                on_exit: None,
             },
         )
     })

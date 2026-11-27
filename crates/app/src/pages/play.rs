@@ -16,6 +16,28 @@ pub struct State {
     pub edit: Option<Instance>,
     pub log_open: bool,
     pub duplicate: Option<(String, String)>,
+    /// The Minecraft EULA box ticked in a dialog (saved in the settings with the instance).
+    pub eula_ticked: bool,
+}
+
+/// RustCraft's solo world: Mojang's official 1.8.9 server on this computer, which needs the
+/// Minecraft EULA accepted once. Returns whether the choice can be saved.
+fn solo_row(ui: &mut egui::Ui, solo: &mut bool, eula_ticked: &mut bool, accepted: bool) -> bool {
+    ui.label("Solo");
+    ui.vertical(|ui| {
+        ui.checkbox(solo, "Monde solo (bouton Singleplayer de RustCraft)");
+        ui.label(theme::small(
+            "Le vrai serveur 1.8.9 de Mojang tourne sur ce PC pendant la partie (hors ligne, invisible depuis le réseau) ; le monde est rangé dans l'instance et sauvegardé à la fermeture du jeu.",
+        ));
+        if *solo && !accepted {
+            ui.horizontal(|ui| {
+                ui.checkbox(eula_ticked, "J'accepte le CLUF de Minecraft");
+                ui.hyperlink_to("(lire)", youlauncher_core::local_server::EULA_URL);
+            });
+        }
+    });
+    ui.end_row();
+    !*solo || accepted || *eula_ticked
 }
 
 pub struct NewInstance {
@@ -37,6 +59,8 @@ pub struct NewInstance {
     pub servers_1_8: bool,
     /// RustCraft, a third-party Minecraft 1.8.9 client in Rust.
     pub rustcraft: bool,
+    /// RustCraft with a solo world (`Instance::solo`).
+    pub solo: bool,
 }
 
 impl NewInstance {
@@ -55,6 +79,7 @@ impl NewInstance {
             multi: false,
             servers_1_8: false,
             rustcraft: false,
+            solo: false,
         }
     }
     fn default_name(&self) -> String {
@@ -335,6 +360,9 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
     let mut keep = true;
     let mut create = false;
     let builds = youlauncher_core::horizon::list(&app.core);
+    let eula_accepted = app.core.settings().minecraft_eula_accepted;
+    let mut eula_ticked = app.play.eula_ticked;
+    let mut solo_ok = true;
     egui::Modal::new(egui::Id::new("new-instance")).show(ctx, |ui| {
         ui.set_width(540.0);
         ui.label(theme::section("Nouvelle instance"));
@@ -431,6 +459,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                     }
                 }
                 ui.end_row();
+                solo_ok = solo_row(ui, &mut n.solo, &mut eula_ticked, eula_accepted);
                 return;
             }
 
@@ -545,7 +574,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
             Some(id) => builds.iter().any(|b| &b.id == id),
             None => n.loader.is_none() || !n.loader_version.is_empty(),
         };
-        let ready = !n.minecraft.is_empty() && !n.name.trim().is_empty() && engine_ready;
+        let ready = !n.minecraft.is_empty() && !n.name.trim().is_empty() && engine_ready && (!n.rustcraft || solo_ok);
         ui.horizontal(|ui| {
             if theme::primary_button(ui, "Créer et installer", Vec2::new(190.0, 38.0), ready).clicked() {
                 create = true;
@@ -558,12 +587,17 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
     if create {
         let new = match &n.horizon {
             _ if n.multi => Instance::new_multi(&n.name, &n.minecraft),
-            _ if n.rustcraft => Instance::new_rustcraft(&n.name),
+            _ if n.rustcraft => Instance { solo: n.solo, ..Instance::new_rustcraft(&n.name) },
             _ if n.rust189 => Instance::new_rust189(&n.name),
             Some(build) if n.servers_1_8 => Instance::new_horizon_1_8(&n.name, &n.minecraft, build),
             Some(build) => Instance::new_horizon(&n.name, &n.minecraft, build),
             None => Instance::new(&n.name, &n.minecraft, n.loader.map(|kind| Loader { kind, version: n.loader_version.clone() })),
         };
+        if new.solo && eula_ticked && !eula_accepted {
+            if let Err(e) = app.core.update_settings(|s| s.minecraft_eula_accepted = true) {
+                app.report("Réglages", &e);
+            }
+        }
         match instance::create(&app.core.dirs, new) {
             Ok(inst) => {
                 app.reload_instances();
@@ -574,6 +608,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         }
         keep = false;
     }
+    app.play.eula_ticked = eula_ticked;
     if keep {
         app.play.new = Some(n);
     }
@@ -603,6 +638,8 @@ fn import_horizon_build(app: &mut App) {
 fn edit_dialog(app: &mut App, ctx: &egui::Context) {
     let Some(mut inst) = app.play.edit.take() else { return };
     let settings = app.core.settings();
+    let mut eula_ticked = app.play.eula_ticked;
+    let mut solo_ok = true;
     let total = youlauncher_core::settings::total_memory_mb().max(2048);
     let mut keep = true;
     let mut save = false;
@@ -615,6 +652,10 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             ui.label("Nom");
             ui.add(egui::TextEdit::singleline(&mut inst.name).desired_width(340.0));
             ui.end_row();
+
+            if inst.is_rustcraft() {
+                solo_ok = solo_row(ui, &mut inst.solo, &mut eula_ticked, settings.minecraft_eula_accepted);
+            }
 
             ui.label("Mémoire");
             ui.vertical(|ui| {
@@ -679,7 +720,7 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
         });
         ui.add_space(12.0);
         ui.horizontal(|ui| {
-            if theme::primary_button(ui, "Enregistrer", Vec2::new(150.0, 38.0), !inst.name.trim().is_empty()).clicked() {
+            if theme::primary_button(ui, "Enregistrer", Vec2::new(150.0, 38.0), !inst.name.trim().is_empty() && solo_ok).clicked() {
                 save = true;
             }
             if ui.button("Annuler").clicked() {
@@ -687,7 +728,13 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             }
         });
     });
+    app.play.eula_ticked = eula_ticked;
     if save {
+        if inst.solo && eula_ticked && !settings.minecraft_eula_accepted {
+            if let Err(e) = app.core.update_settings(|s| s.minecraft_eula_accepted = true) {
+                app.report("Réglages", &e);
+            }
+        }
         inst.name = inst.name.trim().to_string();
         match instance::save(&app.core.dirs, &inst) {
             Ok(()) => {

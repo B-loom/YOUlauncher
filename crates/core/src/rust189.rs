@@ -99,6 +99,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
                     "[YOUlauncher] Moteur : YOUlauncher 1.8.9 — Minecraft 1.8.9 réécrit en Rust (prototype), sans JVM".into(),
                     format!("[YOUlauncher] Joueur : {} (solo, mode créatif)", session.name),
                 ],
+                on_exit: None,
             },
         )
     })
