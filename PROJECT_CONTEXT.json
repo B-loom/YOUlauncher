@@ -73,6 +73,27 @@
       "why": "RustCraft n'a pas de connexion automatique au démarrage."
     }
   ],
+  "rustcraft_fix_commits": {
+    "c1ac9c7": "feat(auth): --launcher-session (compte du launcher sur stdin, jamais écrit sur disque ; BOM ignoré)",
+    "df6227b": "fix(config): RUSTCRAFT_LANGUAGE choisit la langue du premier démarrage (zh_CN avant)",
+    "2bb5da1": "fix(logging): seuls les 20 logs les plus récents sont gardés"
+  },
+  "tests": {
+    "youlauncher-core": "cargo test -p youlauncher-core : 20 réussis (dont 2 tests rustcraft)",
+    "rustcraft-game": "cargo test -p rustcraft-game : 425 réussis, 0 échec avec les ressources du jar extraites dans crates\\game\\assets\\minecraft (exclu de git) ; 375 réussis / 50 échecs sans elles",
+    "launch": "cargo run -p youlauncher-core --example rustcraft_setup -- 40 : RustCraft youlauncher-fixes@2bb5da1 démarre depuis le chemin du launcher, menu en anglais, aucun WARN/ERROR, rustcraft.exe sans DLL MinGW",
+    "launcher_session": "vérifiée avec un faux jeton : compte reçu et sélectionné, auth_accounts.json non créé",
+    "not_tested": [
+      "connexion à un serveur 1.8.9 : il faut un serveur ; lancer le serveur officiel demande d'accepter l'EULA de Minecraft, ce que le joueur doit faire lui-même",
+      "connexion avec un vrai compte Microsoft : aucun compte dans le launcher pendant les tests",
+      "interface egui (création d'instance, bouton JOUER) : compilée, pas cliquée (pas de contrôle de l'écran à distance)"
+    ]
+  },
   "known_issues": "voir BUGS_RUSTCRAFT.md",
-  "todo": []
+  "todo": [
+    "Tester un serveur 1.8.9 (local après acceptation de l'EULA, ou un serveur public avec un compte Microsoft)",
+    "Tester avec un compte Microsoft connecté dans YOUlauncher",
+    "Si la version portable est partagée avec RustCraft dedans : publier la branche youlauncher-fixes (licence RustCraft)",
+    "Proposer les commits de youlauncher-fixes en pull request à RustCraft"
+  ]
 }

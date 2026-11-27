@@ -101,4 +101,5 @@ rendu n'en dépend pas.
 
 - Le bouton « Solo » du menu est désactivé : RustCraft n'a pas de solo, il rejoint des serveurs 1.8.9.
 - RustCraft n'a que deux langues d'interface : anglais et chinois.
-- Connexion à un serveur 1.8.9 : voir le résumé du test dans `PROJECT_CONTEXT.json`.
+- Connexion à un serveur 1.8.9 : **pas encore testée**. Il faut un serveur ; le serveur
+  officiel demande d'accepter l'EULA de Minecraft, ce que le joueur doit faire lui-même.
