@@ -42,8 +42,12 @@ if ($Update) {
 
 $env:PATH = "$mingw;$env:USERPROFILE\.cargo\bin;$env:PATH"
 $env:CC = 'gcc'; $env:CXX = 'g++'
-# Runtime C/C++ lié statiquement : rustcraft.exe ne dépend d'aucune DLL de MinGW.
-$env:RUSTFLAGS = '-C target-feature=+crt-static'
+# Runtime C/C++ lié statiquement : rustcraft.exe ne dépend d'aucune DLL de MinGW. Sans
+# CXXSTDLIB, link-cplusplus (dépendance de shaderc) lie libstdc++-6.dll en dynamique, et le jeu
+# ne démarre pas (0xC0000139) quand une autre libstdc++-6.dll est dans le PATH.
+# rustc empaquette libstdc++.a dans la rlib de link-cplusplus : il doit trouver son dossier (-L).
+$env:RUSTFLAGS = "-C target-feature=+crt-static -L native=$(Join-Path $Work 'tools\mingw64\lib')"
+$env:CXXSTDLIB = 'static=stdc++'
 $env:CARGO_TARGET_DIR = Join-Path $Source 'target'
 Write-Host "== cargo build --release (RustCraft)"
 Push-Location $Source
@@ -51,11 +55,14 @@ cargo build --release --locked -p rustcraft-game
 $built = $LASTEXITCODE
 Pop-Location
 if ($built -ne 0) { Write-Host "ÉCHEC de la compilation de RustCraft"; exit 1 }
+$exe = Join-Path $Source 'target\release\rustcraft.exe'
+$mingwDlls = & (Join-Path $mingw 'objdump.exe') -p $exe | Select-String 'DLL Name: (lib(stdc\+\+|gcc_s|winpthread)\S*)' | ForEach-Object { $_.Matches[0].Groups[1].Value }
+if ($mingwDlls) { Write-Host "ÉCHEC : rustcraft.exe dépend de DLL de MinGW ($($mingwDlls -join ', '))"; exit 1 }
 
 Write-Host "== Installation dans $Out"
 if (Test-Path $Out) { Remove-Item -Recurse -Force $Out }
 New-Item -ItemType Directory -Force $Out | Out-Null
-Copy-Item (Join-Path $Source 'target\release\rustcraft.exe') $Out
+Copy-Item $exe $Out
 # Only RustCraft's own files, the ones git tracks: nothing a player put in the clone.
 foreach ($file in (git -C $Source ls-files assets mods)) {
     $dest = Join-Path $Out $file

@@ -135,6 +135,15 @@ fn link_objects(dirs: &Dirs, index: &assets::AssetIndex, objects: &Path) -> Resu
     Ok(())
 }
 
+/// RustCraft's language for the launcher's: Chinese for Chinese, else English.
+fn rustcraft_language(launcher_language: &str) -> &'static str {
+    if launcher_language.starts_with("zh") {
+        "zh_CN"
+    } else {
+        "en_US"
+    }
+}
+
 /// The JSON object RustCraft reads on standard input with `--launcher-session`.
 fn session_json(session: &Session) -> String {
     serde_json::json!({
@@ -171,7 +180,9 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
             // RustCraft colours its log by default: plain lines for the launcher's log view.
             .env("RUST_LOG_STYLE", "never")
             // The name RustCraft offers in offline mode on its first start.
-            .env("RUSTCRAFT_USERNAME", &session.name);
+            .env("RUSTCRAFT_USERNAME", &session.name)
+            // Its first-start language (it starts in Chinese otherwise); it offers en_US and zh_CN.
+            .env("RUSTCRAFT_LANGUAGE", rustcraft_language(&core2.settings().language));
         if online {
             args.push("--launcher-session".into());
         }
