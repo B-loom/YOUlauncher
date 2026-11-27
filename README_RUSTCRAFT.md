@@ -101,6 +101,24 @@ Au lancement, YOUlauncher :
   Le journal complet est aussi dans `instances\<id>\logs\youlauncher-latest.log` et ceux de
   RustCraft dans `instances\<id>\minecraft\logs\`.
 
+## Monde solo
+
+RustCraft n'a pas de serveur intégré. Avec l'option **Monde solo** de l'instance (création ou
+**Modifier l'instance**), YOUlauncher fait tourner le **serveur officiel 1.8.9 de Mojang** sur ce
+PC pendant la partie, et le bouton **Singleplayer** de RustCraft le rejoint :
+
+- le serveur et le Java 8 qu'il demande sont téléchargés chez Mojang et vérifiés par hash ;
+- il écoute seulement sur `127.0.0.1` (invisible depuis le réseau), en mode hors ligne, sur un
+  port libre choisi à chaque lancement ;
+- le monde est dans `instances\<id>\minecraft\solo\world` ; `server.properties` y garde tes
+  réglages (graine, mode de jeu…), le launcher n'impose que l'adresse, le port et le mode hors ligne ;
+- à la fermeture de RustCraft, le launcher envoie `stop` au serveur (sauvegarde), puis l'arrête
+  de force au bout de 30 s s'il ne s'est pas arrêté ;
+- le journal du serveur : `instances\<id>\logs\solo-server-latest.log`.
+
+Le serveur de Mojang demande d'accepter le **CLUF de Minecraft** (https://aka.ms/MinecraftEULA) :
+la case apparaît à côté de l'option ; le launcher n'écrit `eula.txt` qu'une fois la case cochée.
+
 Sans compte Microsoft, RustCraft démarre quand même : serveurs hors ligne seulement, ou
 connecte un compte depuis RustCraft. « Rejoindre » un serveur depuis la page Serveurs remplit
 l'adresse de **Multijoueur > Connexion directe** de RustCraft (il ne se connecte pas tout seul).
@@ -108,4 +126,4 @@ l'adresse de **Multijoueur > Connexion directe** de RustCraft (il ne se connecte
 ## Ce que fait RustCraft
 
 Ce qui marche et ce qui ne marche pas dans RustCraft lui-même : voir son README et
-`BUGS_RUSTCRAFT.md`. RustCraft n'a pas de solo : il rejoint des serveurs 1.8.9.
+`BUGS_RUSTCRAFT.md`. Le solo passe par le serveur officiel (ci-dessus).

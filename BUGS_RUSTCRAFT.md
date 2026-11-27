@@ -21,6 +21,8 @@ côté YOUlauncher sont dans ce dépôt.
 | 12 | Écran Contrôles : la liste passe sur les boutons du bas | corrigé | RustCraft `a6da73b` |
 | 13 | Écran Comptes : rangée de boutons décalée à droite | corrigé | RustCraft `a6da73b` |
 | 14 | Écran de mort : « Score » sans la valeur | non corrigé | — |
+| 15 | Le bouton Singleplayer ne fait rien (pas de serveur intégré) | ajouté : solo par le serveur officiel | RustCraft `19d1c19`, `f5af97f`, `59b0305` ; YOUlauncher `5abe63a` |
+| 16 | YOUlauncher : le journal se fige au premier accent écrit par Java 8 | corrigé | YOUlauncher `c79246c` |
 
 ## 1. `rustcraft.exe` dépend de `libstdc++-6.dll` — corrigé
 
@@ -133,6 +135,29 @@ rendu n'en dépend pas.
 
 Le vrai jeu affiche « Score: » suivi du score en jaune ; RustCraft affiche seulement « Score ».
 **Piste** : passer le score du joueur (paquet S06 / statistiques) au texte de l'écran de mort.
+
+## 15. Solo — ajouté
+
+RustCraft n'a pas de serveur intégré. Le bouton Singleplayer rejoint maintenant le serveur local
+que le launcher passe dans `RUSTCRAFT_SINGLEPLAYER_SERVER` (`19d1c19`). Le premier essai laissait
+le bouton grisé : l'état n'était copié vers l'écran que sur les pages Multijoueur ; il l'est
+maintenant sur tous les écrans (`f5af97f`). Le deuxième essai connectait le joueur sans quitter
+l'écran titre : le bouton passe maintenant par l'écran « Connecting », comme Multijoueur > Join
+(`59b0305`). Vérifié : Singleplayer → monde du serveur officiel ; à la fermeture du jeu, monde
+sauvegardé et serveur arrêté. Côté launcher : `crates\core\src\local_server.rs` (voir
+README_RUSTCRAFT.md, « Monde solo »).
+
+## 16. Journal figé par Java 8 — corrigé (YOUlauncher)
+
+- **Symptôme** : le monde solo ne démarrait jamais (« n'a pas démarré en 180 s ») alors que le
+  serveur avait écrit `Done` dans son propre log.
+- **Cause** : le launcher lisait la sortie des processus avec `lines().map_while(|l| l.ok())`,
+  qui s'arrête à la première ligne qui n'est pas en UTF-8. Java 8 écrit dans la page de code du
+  système (Windows-1252 sur un Windows français : « Le fichier spécifié est introuvable »). Le
+  même lecteur servait au journal de tous les jeux : avec Java 8, il se figeait au premier accent,
+  et un pipe plein pouvait bloquer le jeu.
+- **Correction** (`c79246c`) : `util::lossy_lines` décode ces lignes avec remplacement et continue
+  de vider le pipe (test `a_line_in_another_encoding_does_not_end_the_stream`).
 
 ## Limites constatées (pas des bugs)
 
