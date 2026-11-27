@@ -16,6 +16,11 @@ côté YOUlauncher sont dans ce dépôt.
 | 7 | Le compte du launcher ne peut pas être retiré dans RustCraft | non corrigé (choix) | — |
 | 8 | Logs écrits dans le dossier source de la machine de compilation si RustCraft est lancé hors d'un dossier de jeu | non corrigé | — |
 | 9 | FSR 3 indisponible : `amd_fidelityfx_vk.dll` absente | non corrigé (dépendance absente du dépôt public) | — |
+| 10 | Déconnecté d'un serveur vanilla 1.8.9 une seconde après la connexion (`Bad packet id 6`) | corrigé | RustCraft `0ee1f4d` |
+| 11 | Boutons et libellés affichés en clés brutes (`selectServer.add`, `controls.reset`, `gui.back`…) | corrigé | RustCraft `7a905d6` |
+| 12 | Écran Contrôles : la liste passe sur les boutons du bas | corrigé | RustCraft `a6da73b` |
+| 13 | Écran Comptes : rangée de boutons décalée à droite | corrigé | RustCraft `a6da73b` |
+| 14 | Écran de mort : « Score » sans la valeur | non corrigé | — |
 
 ## 1. `rustcraft.exe` dépend de `libstdc++-6.dll` — corrigé
 
@@ -97,9 +102,42 @@ d'ouvrir le fichier de log.
 sous-module ne fait pas partie du dépôt public (avertissement à la compilation). Le reste du
 rendu n'en dépend pas.
 
+## 10. Déconnexion d'un serveur vanilla — corrigé
+
+- **Symptôme** : sur le serveur officiel 1.8.9, RustCraft reste sur « Loading world… » et le
+  serveur écrit `Joueur lost connection: ... DecoderException: java.io.IOException: Bad packet id 6`.
+- **Cause** : la boucle de jeu tourne aussi pendant le chargement. Juste après « Login
+  Success », le client envoyait sa position par défaut (C06, 33 octets), puis C03 à chaque tick,
+  C09 et C13. Un serveur vanilla garde la connexion en état LOGIN jusqu'à ce qu'il envoie
+  « Join Game », et coupe au premier paquet de jeu reçu avant. Le vrai client n'envoie rien sur
+  le joueur avant d'avoir été placé (S01 puis S08).
+- **Correction** (`0ee1f4d`) : objet en main, capacités et déplacements attendent la position
+  initiale (S08). Vérifié : connexion au serveur officiel 1.8.9 tenue, jeu, menu pause,
+  inventaire, F3, mort et réapparition, commandes dans le chat, déconnexion.
+
+## 11. Clés de traduction affichées brutes — corrigé
+
+- **Cause** : `UiText::get` ne connaît que les clés listées dans `UI_TEXT_KEYS` ; 14 clés
+  utilisées n'y étaient pas (liste des serveurs, ajout de serveur, contrôles, mods, menu pause).
+- **Correction** (`7a905d6`) : clés ajoutées, et un test parcourt le code et échoue si une clé
+  utilisée manque à la liste (`every_key_the_client_reads_is_preloaded`).
+
+## 12 et 13. Mise en page des écrans Contrôles et Comptes — corrigé
+
+- Contrôles : la liste descendait jusqu'à 10 px du bas, sous les boutons Done / Reset Keys (à
+  29 px). Elle s'arrête maintenant 32 px au-dessus du bas.
+- Comptes : les 4 boutons (100 px de large, 4 px d'écart) commençaient à −154 au lieu de −206
+  du centre, donc décalés de 52 px. (`a6da73b`)
+
+## 14. Score absent sur l'écran de mort — non corrigé
+
+Le vrai jeu affiche « Score: » suivi du score en jaune ; RustCraft affiche seulement « Score ».
+**Piste** : passer le score du joueur (paquet S06 / statistiques) au texte de l'écran de mort.
+
 ## Limites constatées (pas des bugs)
 
 - Le bouton « Solo » du menu est désactivé : RustCraft n'a pas de solo, il rejoint des serveurs 1.8.9.
 - RustCraft n'a que deux langues d'interface : anglais et chinois.
-- Connexion à un serveur 1.8.9 : **pas encore testée**. Il faut un serveur ; le serveur
-  officiel demande d'accepter l'EULA de Minecraft, ce que le joueur doit faire lui-même.
+- La nuit est sombre et les monstres attaquent : c'est le jeu vanilla du serveur, pas un bug.
+- Les FPS chutent (4 à 12) quand la fenêtre n'est pas au premier plan ; 70 à 95 FPS sinon.
+- Le HUD du mod d'exemple « Keystrokes » se superpose à l'écran F3 (même coin, en haut à gauche).
