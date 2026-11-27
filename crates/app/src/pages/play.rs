@@ -2,7 +2,7 @@
 
 use eframe::egui::{self, Align, Color32, CornerRadius, Layout, Pos2, Rect, RichText, Stroke, StrokeKind, Vec2};
 use youlauncher_core::download::Verify;
-use youlauncher_core::instance::{self, Instance, Loader};
+use youlauncher_core::instance::{self, Category, Instance, Loader};
 use youlauncher_core::jobs::Resume;
 use youlauncher_core::loaders::{self, LoaderKind, LoaderVersion};
 
@@ -18,6 +18,68 @@ pub struct State {
     pub duplicate: Option<(String, String)>,
     /// The Minecraft EULA box ticked in a dialog (saved in the settings with the instance).
     pub eula_ticked: bool,
+    /// The client tab shown: each client has its own instances, never mixed.
+    pub category: Category,
+}
+
+/// Its colours and letter, for the tab icon.
+fn category_style(category: Category) -> (Color32, Color32, &'static str) {
+    match category {
+        Category::Official => (Color32::from_rgb(80, 180, 90), Color32::from_rgb(40, 110, 70), "O"),
+        Category::Horizon => (Color32::from_rgb(255, 140, 60), Color32::from_rgb(200, 70, 40), "H"),
+        Category::Pomme => (Color32::from_rgb(230, 70, 80), Color32::from_rgb(140, 30, 50), "P"),
+        Category::RustCraft => (Color32::from_rgb(200, 120, 60), Color32::from_rgb(110, 60, 30), "R"),
+        Category::Leafish => (Color32::from_rgb(90, 200, 160), Color32::from_rgb(30, 120, 100), "L"),
+        Category::Rust189 => (Color32::from_rgb(110, 150, 255), Color32::from_rgb(60, 80, 200), "Y"),
+    }
+}
+
+/// A rounded square in the category's colours with its letter.
+fn category_icon(ui: &mut egui::Ui, category: Category, size: f32) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::hover());
+    let (a, b, letter) = category_style(category);
+    let painter = ui.painter();
+    painter.rect_filled(rect, CornerRadius::same((size * 0.25) as u8), a);
+    painter.rect_filled(Rect::from_min_max(Pos2::new(rect.min.x, rect.center().y), rect.max), CornerRadius::same((size * 0.25) as u8), b);
+    painter.text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::proportional(size * 0.55), Color32::WHITE);
+}
+
+/// Whether the category's client is there to start (its program found).
+fn category_ready(category: Category) -> Option<&'static str> {
+    match category {
+        Category::Official | Category::Horizon => None,
+        Category::Pomme => (!youlauncher_core::pomme::available()).then_some("PommeMC n'est pas compilé : packaging\\build-pomme.ps1"),
+        Category::RustCraft => (!youlauncher_core::rustcraft::available()).then_some("RustCraft n'est pas compilé : packaging\\build-rustcraft.ps1"),
+        Category::Leafish => (!youlauncher_core::multi::available()).then_some("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe"),
+        Category::Rust189 => (!youlauncher_core::rust189::available()).then_some("youlauncher-189.exe introuvable à côté de YOUlauncher.exe"),
+    }
+}
+
+/// One tab per client, with its number of instances.
+fn category_tabs(app: &mut App, ui: &mut egui::Ui) {
+    ui.horizontal_wrapped(|ui| {
+        for category in Category::ALL {
+            let count = app.instances.iter().filter(|i| i.category() == category).count();
+            let selected = app.play.category == category;
+            let frame = egui::Frame::NONE
+                .fill(if selected { theme::ACCENT.gamma_multiply(0.25) } else { Color32::TRANSPARENT })
+                .stroke(Stroke::new(1.0_f32, if selected { ACCENT } else { BORDER }))
+                .corner_radius(CornerRadius::same(8))
+                .inner_margin(egui::Margin::symmetric(10, 6));
+            let response = frame
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        category_icon(ui, category, 22.0);
+                        ui.label(RichText::new(format!("{} ({count})", category.label())).strong());
+                    });
+                })
+                .response
+                .interact(egui::Sense::click());
+            if response.on_hover_text(format!("Versions : {}", category.versions_label())).clicked() {
+                app.play.category = category;
+            }
+        }
+    });
 }
 
 /// RustCraft's solo world: Mojang's official 1.8.9 server on this computer, which needs the
@@ -61,6 +123,10 @@ pub struct NewInstance {
     pub rustcraft: bool,
     /// RustCraft with a solo world (`Instance::solo`).
     pub solo: bool,
+    /// PommeMC.
+    pub pomme: bool,
+    /// The client tab it is created in: it decides the engine.
+    pub category: Category,
 }
 
 impl NewInstance {
@@ -80,9 +146,44 @@ impl NewInstance {
             servers_1_8: false,
             rustcraft: false,
             solo: false,
+            pomme: false,
+            category: Category::Official,
         }
     }
+
+    /// A new instance in `category`, with that client's engine and versions.
+    pub fn in_category(category: Category, official_version: &str, builds: &[youlauncher_core::horizon::Build]) -> NewInstance {
+        let mut n = NewInstance::with(official_version);
+        n.category = category;
+        match category {
+            Category::Official => {}
+            Category::Horizon => {
+                n.horizon = Some(builds.first().map(|b| b.id.clone()).unwrap_or_default());
+                n.minecraft = builds.first().map(|b| b.minecraft.clone()).unwrap_or_else(|| "26.3".into());
+            }
+            Category::Pomme => {
+                n.pomme = true;
+                n.minecraft = youlauncher_core::pomme::VERSION.into();
+            }
+            Category::RustCraft => {
+                n.rustcraft = true;
+                n.minecraft = youlauncher_core::rustcraft::VERSION.into();
+            }
+            Category::Leafish => {
+                n.multi = true;
+                n.minecraft = "1.19.2".into();
+            }
+            Category::Rust189 => {
+                n.rust189 = true;
+                n.minecraft = "1.8.9".into();
+            }
+        }
+        n
+    }
     fn default_name(&self) -> String {
+        if self.pomme {
+            return "PommeMC".into();
+        }
         if self.rustcraft {
             return "RustCraft 1.8.9".into();
         }
@@ -110,13 +211,16 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         ui.vertical(|ui| header(ui, "Jouer", "Tes instances : chacune a ses propres mods, mondes, réglages et captures."));
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
             if icons::text_button(ui, Icon::Plus, "Nouvelle instance").clicked() {
-                open_new(app, None);
+                open_new_in(app, app.play.category);
             }
             if icons::text_button(ui, Icon::Folder, "Importer (.zip)").clicked() {
                 import_zip(app);
             }
         });
     });
+    ui.add_space(4.0);
+    category_tabs(app, ui);
+    ui.add_space(6.0);
 
     if let Some(game) = app.last_game.clone() {
         theme::card().show(ui, |ui| {
@@ -150,20 +254,33 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         ui.add_space(10.0);
     }
 
-    if app.instances.is_empty() {
+    let category = app.play.category;
+    ui.horizontal(|ui| {
+        category_icon(ui, category, 18.0);
+        ui.label(theme::muted(format!("{} · versions : {}", category.label(), category.versions_label())));
+        if let Some(missing) = category_ready(category) {
+            ui.label(RichText::new(missing).color(theme::WARNING));
+        }
+    });
+    ui.add_space(6.0);
+    let instances: Vec<Instance> = app.instances.iter().filter(|i| i.category() == category).cloned().collect();
+    if instances.is_empty() {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(theme::section("Aucune instance"));
-            ui.label(theme::muted("Crée ta première instance : choisis une version de Minecraft et, si tu veux des mods, Fabric ou Quilt."));
+            ui.label(theme::section(format!("Aucune instance {}", category.label())));
+            ui.label(theme::muted(if category == Category::Official {
+                "Crée ta première instance : choisis une version de Minecraft et, si tu veux des mods, Fabric ou Quilt."
+            } else {
+                "Crée une instance pour ce client : elle a son propre dossier de jeu, ses mondes et ses réglages."
+            }));
             ui.add_space(8.0);
             if theme::primary_button(ui, "Créer une instance", Vec2::new(200.0, 40.0), true).clicked() {
-                open_new(app, None);
+                open_new_in(app, category);
             }
         });
         return;
     }
 
-    let instances = app.instances.clone();
     for inst in &instances {
         ui.push_id(&inst.id, |ui| instance_row(app, ui, inst));
         ui.add_space(8.0);
@@ -254,6 +371,11 @@ pub fn engine_badge(ui: &mut egui::Ui, inst: &Instance) {
     if inst.is_multi() {
         theme::badge(ui, "Rust natif · sans JVM · serveurs", theme::SUCCESS)
             .on_hover_text(if inst.minecraft == "1.19.2" { "Client Minecraft 1.19.2 écrit en Rust (Leafish) : menu titre, Solo (monde Rust de YOUlauncher, créatif) et vrais serveurs 1.19.2." } else { "Client Minecraft écrit en Rust (Leafish) : rejoint les vrais serveurs de cette version. Pas de solo." });
+    } else if inst.is_pomme() {
+        let version = youlauncher_core::pomme::installed_version().unwrap_or_else(|| "non compilé".into());
+        theme::badge(ui, "Rust natif · sans JVM · PommeMC", theme::SUCCESS).on_hover_text(format!(
+            "PommeMC ({version}) : client Minecraft 26.3 écrit en Rust par l'équipe PommeMC (projet tiers, GPL-3.0), serveurs 1.20 à 26.3. Connexion Microsoft dans PommeMC."
+        ));
     } else if inst.is_rustcraft() {
         let version = youlauncher_core::rustcraft::installed_version().unwrap_or_else(|| "non compilé".into());
         theme::badge(ui, "Rust natif · sans JVM · RustCraft", theme::SUCCESS).on_hover_text(format!(
@@ -287,7 +409,16 @@ pub fn instance_tile(ui: &mut egui::Ui, inst: &Instance, size: f32) {
     ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, initial, theme::bold(size * 0.48), Color32::WHITE);
 }
 
+/// The new-instance dialog for `category`'s client.
+pub fn open_new_in(app: &mut App, category: Category) {
+    let official = app.manifest.as_ref().map(|m| m.latest.release.clone()).unwrap_or_default();
+    let builds = youlauncher_core::horizon::list(&app.core);
+    app.play.new = Some(NewInstance::in_category(category, &official, &builds));
+}
+
+/// The new-instance dialog for an official version (Versions page, or no version).
 pub fn open_new(app: &mut App, minecraft: Option<&str>) {
+    app.play.category = Category::Official;
     let default = minecraft
         .map(str::to_string)
         .or_else(|| app.manifest.as_ref().map(|m| m.latest.release.clone()))
@@ -374,48 +505,27 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
             }
             ui.end_row();
 
-            ui.label("Moteur");
+            ui.label("Client");
             ui.vertical(|ui| {
-                // 0 = Java Edition, 1 = Rust 26.3, 2 = Rust 1.8.9 solo, 3 = Rust multiplayer client,
-                // 4 = the Rust 26.3 engine on 1.8.9 servers, 5 = RustCraft 1.8.9.
-                let before = if n.rustcraft { 5 } else if n.servers_1_8 { 4 } else if n.multi { 3 } else if n.rust189 { 2 } else if n.horizon.is_some() { 1 } else { 0 };
-                let mut engine = before;
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut engine, 0, "Java Edition (JVM)");
-                    ui.selectable_value(&mut engine, 4, "Rust 1.8.9 (moteur 26.3)");
-                    ui.selectable_value(&mut engine, 1, "Rust natif 26.3");
+                    category_icon(ui, n.category, 18.0);
+                    ui.label(RichText::new(n.category.label()).strong());
+                    ui.label(theme::muted(format!("· versions : {}", n.category.versions_label())));
                 });
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut engine, 3, "Rust 1.19.2 et serveurs (Leafish)");
-                    ui.selectable_value(&mut engine, 2, "Rust 1.8.9 solo (prototype)");
-                    ui.selectable_value(&mut engine, 5, "RustCraft 1.8.9");
-                });
-                if engine != before {
-                    n.rust189 = engine == 2;
-                    n.multi = engine == 3;
-                    n.servers_1_8 = engine == 4;
-                    n.rustcraft = engine == 5;
-                    n.horizon = if engine == 1 || engine == 4 { builds.first().map(|b| b.id.clone()).or(Some(String::new())) } else { None };
-                    match engine {
-                        1 | 4 => {
-                            if let Some(b) = builds.first() {
-                                n.minecraft = b.minecraft.clone();
-                            }
-                        }
-                        2 => n.minecraft = "1.8.9".into(),
-                        5 => n.minecraft = youlauncher_core::rustcraft::VERSION.into(),
-                        3 => n.minecraft = "1.19.2".into(),
-                        _ => {}
-                    }
-                    n.loader = None;
+                if n.category == Category::Horizon {
+                    ui.horizontal(|ui| {
+                        ui.selectable_value(&mut n.servers_1_8, false, "Minecraft 26.3");
+                        ui.selectable_value(&mut n.servers_1_8, true, "Moteur 26.3 sur serveurs 1.8.9");
+                    });
                 }
-                ui.label(theme::small(match engine {
-                    5 => "RustCraft, un client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale), sans JVM : menus, serveurs 1.8.9 (Hypixel, etc.). YOUlauncher télécharge la 1.8.9 officielle et lui transmet ton compte Microsoft.",
-                    4 => "Le moteur Rust 26.3 de YOUlauncher (ses graphismes, menus et sons) sur les vrais serveurs Minecraft 1.8.9 (Hypixel, etc.), sans JVM : le moteur traduit lui-même le protocole 1.8.9. Ton compte Microsoft pour les serveurs en ligne. Le solo reste un monde 26.3.",
-                    1 => "Moteur Rust de YOUlauncher : sans JVM pendant le jeu. Une seule version (26.3), mods natifs uniquement.",
-                    2 => "Minecraft 1.8.9 réécrit en Rust par YOUlauncher : sans JVM. Prototype : solo en mode créatif, construire et explorer (pas encore de mobs, survie, redstone ni multijoueur). Mondes compatibles 1.8.9.",
-                    3 => "Un client Minecraft écrit en Rust (Leafish), sans JVM. En 1.19.2 : menu titre, Solo (un monde généré par YOUlauncher en Rust, mode créatif, sans mobs) et vrais serveurs 1.19.2. De 1.7.10 à 1.16.5 : serveurs seulement (Hypixel, etc.). Ton compte Microsoft pour les serveurs en ligne.",
-                    _ => "Le jeu officiel de Mojang, exécuté par Java. Toutes les versions, mods Fabric et Quilt.",
+                ui.label(theme::small(match n.category {
+                    Category::Pomme => "PommeMC, un client Minecraft écrit en Rust par l'équipe PommeMC (projet tiers, GPL-3.0), sans JVM : le jeu 26.3, qui rejoint les serveurs de 1.20 à 26.3, et un solo intégré (SteelMC). YOUlauncher télécharge la 26.3 officielle ; PommeMC gère lui-même la connexion Microsoft.",
+                    Category::RustCraft => "RustCraft, un client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale), sans JVM : menus, serveurs 1.8.9 (Hypixel, etc.). YOUlauncher télécharge la 1.8.9 officielle et lui transmet ton compte Microsoft.",
+                    Category::Horizon if n.servers_1_8 => "Le moteur Rust 26.3 (ses graphismes, menus et sons) sur les vrais serveurs Minecraft 1.8.9 (Hypixel, etc.), sans JVM : le moteur traduit lui-même le protocole 1.8.9. Ton compte Microsoft pour les serveurs en ligne. Le solo reste un monde 26.3.",
+                    Category::Horizon => "Horizon, Minecraft 26.3 réécrit en Rust : sans JVM pendant le jeu. Une seule version (26.3), mods natifs uniquement.",
+                    Category::Rust189 => "Minecraft 1.8.9 réécrit en Rust par YOUlauncher : sans JVM. Prototype : solo en mode créatif, construire et explorer (pas encore de mobs, survie, redstone ni multijoueur). Mondes compatibles 1.8.9.",
+                    Category::Leafish => "Un client Minecraft écrit en Rust (Leafish), sans JVM. En 1.19.2 : menu titre, Solo (un monde généré par YOUlauncher en Rust, mode créatif, sans mobs) et vrais serveurs 1.19.2. De 1.7.10 à 1.16.5 : serveurs seulement (Hypixel, etc.). Ton compte Microsoft pour les serveurs en ligne.",
+                    Category::Official => "Le jeu officiel de Mojang, exécuté par Java. Toutes les versions, mods Fabric et Quilt.",
                 }));
             });
             ui.end_row();
@@ -433,6 +543,32 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                     ui.label(RichText::new("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe.").color(theme::WARNING));
                     ui.end_row();
                 }
+                return;
+            }
+
+            if n.pomme {
+                ui.label("Version");
+                ui.label(RichText::new("Minecraft 26.3 · serveurs 1.20 à 26.3").strong());
+                ui.end_row();
+                ui.label("PommeMC");
+                match youlauncher_core::pomme::installed_version() {
+                    Some(v) if youlauncher_core::pomme::available() => {
+                        ui.label(v);
+                    }
+                    _ if youlauncher_core::pomme::available() => {
+                        ui.label(theme::muted("compilé (version inconnue)"));
+                    }
+                    _ => {
+                        ui.label(
+                            RichText::new(format!("Non compilé : {} introuvable. Lance packaging\\build-pomme.ps1.", youlauncher_core::pomme::exe().display()))
+                                .color(theme::WARNING),
+                        );
+                    }
+                }
+                ui.end_row();
+                ui.label("Compte");
+                ui.label(theme::small("PommeMC se connecte lui-même à ton compte Microsoft (menu de PommeMC, jetons dans le Gestionnaire d'identification de Windows)."));
+                ui.end_row();
                 return;
             }
 
@@ -560,7 +696,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
             }
         });
         ui.add_space(6.0);
-        if n.horizon.is_none() && !n.rust189 && !n.multi && !n.rustcraft {
+        if n.horizon.is_none() && !n.rust189 && !n.multi && !n.rustcraft && !n.pomme {
             ui.label(theme::small("Forge et NeoForge arrivent en 0.2."));
         }
         if !n.name_touched {
@@ -570,6 +706,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         let engine_ready = match &n.horizon {
             _ if n.multi => youlauncher_core::multi::available(),
             _ if n.rustcraft => youlauncher_core::rustcraft::available(),
+            _ if n.pomme => youlauncher_core::pomme::available(),
             _ if n.rust189 => youlauncher_core::rust189::available(),
             Some(id) => builds.iter().any(|b| &b.id == id),
             None => n.loader.is_none() || !n.loader_version.is_empty(),
@@ -588,6 +725,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         let new = match &n.horizon {
             _ if n.multi => Instance::new_multi(&n.name, &n.minecraft),
             _ if n.rustcraft => Instance { solo: n.solo, ..Instance::new_rustcraft(&n.name) },
+            _ if n.pomme => Instance::new_pomme(&n.name),
             _ if n.rust189 => Instance::new_rust189(&n.name),
             Some(build) if n.servers_1_8 => Instance::new_horizon_1_8(&n.name, &n.minecraft, build),
             Some(build) => Instance::new_horizon(&n.name, &n.minecraft, build),
@@ -600,6 +738,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         }
         match instance::create(&app.core.dirs, new) {
             Ok(inst) => {
+                app.play.category = inst.category();
                 app.reload_instances();
                 app.install_instance(inst, Verify::Size);
                 app.go(Page::Play);

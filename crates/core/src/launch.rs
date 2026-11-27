@@ -107,6 +107,11 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         core.games.lock().expect("games lock").push(game.clone());
         return Ok(game);
     }
+    if inst.is_pomme() {
+        let game = crate::pomme::launch(core, job, inst, session, opts).await?;
+        core.games.lock().expect("games lock").push(game.clone());
+        return Ok(game);
+    }
     let prepared = install::prepare(core, job, inst, Verify::Size).await?;
     job.check()?;
     job.set_stage("Démarrage du jeu…");

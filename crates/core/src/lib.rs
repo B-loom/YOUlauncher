@@ -10,6 +10,7 @@
 //! - [`local_server`]: Mojang's official server run locally for a solo world.
 //! - [`horizon`]: the Horizon engine (Minecraft in Rust): builds, preparation, native launch.
 //! - [`rustcraft`]: RustCraft, a third-party Minecraft 1.8.9 client in Rust, started natively.
+//! - [`pomme`]: PommeMC, a third-party Minecraft client in Rust (servers 1.20 to 26.3).
 //! - [`modrinth`], [`mods`], [`mrpack`]: mod search, installation and modpacks.
 //! - [`servers`], [`worlds`], [`nbt`], [`news`]: the remaining pages.
 
@@ -33,6 +34,7 @@ pub mod mrpack;
 pub mod nbt;
 pub mod news;
 pub mod paths;
+pub mod pomme;
 pub mod multi;
 pub mod rust189;
 pub mod rustcraft;
@@ -64,6 +66,8 @@ pub struct Core {
 impl Core {
     pub fn new() -> Result<Arc<Core>> {
         let dirs = paths::Dirs::resolve()?;
+        // Instances are grouped by client since 0.8: move old ones first (with a backup).
+        instance::migrate_to_categories(&dirs).context("Migration des instances par catégorie")?;
         let settings = settings::Settings::load(&dirs);
         // Downloads are I/O bound: a few workers keep CPU and memory low on small machines.
         let workers = std::thread::available_parallelism().map(|n| n.get().clamp(2, 4)).unwrap_or(2);
