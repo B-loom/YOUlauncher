@@ -1,0 +1,24 @@
+[package]
+name = "youlauncher-world"
+version = "0.1.0"
+edition = "2021"
+description = "YOUlauncher's Minecraft 1.19.2 solo world, a server written in Rust on Valence (MIT)"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "youlauncher-world"
+path = "src/main.rs"
+
+[dependencies]
+valence = { path = "valence" }
+noise = "0.7"
+rand = "0.8"
+log = "0.4"
+env_logger = "0.9"
+vek = "0.15"
+
+[profile.release]
+opt-level = 3
+
+[workspace]

@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/app", "crates/rust189"]
+# engine/ is the game engine (a fork of Horizon) with its own Cargo workspace.
+exclude = ["engine", "engine-multi", "engine-server"]
+
+[workspace.package]
+version = "0.7.0"
+edition = "2021"
+license = "MIT"
+authors = ["YOUlauncher contributors"]
+rust-version = "1.85"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "fs", "io-util", "net", "time", "sync", "macros", "process"] }
+# native-tls = SChannel on Windows: no C compiler needed, uses the OS certificate store.
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "stream"] }
+futures-util = "0.3"
+sha1 = "0.10"
+sha2 = "0.10"
+md-5 = "0.10"
+hex = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+dirs = "5"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+keyring = { version = "3", features = ["windows-native", "linux-native"] }
+trash = "5"
+open = "5"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+base64 = "0.22"
+urlencoding = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# Dependencies compiled optimised even in debug: image decoding and hashing stay fast.
+[profile.dev.package."*"]
+opt-level = 2
