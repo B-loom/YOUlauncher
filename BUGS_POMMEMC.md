@@ -9,6 +9,7 @@ pour `pomme-singleplayer` / SteelMC) avec son code source.
 | --- | --- | --- | --- |
 | 1 | Premier build : `Timed out waiting for asset extraction lock` (SteelMC) | non corrigé (contourné : relancer le build) | — |
 | 2 | Un build release ignore le compte passé par le launcher | pas un bug (choix de PommeMC) | — |
+| 3 | Serveur 1.20.4 : chaînes invisibles, `Missing model: chain` (201 fois au spawn) | corrigé | PommeMC `1163d29` |
 
 ## 1. Verrou d'extraction de SteelMC au premier build — non corrigé
 
@@ -30,13 +31,33 @@ pour `pomme-singleplayer` / SteelMC) avec son code source.
 propre menu (« Pomme needs a Minecraft account » → **Sign In**), jetons dans le Gestionnaire
 d'identification de Windows. YOUlauncher ne lui transmet donc aucun compte et l'explique.
 
+## 3. Chaînes invisibles sur un serveur plus ancien — corrigé
+
+- **Symptôme** : connecté au serveur officiel 1.20.4, le journal répète `WARN
+  pomme_client::renderer::chunk::mesher: Missing model: chain` (201 fois près du spawn) et les
+  chaînes ne sont pas dessinées.
+- **Cause** : les modèles des blocs sont cherchés par le nom de bloc de la table de la session,
+  qui est celle de la version du serveur (`chain` en 1.20.4) ; les ressources 26.3 n'ont que
+  `iron_chain`. Même cas pour l'herbe d'un serveur 1.20 à 1.20.2 (`grass`, devenu
+  `short_grass` en 1.20.3). Les items avaient déjà ce pont (`RENAMED` dans
+  `pomme-protocol/src/registries.rs`), pas les blocs.
+- **Correction** (`1163d29`, `pomme-client/src/world/block/render_assets.rs`) : la recherche
+  de modèle passe par `native_block_name` ; les noms côté protocole ne changent pas. Test
+  `renamed_blocks_find_their_native_models`. Vérifié en jeu sur le même serveur et le même
+  spawn : 0 modèle manquant.
+
 ## Tests
 
 | Test | Résultat |
 | --- | --- |
 | Build release Windows (GNU, WinLibs, libstdc++ statique) | OK : `pomme-client.exe` sans DLL MinGW, OpenAL embarqué |
 | Lancement depuis YOUlauncher (catégorie PommeMC) | OK : fenêtre, rendu du fond, police et écran de connexion |
-| Menus, solo, serveur 1.20.4, inventaire, crafting, son, packs | **pas encore testés** : il faut que le joueur connecte son compte dans PommeMC (Sign In), ou un build debug (qui accepte `--username` hors ligne) — impossible pour l'instant, le disque D: est plein |
-
-Aucun bug du code de PommeMC lui-même n'a encore pu être reproduit : rien n'est commité sur
-`youlauncher-fixes` pour l'instant.
+| Menu principal, Multijoueur, connexion directe | OK (build debug hors ligne, pseudo « Joueur ») |
+| Serveur officiel 1.20.4 local (hors ligne) | OK : connexion, monde, HUD, F3 (60 FPS, Vulkan, 365 chunks) ; bug n°3 trouvé et corrigé |
+| Menu pause, déconnexion | OK (retour à la liste des serveurs, comme le jeu) |
+| Inventaire et grille de crafting | OK (écran, crafting 2×2, livre de recettes) ; crafting d'un objet pas essayé (inventaire vide en survie) |
+| Solo (SteelMC intégré) | OK : création d'un monde, génération, monde jouable, liste des mondes avec miniature |
+| Son | OK : `OpenAL audio initialized (1.1 ALSOFT 1.25.1; 247 static, 8 streaming sources)` |
+| Packs de ressources | pas testés (aucun pack sous la main) |
+| Ciel noir sur le serveur 1.20.4 | non tranché : vu une fois pendant que la nuit tombait ; le ciel du solo est normal |
+| Build release avec compte Microsoft | à faire par le joueur (Sign In) |

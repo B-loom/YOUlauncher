@@ -148,7 +148,7 @@
     "Si la version portable est partagée avec RustCraft dedans : publier la branche youlauncher-fixes (licence RustCraft)",
     "Proposer les commits de youlauncher-fixes en pull request à RustCraft",
     "Connecter un compte Microsoft dans PommeMC (Sign In) pour tester son build release en ligne",
-    "Tester PommeMC (menus, solo, serveur 1.20.4, inventaire, crafting, son, packs) une fois le compte connecté dans PommeMC, ou avec un build debug quand il y aura de la place sur D:"
+    "Tester les packs de ressources dans PommeMC"
   ],
   "open_questions": [
     "Options de chunks pour RustCraft : proposer un écran avec ses réglages internes (threads de meshing, budget d'envoi des chunks au GPU) au lieu d'une copie des options de la 26.3 — en attente de la réponse du joueur"
@@ -172,7 +172,11 @@
     "toolchain": "nightly-2026-08-21-x86_64-pc-windows-gnu (rust-toolchain.toml), WinLibs gcc/cmake/ninja, Python 3 ; CXXSTDLIB=static=stdc++ + -L <mingw64>\\lib + crt-static ; OpenAL Soft (natives LWJGL de Mojang) embarqué via POMME_EMBED_OPENAL",
     "install_dir": "<dossier de YOUlauncher.exe>\\pomme\\ (ou YOULAUNCHER_POMME_DIR) : pomme-client.exe, LICENSE, LICENSE-SteelMC, THIRD_PARTY_LICENSES.md, README.md, version.txt",
     "account": "un build release ignore --username/--uuid/--access-token et joue avec le compte connecté dans son menu (jetons dans le Gestionnaire d'identification Windows) : le launcher ne transmet aucun compte et l'explique",
-    "testing": "les tests sans compte se font avec un build debug (qui accepte --username hors ligne), comme le décrit BUILDING.md de PommeMC"
+    "testing": "les tests sans compte se font avec un build debug (qui accepte --username hors ligne), comme le décrit BUILDING.md de PommeMC",
+    "fix_commits": {
+      "1163d29": "fix(render): modèles des blocs renommés depuis la version du serveur (chain → iron_chain, grass → short_grass)"
+    },
+    "tests": "build debug hors ligne : menus, serveur officiel 1.20.4 local (EULA acceptée par le joueur), pause, inventaire/crafting, solo SteelMC, son OpenAL — OK ; packs de ressources non testés ; release avec compte Microsoft à faire par le joueur"
   },
-  "known_issues_environment": "2026-11-27 : disque D: plein (0 Go libre). Supprimé seulement PommeMC/target/debug (build raté, 1,9 Go). Proposé au joueur : cargo clean --profile dev dans YOUlauncher (target/debug, 12,7 Go) — en attente de son accord."
+  "known_issues_environment": "2026-11-27 : D: était plein. Supprimé (accord du joueur) : YOUlauncher/target/debug, RustCraft/target/debug, PommeMC/target/debug raté, serveurs de test, ressources extraites pour les tests, journaux et captures. Gardé : builds release (mises à jour), dossiers qui ne sont pas à l'agent (horizon-build, engine-multi, dist), sauvegarde de migration."
 }
