@@ -123,6 +123,18 @@ Sans compte Microsoft, RustCraft démarre quand même : serveurs hors ligne seul
 connecte un compte depuis RustCraft. « Rejoindre » un serveur depuis la page Serveurs remplit
 l'adresse de **Multijoueur > Connexion directe** de RustCraft (il ne se connecte pas tout seul).
 
+## Réglages des chunks
+
+**Options > Video Settings > Chunks…** règle le moteur de RustCraft lui-même (gardé dans
+`options.json` de l'instance) :
+
+- **Chunk Builder Threads** (2 par défaut) : chunks calculés en même temps en arrière-plan ;
+- **GPU Upload per Frame** (2 Mio) : géométrie envoyée à la carte graphique par image, avec
+  1 ms de temps d'image par Mio ;
+- **Chunks Finished per Frame** (3) : chunks terminés pris à chaque image.
+
+Plus haut : les chunks apparaissent plus vite, mais une image peut être plus longue (saccades).
+
 ## Ce que fait RustCraft
 
 Ce qui marche et ce qui ne marche pas dans RustCraft lui-même : voir son README et

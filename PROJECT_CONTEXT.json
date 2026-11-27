@@ -8,7 +8,7 @@
     "git": "dépôt créé le 2026-11-27 (commit initial = état 0.7.0 avant intégration RustCraft)",
     "branches": {
       "main": "état initial",
-      "rustcraft-integration": "intégration de RustCraft 1.8.9"
+      "rustcraft-integration": "intégration RustCraft, puis catégories par client et PommeMC (branche de travail actuelle)"
     }
   },
   "architecture": {
@@ -21,7 +21,7 @@
     "engine-server/": "serveur 1.19.2 sur Valence (tiers, MIT)"
   },
   "key_files": {
-    "crates/core/src/instance.rs": "Instance, enum Engine (Java, Horizon, Rust189, RustMulti, RustCraft)",
+    "crates/core/src/instance.rs": "Instance, Engine (Java, Horizon, Rust189, RustMulti, RustCraft, Pomme), Category (dossier, libellé, versions), migrate_to_categories",
     "crates/core/src/launch.rs": "launch() : aiguillage par moteur ; spawn() : processus, journal, masquage du jeton, temps de jeu",
     "crates/core/src/accounts.rs": "comptes Microsoft/hors ligne ; Session (nom, uuid, jeton, expires_at)",
     "crates/core/src/install.rs": "install_vanilla() : JSON de version, jar, index et objets d'assets depuis Mojang, vérifiés par hash",
@@ -30,7 +30,11 @@
     "crates/app/src/pages/play.rs": "création d'instance (choix du moteur), badges, carte du dernier jeu",
     "packaging/build-rustcraft.ps1": "compile RustCraft depuis son clone et l'installe dans target\\release\\rustcraft",
     "packaging/make-portable.ps1": "version portable (inclut rustcraft\\ s'il est compilé)",
-    "crates/core/src/local_server.rs": "serveur officiel d'une version lancé en local (127.0.0.1, hors ligne, port libre) pour un monde solo ; eula.txt écrit seulement si Settings::minecraft_eula_accepted"
+    "crates/core/src/local_server.rs": "serveur officiel d'une version lancé en local (127.0.0.1, hors ligne, port libre) pour un monde solo ; eula.txt écrit seulement si Settings::minecraft_eula_accepted",
+    "crates/core/src/pomme.rs": "intégration PommeMC : --game-dir de l'instance, --assets-dir partagé, --versions-dir propre à PommeMC, --no-update ; aucun compte transmis",
+    "packaging/build-pomme.ps1": "compile PommeMC depuis son clone et l'installe dans target\\release\\pomme (-Update : fetch + merge origin/main + sous-module SteelMC)",
+    "crates/core/examples/categories_check.rs": "migration réelle + liste par catégorie + lancement de chaque instance",
+    "crates/core/examples/pomme_setup.rs": "crée et lance une instance PommeMC comme le bouton JOUER"
   },
   "data": {
     "root": "%APPDATA%\\YOUlauncher (ou YOULAUNCHER_HOME, ou data\\ en mode portable)",
@@ -87,6 +91,31 @@
       "date": "2026-11-27",
       "decision": "Refusé : police de Minecraft et F3 identique à l'original dans RustCraft.",
       "why": "Ces demandes visent à rendre le client visuellement identique au jeu original (recréation de son apparence)."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "Catégories : dérivées du moteur de l'instance, dossier instances/<catégorie>/<id>, id unique global (Resume, last_instance et servers.json gardent l'id).",
+      "why": "Ne jamais mélanger les clients, sans casser les références par id existantes."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "PommeMC : ressources partagées (--assets-dir), extraction du jar propre à PommeMC (--versions-dir instances/pomme/.data/versions), dossier de jeu par instance, --no-update.",
+      "why": "Les objets sont identiques et vérifiés par hash ; l'extraction est un format propre à PommeMC qui ne doit pas se mêler aux versions des autres clients."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "PommeMC : aucun compte transmis ; connexion dans son propre menu.",
+      "why": "Ses builds release ignorent volontairement un compte passé en ligne de commande ; ne pas toucher à ses jetons."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "Horizon : déjà intégré (engine/), rangé dans sa catégorie ; horizon::not_ready explique s'il manque un build ou une copie de Minecraft 26.3.",
+      "why": "La 26.3 officielle est absente de .minecraft (26.3-snapshot-1 seulement) ; Horizon s'est préparé depuis la 26.3 de Mojang installée par le launcher."
+    },
+    {
+      "date": "2026-11-27",
+      "decision": "RustCraft : écran « Chunks… » qui expose les réglages réels de son moteur, pas une copie des options de Horizon/Minecraft 26.3 (accord du joueur : « ok chunks »).",
+      "why": "Recopier le menu d'options du jeu original reviendrait à reconstruire son interface."
     }
   ],
   "rustcraft_fix_commits": {
@@ -98,7 +127,8 @@
     "a6da73b": "fix(ui): boutons du gestionnaire de comptes centrés, liste des contrôles au-dessus des boutons",
     "19d1c19": "feat(menu): Singleplayer rejoint le serveur local fourni par le launcher",
     "f5af97f": "fix(menu): état du bouton Singleplayer synchronisé sur tous les écrans",
-    "59b0305": "fix(menu): Singleplayer passe par l'écran Connecting"
+    "59b0305": "fix(menu): Singleplayer passe par l'écran Connecting",
+    "d7c4de4": "feat(options): écran Chunk Settings (threads de meshing, envoi GPU par image, chunks finalisés par image), valeurs par défaut = anciennes constantes"
   },
   "tests": {
     "youlauncher-core": "cargo test -p youlauncher-core : 20 réussis (dont 2 tests rustcraft)",
@@ -116,9 +146,33 @@
   "todo": [
     "Tester avec un compte Microsoft connecté dans YOUlauncher",
     "Si la version portable est partagée avec RustCraft dedans : publier la branche youlauncher-fixes (licence RustCraft)",
-    "Proposer les commits de youlauncher-fixes en pull request à RustCraft"
+    "Proposer les commits de youlauncher-fixes en pull request à RustCraft",
+    "Connecter un compte Microsoft dans PommeMC (Sign In) pour tester son build release en ligne",
+    "Tester PommeMC (menus, solo, serveur 1.20.4, inventaire, crafting, son, packs) une fois le compte connecté dans PommeMC, ou avec un build debug quand il y aura de la place sur D:"
   ],
   "open_questions": [
     "Options de chunks pour RustCraft : proposer un écran avec ses réglages internes (threads de meshing, budget d'envoi des chunks au GPU) au lieu d'une copie des options de la 26.3 — en attente de la réponse du joueur"
-  ]
+  ],
+  "categories": {
+    "principle": "un onglet et un dossier par client, jamais mélangés : instances/<catégorie>/<id> ; un id est unique toutes catégories confondues",
+    "Officiel": "instances/officiel — Minecraft: Java Edition (vanilla, Fabric, Quilt), toutes les versions",
+    "Horizon": "instances/horizon — Minecraft 26.3 en Rust (engine/, Horizon modifié, LGPL-3.0 / MIT pour le code antérieur), et sa variante « moteur 26.3 sur serveurs 1.8.9 »",
+    "PommeMC": "instances/pomme — client tiers en Rust (GPL-3.0), jeu 26.3, serveurs 1.20 à 26.3 ; instances/pomme/.data/versions = son extraction du jar 26.3",
+    "RustCraft": "instances/rustcraft — client tiers 1.8.9 (licence non commerciale), solo par le serveur officiel 1.8.9",
+    "Leafish": "instances/leafish — client Rust multijoueur 1.7.10 à 1.19.2 (engine-multi, MIT/Apache-2.0)",
+    "YOUlauncher 1.8.9": "instances/youlauncher-189 — prototype 1.8.9 en Rust écrit par YOUlauncher",
+    "migration": "instance::migrate_to_categories au démarrage (Core::new) : copie complète de instances/ dans backups/instances-<unix>, puis déplacement en deux temps (nom .migrating-<id>, puis catégorie), reprise si interrompue. Retour arrière : recopier la sauvegarde sur instances/ et lancer une version antérieure.",
+    "migration_done": "2026-11-27 : 7 instances migrées, mêmes nombres de fichiers, toutes relancées avec succès ; sauvegarde backups/instances-1795792720"
+  },
+  "pommemc": {
+    "upstream": "https://github.com/PommeMC/Client",
+    "clone": "D:\\Projet\\Minecraft\\PommeMC (sous-module third_party/SteelMC)",
+    "branch": "youlauncher-fixes (locale, rien de publié)",
+    "license": "GPL-3.0-or-later ; pomme-singleplayer (SteelMC) AGPL-3.0-or-later. Toute publication future d'un PommeMC modifié doit rester sous GPL/AGPL avec son code source.",
+    "toolchain": "nightly-2026-08-21-x86_64-pc-windows-gnu (rust-toolchain.toml), WinLibs gcc/cmake/ninja, Python 3 ; CXXSTDLIB=static=stdc++ + -L <mingw64>\\lib + crt-static ; OpenAL Soft (natives LWJGL de Mojang) embarqué via POMME_EMBED_OPENAL",
+    "install_dir": "<dossier de YOUlauncher.exe>\\pomme\\ (ou YOULAUNCHER_POMME_DIR) : pomme-client.exe, LICENSE, LICENSE-SteelMC, THIRD_PARTY_LICENSES.md, README.md, version.txt",
+    "account": "un build release ignore --username/--uuid/--access-token et joue avec le compte connecté dans son menu (jetons dans le Gestionnaire d'identification Windows) : le launcher ne transmet aucun compte et l'explique",
+    "testing": "les tests sans compte se font avec un build debug (qui accepte --username hors ligne), comme le décrit BUILDING.md de PommeMC"
+  },
+  "known_issues_environment": "2026-11-27 : disque D: plein (0 Go libre). Supprimé seulement PommeMC/target/debug (build raté, 1,9 Go). Proposé au joueur : cargo clean --profile dev dans YOUlauncher (target/debug, 12,7 Go) — en attente de son accord."
 }
