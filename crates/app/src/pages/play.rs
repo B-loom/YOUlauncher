@@ -187,7 +187,7 @@ impl NewInstance {
     }
     fn default_name(&self) -> String {
         if self.pomme {
-            return "PommeMC".into();
+            return format!("PommeMC {}", self.minecraft);
         }
         if self.rustcraft {
             return "RustCraft 1.8.9".into();
@@ -553,7 +553,11 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
 
             if n.pomme {
                 ui.label("Version");
-                ui.label(RichText::new("Minecraft 26.3 · serveurs 1.20 à 26.3").strong());
+                egui::ComboBox::from_id_salt("new-pomme").width(220.0).selected_text(&n.minecraft).height(320.0).show_ui(ui, |ui| {
+                    for v in youlauncher_core::pomme::VERSIONS {
+                        ui.selectable_value(&mut n.minecraft, v.to_string(), v);
+                    }
+                });
                 ui.end_row();
                 ui.label("PommeMC");
                 match youlauncher_core::pomme::installed_version() {
@@ -730,7 +734,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         let new = match &n.horizon {
             _ if n.multi => Instance::new_multi(&n.name, &n.minecraft),
             _ if n.rustcraft => Instance { solo: n.solo, ..Instance::new_rustcraft(&n.name) },
-            _ if n.pomme => Instance::new_pomme(&n.name),
+            _ if n.pomme => Instance::new_pomme(&n.name, &n.minecraft),
             _ if n.rust189 => Instance::new_rust189(&n.name),
             Some(build) if n.servers_1_8 => Instance::new_horizon_1_8(&n.name, &n.minecraft, build),
             Some(build) => Instance::new_horizon(&n.name, &n.minecraft, build),

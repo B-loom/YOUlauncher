@@ -89,7 +89,7 @@ impl Category {
         match self {
             Category::Official => "toutes les versions de Mojang",
             Category::Horizon => "26.3",
-            Category::Pomme => "serveurs 1.20 à 26.3",
+            Category::Pomme => "1.20 à 26.3",
             Category::RustCraft => "1.8.9",
             Category::Leafish => "1.7.10 à 1.19.2",
             Category::Rust189 => "1.8.9",
@@ -195,9 +195,9 @@ impl Instance {
         Instance { engine: Engine::RustCraft, ..Instance::new(name, crate::rustcraft::VERSION, None) }
     }
 
-    /// A PommeMC instance. Its game is 26.3; it joins servers from 1.20 to 26.3.
-    pub fn new_pomme(name: &str) -> Instance {
-        Instance { engine: Engine::Pomme, ..Instance::new(name, crate::pomme::VERSION, None) }
+    /// A PommeMC instance on one of [`crate::pomme::VERSIONS`].
+    pub fn new_pomme(name: &str, minecraft: &str) -> Instance {
+        Instance { engine: Engine::Pomme, ..Instance::new(name, minecraft, None) }
     }
 
     pub fn is_pomme(&self) -> bool {

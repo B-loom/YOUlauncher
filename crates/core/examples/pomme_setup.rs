@@ -23,7 +23,7 @@ fn main() -> anyhow::Result<()> {
     let core = Core::new()?;
     let inst = match instance::list(&core.dirs).into_iter().find(Instance::is_pomme) {
         Some(i) => i,
-        None => instance::create(&core.dirs, Instance::new_pomme("PommeMC"))?,
+        None => instance::create(&core.dirs, Instance::new_pomme("PommeMC", youlauncher_core::pomme::VERSION))?,
     };
     println!("Instance : {} ({}) dans {}", inst.name, inst.id, inst.dir(&core.dirs).display());
     println!("PommeMC : {} ({:?})", youlauncher_core::pomme::exe().display(), youlauncher_core::pomme::installed_version());

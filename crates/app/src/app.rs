@@ -358,7 +358,7 @@ impl App {
                         return youlauncher_core::rustcraft::prepare(&core, &job, verify).await.map(|_| ());
                     }
                     if inst.is_pomme() {
-                        return youlauncher_core::pomme::prepare(&core, &job, verify).await.map(|_| ());
+                        return youlauncher_core::pomme::prepare(&core, &job, &inst.minecraft, verify).await.map(|_| ());
                     }
                     match inst.horizon_build() {
                         // Horizon: its resources, prepared once from the player's Minecraft.

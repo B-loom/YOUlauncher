@@ -2,12 +2,15 @@
 //! Rust by Purdze and its contributors (GPL-3.0-or-later; its `pomme-singleplayer` crate links
 //! SteelMC and is AGPL-3.0-or-later). YOUlauncher is not affiliated with it; it only starts it.
 //!
-//! Its game is 26.3 and it joins servers from 1.20 to 26.3. YOUlauncher installs the official
-//! 26.3 (hash-checked) in its shared asset store, then starts `pomme-client.exe` with:
+//! It runs as any version from 1.20 to 26.3 (`--version`: that version's game data and
+//! resources, its servers joined natively, newer protocols translated). YOUlauncher installs the
+//! instance's official version (hash-checked) in its shared asset store, then starts
+//! `pomme-client.exe` with:
 //! - `--assets-dir`: the shared store (PommeMC finds the objects there and adds its
 //!   `indexes/26.3.json`);
+//! - `--version`: the instance's version;
 //! - `--versions-dir`: `instances/pomme/.data/versions`, where PommeMC extracts its own copy of
-//!   the 26.3 jar (kept apart from the other clients);
+//!   each version's jar (kept apart from the other clients);
 //! - `--game-dir`: the instance's folder (options, servers, worlds, logs, packs);
 //! - `--no-update`: YOUlauncher builds PommeMC itself, so its self-update stays off.
 //!
@@ -28,8 +31,16 @@ use crate::launch::{self, RunningGame, Spawn};
 use crate::version::VersionJson;
 use crate::{install, Core};
 
-/// The game PommeMC runs; it translates the servers' protocol from 1.20 up.
+/// The version a new PommeMC instance starts on: PommeMC's native one.
 pub const VERSION: &str = "26.3";
+
+/// Every version PommeMC can be launched as, newest first (its
+/// `pomme_protocol::version::VERSIONS`).
+pub const VERSIONS: [&str; 24] = [
+    "26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.7", "1.21.6",
+    "1.21.5", "1.21.4", "1.21.3", "1.21.2", "1.21.1", "1.21", "1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2",
+    "1.20.1", "1.20",
+];
 
 /// The PommeMC folder (`pomme-client.exe`, `LICENSE`, `version.txt`): `YOULAUNCHER_POMME_DIR`, or
 /// `pomme\` next to the launcher, where `packaging\build-pomme.ps1` puts it.
@@ -58,9 +69,12 @@ pub fn installed_version() -> Option<String> {
     (!line.is_empty()).then(|| line.to_string())
 }
 
-/// The official 26.3 in the shared store (hash-checked): PommeMC then has every object.
-pub async fn prepare(core: &Core, job: &Job, verify: Verify) -> Result<VersionJson> {
-    install::install_vanilla(core, job, VERSION, verify).await
+/// The official `version` in the shared store (hash-checked): PommeMC then has every object.
+pub async fn prepare(core: &Core, job: &Job, version: &str, verify: Verify) -> Result<VersionJson> {
+    if !VERSIONS.contains(&version) {
+        bail!("PommeMC ne sait pas jouer en Minecraft {version} (il va de 1.20 à 26.3).");
+    }
+    install::install_vanilla(core, job, version, verify).await
 }
 
 /// PommeMC's own extraction of the 26.3 jar, shared by its instances only.
@@ -76,7 +90,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
             program.display()
         );
     }
-    prepare(core, job, Verify::Size).await?;
+    prepare(core, job, &inst.minecraft, Verify::Size).await?;
     job.check()?;
     job.set_stage("Démarrage de PommeMC…");
     let core2 = core.clone();
@@ -89,7 +103,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         std::fs::create_dir_all(&versions)?;
         let mut args: Vec<String> = vec![
             "--version".into(),
-            VERSION.into(),
+            inst2.minecraft.clone(),
             "--assets-dir".into(),
             core2.dirs.assets().display().to_string(),
             "--versions-dir".into(),
@@ -112,7 +126,7 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
             .env("NO_COLOR", "1");
         let version = installed_version().unwrap_or_else(|| "version inconnue".into());
         let mut header = vec![
-            format!("[YOUlauncher] Moteur : PommeMC ({version}) — client Minecraft {VERSION} en Rust (projet tiers, GPL-3.0), serveurs 1.20 à 26.3, sans JVM"),
+            format!("[YOUlauncher] Moteur : PommeMC ({version}) — client Minecraft {} en Rust (projet tiers, GPL-3.0), sans JVM", inst2.minecraft),
             "[YOUlauncher] Compte : PommeMC gère lui-même la connexion Microsoft (menu de PommeMC, jetons dans le Gestionnaire d'identification de Windows) ; le compte du launcher ne lui est pas transmis.".into(),
         ];
         if session.user_type == "msa" {
