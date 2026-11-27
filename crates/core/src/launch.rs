@@ -3,7 +3,7 @@
 //! keeps its output for the log view.
 
 use std::collections::{HashMap, VecDeque};
-use std::io::{BufRead, BufReader, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -344,7 +344,7 @@ pub(crate) fn spawn(core: &Arc<Core>, inst: &Instance, mut cmd: Command, s: Spaw
         let token = s.secret.clone();
         std::thread::spawn(move || {
             let mut level = String::new();
-            for line in BufReader::new(stream).lines().map_while(|l| l.ok()) {
+            for line in util::lossy_lines(stream) {
                 let line = if token.len() > 8 { line.replace(&token, "•••") } else { line };
                 if let Some(f) = file.lock().expect("log file lock").as_mut() {
                     let _ = writeln!(f, "{line}");

@@ -5,7 +5,7 @@
 //! Mojang's server asks its user to accept the Minecraft EULA (`eula.txt`): the launcher writes
 //! it only once the player has accepted it in the launcher (`Settings::minecraft_eula_accepted`).
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc;
@@ -107,7 +107,7 @@ pub fn start(jar: &Path, java: &Path, dir: &Path, log: &Path, motd: &str) -> Res
         let ready_tx = ready_tx.clone();
         let file = file.clone();
         std::thread::spawn(move || {
-            for line in BufReader::new(stream).lines().map_while(|l| l.ok()) {
+            for line in crate::util::lossy_lines(stream) {
                 if let Some(f) = file.lock().expect("server log lock").as_mut() {
                     let _ = writeln!(f, "{line}");
                 }

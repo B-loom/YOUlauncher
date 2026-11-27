@@ -99,6 +99,25 @@ pub fn size_of(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
+/// The lines of a child process's output, whatever their encoding: a line that is not UTF-8
+/// (Java 8 writes the system code page, e.g. Windows-1252 on a French Windows) is decoded
+/// lossily instead of ending the stream, so the pipe keeps being drained.
+pub fn lossy_lines<R: std::io::Read>(stream: R) -> impl Iterator<Item = String> {
+    let mut reader = std::io::BufReader::new(stream);
+    std::iter::from_fn(move || {
+        let mut buf = Vec::new();
+        match std::io::BufRead::read_until(&mut reader, b'\n', &mut buf) {
+            Ok(0) | Err(_) => None,
+            Ok(_) => {
+                while matches!(buf.last(), Some(b'\n' | b'\r')) {
+                    buf.pop();
+                }
+                Some(String::from_utf8_lossy(&buf).into_owned())
+            }
+        }
+    })
+}
+
 /// Copies a folder recursively. Links are skipped so a copy never escapes its source.
 pub fn copy_dir(from: &Path, to: &Path) -> Result<()> {
     fs::create_dir_all(to).with_context(|| format!("Création impossible : {}", to.display()))?;
@@ -277,5 +296,19 @@ mod tests {
     fn human_sizes() {
         assert_eq!(human_size(512), "512 o");
         assert_eq!(human_size(1536), "1,5 Ko");
+    }
+}
+
+#[cfg(test)]
+mod lossy_lines_tests {
+    #[test]
+    fn a_line_in_another_encoding_does_not_end_the_stream() {
+        // "spécifié" in Windows-1252, as Java 8 prints it on a French Windows.
+        let output: &[u8] = b"first\r\nsp\xe9cifi\xe9\nDone (1,1s)!\n";
+        let lines: Vec<String> = super::lossy_lines(output).collect();
+        assert_eq!(lines.len(), 3);
+        assert_eq!(lines[0], "first");
+        assert!(lines[1].starts_with("sp") && lines[1].ends_with('\u{fffd}'));
+        assert_eq!(lines[2], "Done (1,1s)!");
     }
 }
