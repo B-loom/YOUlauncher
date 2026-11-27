@@ -357,6 +357,23 @@ pub fn is_prepared(core: &Core, build: &Build) -> bool {
 }
 
 /// Prepares the build's resources from the player's own Minecraft files, once.
+/// Why Horizon cannot start yet, said plainly: no build imported, or none prepared and no copy
+/// of Minecraft to prepare one from (the official launcher's, or a Microsoft account to fetch
+/// it from Mojang). `None` when it can.
+pub fn not_ready(core: &Core, microsoft: bool) -> Option<String> {
+    let builds = list(core);
+    let Some(build) = builds.first() else {
+        return Some("Aucun moteur Horizon importé : « Nouvelle instance » > Importer le moteur Rust…".into());
+    };
+    if builds.iter().any(|b| is_prepared(core, b)) || microsoft || official_install_exists() || official_minecraft(&build.minecraft).is_some() {
+        return None;
+    }
+    Some(format!(
+        "Horizon a besoin de ta copie officielle de Minecraft {} : lance-la une fois avec le launcher officiel de Mojang, ou connecte un compte Microsoft qui possède le jeu.",
+        build.minecraft
+    ))
+}
+
 pub async fn prepare(core: &Core, job: &Job, build: &Build, microsoft: bool) -> Result<PathBuf> {
     let res = resources_dir(core, build);
     if is_prepared(core, build) {

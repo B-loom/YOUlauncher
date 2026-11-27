@@ -44,14 +44,19 @@ fn category_icon(ui: &mut egui::Ui, category: Category, size: f32) {
     painter.text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::proportional(size * 0.55), Color32::WHITE);
 }
 
-/// Whether the category's client is there to start (its program found).
-fn category_ready(category: Category) -> Option<&'static str> {
+/// Why the category's client cannot start yet (program missing, Minecraft copy missing).
+fn category_ready(app: &App, category: Category) -> Option<String> {
+    let missing = |found: bool, why: &str| (!found).then(|| why.to_string());
     match category {
-        Category::Official | Category::Horizon => None,
-        Category::Pomme => (!youlauncher_core::pomme::available()).then_some("PommeMC n'est pas compilé : packaging\\build-pomme.ps1"),
-        Category::RustCraft => (!youlauncher_core::rustcraft::available()).then_some("RustCraft n'est pas compilé : packaging\\build-rustcraft.ps1"),
-        Category::Leafish => (!youlauncher_core::multi::available()).then_some("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe"),
-        Category::Rust189 => (!youlauncher_core::rust189::available()).then_some("youlauncher-189.exe introuvable à côté de YOUlauncher.exe"),
+        Category::Official => None,
+        Category::Horizon => {
+            let microsoft = app.accounts.active().is_some_and(|a| a.kind == youlauncher_core::accounts::AccountKind::Microsoft);
+            youlauncher_core::horizon::not_ready(&app.core, microsoft)
+        }
+        Category::Pomme => missing(youlauncher_core::pomme::available(), "PommeMC n'est pas compilé : packaging\\build-pomme.ps1"),
+        Category::RustCraft => missing(youlauncher_core::rustcraft::available(), "RustCraft n'est pas compilé : packaging\\build-rustcraft.ps1"),
+        Category::Leafish => missing(youlauncher_core::multi::available(), "youlauncher-multi.exe introuvable à côté de YOUlauncher.exe"),
+        Category::Rust189 => missing(youlauncher_core::rust189::available(), "youlauncher-189.exe introuvable à côté de YOUlauncher.exe"),
     }
 }
 
@@ -258,7 +263,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         category_icon(ui, category, 18.0);
         ui.label(theme::muted(format!("{} · versions : {}", category.label(), category.versions_label())));
-        if let Some(missing) = category_ready(category) {
+        if let Some(missing) = category_ready(app, category) {
             ui.label(RichText::new(missing).color(theme::WARNING));
         }
     });
