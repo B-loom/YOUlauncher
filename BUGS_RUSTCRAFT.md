@@ -23,6 +23,7 @@ côté YOUlauncher sont dans ce dépôt.
 | 14 | Écran de mort : « Score » sans la valeur | non corrigé | — |
 | 15 | Le bouton Singleplayer ne fait rien (pas de serveur intégré) | ajouté : solo par le serveur officiel | RustCraft `19d1c19`, `f5af97f`, `59b0305` ; YOUlauncher `5abe63a` |
 | 16 | YOUlauncher : le journal se fige au premier accent écrit par Java 8 | corrigé | YOUlauncher `c79246c` |
+| 17 | « rustcraft.exe ne répond pas » pendant le démarrage | non corrigé | — |
 
 ## 1. `rustcraft.exe` dépend de `libstdc++-6.dll` — corrigé
 
@@ -158,6 +159,17 @@ README_RUSTCRAFT.md, « Monde solo »).
   et un pipe plein pouvait bloquer le jeu.
 - **Correction** (`c79246c`) : `util::lossy_lines` décode ces lignes avec remplacement et continue
   de vider le pipe (test `a_line_in_another_encoding_does_not_end_the_stream`).
+
+## 17. « Ne répond pas » au démarrage — non corrigé
+
+- **Symptôme** : fenêtre blanche, puis Windows affiche « rustcraft.exe ne répond pas » si on
+  clique pendant le chargement.
+- **Cause** : RustCraft crée sa fenêtre puis charge ressources, atlas et modèles sur le même
+  thread, sans traiter les messages de Windows ; au-delà de 5 s, Windows considère la fenêtre
+  comme figée. Normalement 6 à 9 s ; mesuré à plus de 2 min un jour où le disque était saturé.
+- **Contournement** : attendre l'apparition du menu sans cliquer.
+- **Piste** : charger les ressources sur un autre thread et afficher un écran de chargement
+  pendant ce temps (remaniement de `client/app/bootstrap.rs` et `lifecycle.rs`).
 
 ## Limites constatées (pas des bugs)
 
