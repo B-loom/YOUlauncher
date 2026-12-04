@@ -45,6 +45,10 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-android.svg" width="460" alt="Android: 0 %">
 
+**🐧 Linux** — ❔ planned, still to be confirmed
+
+<img src="assets/readme/progress-linux.svg" width="460" alt="Linux: to be confirmed">
+
 ### Screenshots
 
 <table>
@@ -189,6 +193,10 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
 <img src="assets/readme/progress-android.svg" width="460" alt="Android : 0 %">
+
+**🐧 Linux** — ❔ prévu, reste à confirmer
+
+<img src="assets/readme/progress-linux.svg" width="460" alt="Linux : à confirmer">
 
 ### Captures d'écran
 

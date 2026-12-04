@@ -88,6 +88,8 @@ section h2 .px { width: 32px; height: 32px; flex-shrink: 0; }
 .panel { background: var(--panel); border: 3px solid #000; box-shadow: inset 0 0 0 2px var(--line), 0 0 28px rgba(109, 40, 217, 0.18); padding: 22px; }
 .grid { display: grid; gap: 18px; }
 .g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.g2x2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 760px) { .g2x2 { grid-template-columns: 1fr; } }
 .g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 
 /* Hero */
@@ -115,7 +117,7 @@ section h2 .px { width: 32px; height: 32px; flex-shrink: 0; }
 /* Platforms */
 .plat h3 { font-size: 13px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
 .plat .state { display: inline-block; font-size: 15px; padding: 2px 10px; border: 2px solid #000; margin-bottom: 12px; }
-.state.ok { background: #1f5c2b; color: #b6f5c4; } .state.wip { background: #5c4a12; color: #ffe08a; } .state.soon { background: #2c2a4a; color: #c9c4ff; }
+.state.ok { background: #1f5c2b; color: #b6f5c4; } .state.wip { background: #5c4a12; color: #ffe08a; } .state.soon { background: #2c2a4a; color: #c9c4ff; } .state.tbc { background: #3a3320; color: #f5c542; border-style: dashed; border-color: #f5c542; }
 .plat img.bar { width: 100%; height: auto; display: block; margin: 6px 0 12px; }
 .plat p { margin: 0; color: var(--muted); }
 
@@ -230,8 +232,8 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
   <!-- Versions / platforms -->
   <section id="versions" class="wrap">
     <h2><svg class="px" data-px="pc"></svg><span class="fr">Les versions</span><span class="en">Platforms</span></h2>
-    <p class="lead"><span class="fr">YOUlauncher est disponible sur Windows. Les versions Nintendo Switch et Android arrivent très bientôt.</span><span class="en">YOUlauncher is available on Windows. The Nintendo Switch and Android versions are coming very soon.</span></p>
-    <div class="grid g3">
+    <p class="lead"><span class="fr">YOUlauncher est disponible sur Windows. Les versions Nintendo Switch et Android arrivent très bientôt ; Linux reste à confirmer.</span><span class="en">YOUlauncher is available on Windows. The Nintendo Switch and Android versions are coming very soon; Linux is still to be confirmed.</span></p>
+    <div class="grid g2x2">
       <div class="panel plat">
         <h3>🖥️ Windows (PC)</h3>
         <span class="state ok"><span class="fr">✅ Disponible</span><span class="en">✅ Available</span></span>
@@ -249,6 +251,12 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
         <span class="state soon"><span class="fr">🔜 Bientôt</span><span class="en">🔜 Soon</span></span>
         <img class="bar" src="img/progress-android.svg" alt="0 %">
         <p><span class="fr">Pas encore commencé. Le moteur étant écrit en Rust, il pourra un jour tourner sur téléphone : ce sera la prochaine plateforme.</span><span class="en">Not started yet. The engine being written in Rust, it can run on phones one day: it will be the next platform.</span></p>
+      </div>
+      <div class="panel plat">
+        <h3>🐧 Linux</h3>
+        <span class="state tbc"><span class="fr">❔ À confirmer</span><span class="en">❔ To be confirmed</span></span>
+        <img class="bar" src="img/progress-linux.svg" alt="?">
+        <p><span class="fr">Prévu, mais pas encore confirmé. Le launcher et le moteur sont écrits en Rust, ce qui rend un portage Linux possible ; rien n'est commencé pour l'instant.</span><span class="en">Planned, but not confirmed yet. The launcher and the engine are written in Rust, which makes a Linux port possible; nothing has been started so far.</span></p>
       </div>
     </div>
   </section>
