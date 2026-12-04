@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YOUlauncher — Minecraft en Rust</title>
-<meta name="description" content="YOUlauncher : un launcher Minecraft et un moteur Minecraft écrits en Rust. Windows disponible, Nintendo Switch et Android bientôt.">
+<title>YOUlauncher — Minecraft in Rust</title>
+<meta name="description" content="YOUlauncher: a Minecraft launcher and a Minecraft engine written in Rust. Available on Windows; Nintendo Switch and Android coming soon.">
 <link rel="icon" type="image/png" href="img/youlauncher-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,7 +176,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto; } }
 </style>
 </head>
-<body class="fr">
+<body class="en">
 <div class="nebula"></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 
@@ -368,7 +368,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
   <!-- Changelog -->
   <section id="changelog" class="wrap">
     <h2><svg class="px" data-px="clock"></svg>Changelog</h2>
-    <p class="lead"><span class="fr">Toutes les versions, lues directement depuis le CHANGELOG du projet (rédigé en français).</span><span class="en">Every version, read straight from the project's CHANGELOG (written in French).</span></p>
+    <p class="lead"><span class="fr">Toutes les versions, lues directement depuis le CHANGELOG du projet .</span><span class="en">Every version, read straight from the project's CHANGELOG.</span></p>
     <div class="versions" id="versions-list"><div class="panel"><span class="fr">Chargement…</span><span class="en">Loading…</span></div></div>
   </section>
 </main>
@@ -386,9 +386,9 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
   "use strict";
   var REPO = "B-loom/YOUlauncher";
 
-  // ---- language: the browser's, or the one chosen before --------------------------------
+  // ---- language: English, or the one chosen with the FR/EN button -----------------------
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  var lang = store("ylang") || ((navigator.language || "fr").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+  var lang = store("ylang") === "fr" ? "fr" : "en";
   var button = document.getElementById("lang");
   function setLang(l) {
     lang = l;
@@ -398,7 +398,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
     button.title = l === "fr" ? "English" : "Français";
   }
   setLang(lang);
-  button.addEventListener("click", function () { setLang(lang === "fr" ? "en" : "fr"); store("ylang", lang); });
+  button.addEventListener("click", function () { setLang(lang === "fr" ? "en" : "fr"); store("ylang", lang); showChangelog(); });
 
   // ---- the galaxy: twinkling stars and a shooting star now and then ---------------------
   var sky = document.getElementById("sky"), ctx = sky.getContext("2d"), stars = [], shoot = null;
@@ -488,7 +488,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
     });
   }).catch(function () {});
 
-  // ---- the changelog, from CHANGELOG.md -------------------------------------------------
+  // ---- the changelog: CHANGELOG.md (French) or CHANGELOG.en.md, by the page's language ----
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function inline(s) {
     return esc(s)
@@ -496,7 +496,19 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
   }
-  fetch("https://raw.githubusercontent.com/" + REPO + "/main/CHANGELOG.md").then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (md) {
+  var changelogs = {};
+  function changelogFile(l) { return l === "fr" ? "CHANGELOG.md" : "CHANGELOG.en.md"; }
+  function showChangelog() {
+    var l = lang;
+    if (changelogs[l]) { renderChangelog(changelogs[l]); return; }
+    fetch("https://raw.githubusercontent.com/" + REPO + "/main/" + changelogFile(l)).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (md) {
+      changelogs[l] = md;
+      if (l === lang) renderChangelog(md);
+    }).catch(function () {
+      document.getElementById("versions-list").innerHTML = '<div class="panel"><a href="https://github.com/' + REPO + "/blob/main/" + changelogFile(l) + '">' + changelogFile(l) + "</a></div>";
+    });
+  }
+  function renderChangelog(md) {
     var list = document.getElementById("versions-list"), html = "", first = true;
     var parts = md.split(/^## /m).slice(1);
     parts.forEach(function (part) {
@@ -504,7 +516,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       var m = head.match(/^\[([^\]]+)\](?:\s*[—-]\s*(.+))?/);
       if (!m) return;
       var name = m[1], date = (m[2] || "").trim();
-      var upcoming = /publi/i.test(name);
+      var upcoming = /publi|unreleased/i.test(name);
       var title = upcoming ? (lang === "fr" ? "Prochainement" : "Coming next") : "v" + name;
       var body = "", inList = false, item = "";
       function flush() { if (item) { body += "<li>" + inline(item) + "</li>"; item = ""; } }
@@ -523,9 +535,8 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
         '</summary><div class="body">' + body + "</div></details>";
     });
     list.innerHTML = html || list.innerHTML;
-  }).catch(function () {
-    document.getElementById("versions-list").innerHTML = '<div class="panel"><a href="https://github.com/' + REPO + '/blob/main/CHANGELOG.md">CHANGELOG.md</a></div>';
-  });
+  }
+  showChangelog();
 })();
 </script>
 </body>
