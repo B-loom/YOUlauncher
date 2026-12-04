@@ -55,8 +55,8 @@ fn category_ready(app: &App, category: Category) -> Option<String> {
         }
         Category::Pomme => missing(youlauncher_core::pomme::available(), "PommeMC n'est pas compilé : packaging\\build-pomme.ps1"),
         Category::RustCraft => missing(youlauncher_core::rustcraft::available(), "RustCraft n'est pas compilé : packaging\\build-rustcraft.ps1"),
-        Category::Leafish => missing(youlauncher_core::multi::available(), "youlauncher-multi.exe introuvable à côté de YOUlauncher.exe"),
-        Category::Rust189 => missing(youlauncher_core::rust189::available(), "youlauncher-189.exe introuvable à côté de YOUlauncher.exe"),
+        Category::Leafish => missing(youlauncher_core::multi::available(), crate::i18n::t("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe")),
+        Category::Rust189 => missing(youlauncher_core::rust189::available(), crate::i18n::t("youlauncher-189.exe introuvable à côté de YOUlauncher.exe")),
     }
 }
 
@@ -75,7 +75,8 @@ fn category_tabs(app: &mut App, ui: &mut egui::Ui) {
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
                         category_icon(ui, category, 22.0);
-                        ui.label(RichText::new(format!("{} ({count})", category.label())).strong());
+                        // Not selectable: a selectable label would take the click meant for the tab.
+                        ui.add(egui::Label::new(RichText::new(format!("{} ({count})", category.label())).strong()).selectable(false));
                     });
                 })
                 .response
@@ -92,13 +93,13 @@ fn category_tabs(app: &mut App, ui: &mut egui::Ui) {
 fn solo_row(ui: &mut egui::Ui, solo: &mut bool, eula_ticked: &mut bool, accepted: bool) -> bool {
     ui.label("Solo");
     ui.vertical(|ui| {
-        ui.checkbox(solo, "Monde solo (bouton Singleplayer de RustCraft)");
+        ui.checkbox(solo, crate::i18n::t("Monde solo (bouton Singleplayer de RustCraft)"));
         ui.label(theme::small(
-            "Le vrai serveur 1.8.9 de Mojang tourne sur ce PC pendant la partie (hors ligne, invisible depuis le réseau) ; le monde est rangé dans l'instance et sauvegardé à la fermeture du jeu.",
+            crate::i18n::t("Le vrai serveur 1.8.9 de Mojang tourne sur ce PC pendant la partie (hors ligne, invisible depuis le réseau) ; le monde est rangé dans l'instance et sauvegardé à la fermeture du jeu."),
         ));
         if *solo && !accepted {
             ui.horizontal(|ui| {
-                ui.checkbox(eula_ticked, "J'accepte le CLUF de Minecraft");
+                ui.checkbox(eula_ticked, crate::i18n::t("J'accepte le CLUF de Minecraft"));
                 ui.hyperlink_to("(lire)", youlauncher_core::local_server::EULA_URL);
             });
         }
@@ -190,16 +191,16 @@ impl NewInstance {
             return format!("PommeMC {}", self.minecraft);
         }
         if self.rustcraft {
-            return "RustCraft 1.8.9".into();
+            return crate::i18n::t("RustCraft 1.8.9").into();
         }
         if self.servers_1_8 {
-            return "Rust 1.8.9".into();
+            return crate::i18n::t("Rust 1.8.9").into();
         }
         if self.multi {
-            return if self.minecraft == "1.19.2" { "Rust 1.19.2".into() } else { format!("Rust {} multijoueur", self.minecraft) };
+            return if self.minecraft == "1.19.2" { crate::i18n::t("Rust 1.19.2").into() } else { format!("Rust {} multijoueur", self.minecraft) };
         }
         if self.rust189 {
-            return "Rust 1.8.9".into();
+            return crate::i18n::t("Rust 1.8.9").into();
         }
         if self.horizon.is_some() {
             return format!("Rust {}", self.minecraft);
@@ -213,12 +214,12 @@ impl NewInstance {
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
-        ui.vertical(|ui| header(ui, "Jouer", "Tes instances : chacune a ses propres mods, mondes, réglages et captures."));
+        ui.vertical(|ui| header(ui, "Jouer", crate::i18n::t("Tes instances : chacune a ses propres mods, mondes, réglages et captures.")));
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-            if icons::text_button(ui, Icon::Plus, "Nouvelle instance").clicked() {
+            if icons::text_button(ui, Icon::Plus, crate::i18n::t("Nouvelle instance")).clicked() {
                 open_new_in(app, app.play.category);
             }
-            if icons::text_button(ui, Icon::Folder, "Importer (.zip)").clicked() {
+            if icons::text_button(ui, Icon::Folder, crate::i18n::t("Importer (.zip)")).clicked() {
                 import_zip(app);
             }
         });
@@ -233,14 +234,14 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             ui.horizontal(|ui| {
                 let running = game.is_running();
                 theme::dot(ui, if running { theme::SUCCESS } else { MUTED });
-                ui.label(theme::section(format!("{} — {}", game.instance_name, if running { "en cours" } else { "terminé" })));
+                ui.label(theme::section(format!("{} — {}", game.instance_name, if running { crate::i18n::t("en cours") } else { crate::i18n::t("terminé") })));
                 if let Some(msg) = game.exit_message() {
                     ui.label(theme::muted(msg));
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if running && ui.button("Arrêter le jeu").clicked() {
+                    if running && ui.button(crate::i18n::t("Arrêter le jeu")).clicked() {
                         if let Err(e) = game.kill() {
-                            app.report("Arrêt du jeu", &e);
+                            app.report(crate::i18n::t("Arrêt du jeu"), &e);
                         }
                     }
                     if ui.button("Journal").clicked() {
@@ -274,12 +275,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             ui.set_width(ui.available_width());
             ui.label(theme::section(format!("Aucune instance {}", category.label())));
             ui.label(theme::muted(if category == Category::Official {
-                "Crée ta première instance : choisis une version de Minecraft et, si tu veux des mods, Fabric ou Quilt."
+                crate::i18n::t("Crée ta première instance : choisis une version de Minecraft et, si tu veux des mods, Fabric ou Quilt.")
             } else {
-                "Crée une instance pour ce client : elle a son propre dossier de jeu, ses mondes et ses réglages."
+                crate::i18n::t("Crée une instance pour ce client : elle a son propre dossier de jeu, ses mondes et ses réglages.")
             }));
             ui.add_space(8.0);
-            if theme::primary_button(ui, "Créer une instance", Vec2::new(200.0, 40.0), true).clicked() {
+            if theme::primary_button(ui, crate::i18n::t("Créer une instance"), Vec2::new(200.0, 40.0), true).clicked() {
                 open_new_in(app, category);
             }
         });
@@ -304,9 +305,9 @@ fn instance_row(app: &mut App, ui: &mut egui::Ui, inst: &Instance) {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(&inst.name).font(theme::bold(16.0)));
                     if running {
-                        theme::badge(ui, "En jeu", theme::SUCCESS);
+                        theme::badge(ui, crate::i18n::t("En jeu"), theme::SUCCESS);
                     } else if busy {
-                        theme::badge(ui, "Préparation…", ACCENT2);
+                        theme::badge(ui, crate::i18n::t("Préparation…"), ACCENT2);
                     }
                 });
                 ui.horizontal(|ui| {
@@ -324,31 +325,31 @@ fn instance_row(app: &mut App, ui: &mut egui::Ui, inst: &Instance) {
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.menu_button(RichText::new("•••").size(13.0), |ui| {
-                    if ui.button("Ouvrir le dossier").clicked() {
+                    if ui.button(crate::i18n::t("Ouvrir le dossier")).clicked() {
                         if let Err(e) = youlauncher_core::paths::reveal(&inst.game_dir(&app.core.dirs)) {
                             app.report("Ouverture", &e);
                         }
                         ui.close_menu();
                     }
-                    if ui.button("Dupliquer…").clicked() {
+                    if ui.button(crate::i18n::t("Dupliquer…")).clicked() {
                         app.play.duplicate = Some((inst.id.clone(), format!("{} (copie)", inst.name)));
                         ui.close_menu();
                     }
-                    if ui.button("Exporter (.zip)…").clicked() {
+                    if ui.button(crate::i18n::t("Exporter (.zip)…")).clicked() {
                         export_zip(app, inst);
                         ui.close_menu();
                     }
-                    if ui.button("Réparer (revérifier tous les fichiers)").clicked() {
+                    if ui.button(crate::i18n::t("Réparer (revérifier tous les fichiers)")).clicked() {
                         app.install_instance(inst.clone(), Verify::Full);
                         ui.close_menu();
                     }
                     ui.separator();
-                    if ui.button(RichText::new("Supprimer…").color(theme::DANGER)).clicked() {
+                    if ui.button(RichText::new(crate::i18n::t("Supprimer…")).color(theme::DANGER)).clicked() {
                         let (id, name) = (inst.id.clone(), inst.name.clone());
                         app.ask(
                             format!("Supprimer « {name} » ?"),
-                            "L'instance, ses mods, mondes et réglages vont dans la corbeille de Windows. Les fichiers du jeu partagés restent.",
-                            "Mettre à la corbeille",
+                            crate::i18n::t("L'instance, ses mods, mondes et réglages vont dans la corbeille de Windows. Les fichiers du jeu partagés restent."),
+                            crate::i18n::t("Mettre à la corbeille"),
                             move |app| match instance::delete(&app.core.dirs, &id) {
                                 Ok(()) => {
                                     app.notify(Level::Success, format!("« {name} » est dans la corbeille."));
@@ -360,10 +361,10 @@ fn instance_row(app: &mut App, ui: &mut egui::Ui, inst: &Instance) {
                         ui.close_menu();
                     }
                 });
-                if icons::button(ui, Icon::Settings, "Modifier l'instance").clicked() {
+                if icons::button(ui, Icon::Settings, crate::i18n::t("Modifier l'instance")).clicked() {
                     app.play.edit = Some(inst.clone());
                 }
-                if theme::primary_button(ui, if running { "En jeu" } else { "JOUER" }, Vec2::new(120.0, 40.0), !running && !busy).clicked() {
+                if theme::primary_button(ui, if running { crate::i18n::t("En jeu") } else { "JOUER" }, Vec2::new(120.0, 40.0), !running && !busy).clicked() {
                     app.launch(inst.clone(), None);
                 }
             });
@@ -374,30 +375,30 @@ fn instance_row(app: &mut App, ui: &mut egui::Ui, inst: &Instance) {
 /// What runs this instance, said plainly: the JVM or native Rust.
 pub fn engine_badge(ui: &mut egui::Ui, inst: &Instance) {
     if inst.is_multi() {
-        theme::badge(ui, "Rust natif · sans JVM · serveurs", theme::SUCCESS)
-            .on_hover_text(if inst.minecraft == "1.19.2" { "Client Minecraft 1.19.2 écrit en Rust (Leafish) : menu titre, Solo (monde Rust de YOUlauncher, créatif) et vrais serveurs 1.19.2." } else { "Client Minecraft écrit en Rust (Leafish) : rejoint les vrais serveurs de cette version. Pas de solo." });
+        theme::badge(ui, crate::i18n::t("Rust natif · sans JVM · serveurs"), theme::SUCCESS)
+            .on_hover_text(if inst.minecraft == "1.19.2" { crate::i18n::t("Client Minecraft 1.19.2 écrit en Rust (Leafish) : menu titre, Solo (monde Rust de YOUlauncher, créatif) et vrais serveurs 1.19.2.") } else { crate::i18n::t("Client Minecraft écrit en Rust (Leafish) : rejoint les vrais serveurs de cette version. Pas de solo.") });
     } else if inst.is_pomme() {
-        let version = youlauncher_core::pomme::installed_version().unwrap_or_else(|| "non compilé".into());
-        theme::badge(ui, "Rust natif · sans JVM · PommeMC", theme::SUCCESS).on_hover_text(format!(
+        let version = youlauncher_core::pomme::installed_version().unwrap_or_else(|| crate::i18n::t("non compilé").into());
+        theme::badge(ui, crate::i18n::t("Rust natif · sans JVM · PommeMC"), theme::SUCCESS).on_hover_text(format!(
             "PommeMC ({version}) : client Minecraft 26.3 écrit en Rust par l'équipe PommeMC (projet tiers, GPL-3.0), serveurs 1.20 à 26.3. Connexion Microsoft dans PommeMC."
         ));
     } else if inst.is_rustcraft() {
-        let version = youlauncher_core::rustcraft::installed_version().unwrap_or_else(|| "non compilé".into());
-        theme::badge(ui, "Rust natif · sans JVM · RustCraft", theme::SUCCESS).on_hover_text(format!(
+        let version = youlauncher_core::rustcraft::installed_version().unwrap_or_else(|| crate::i18n::t("non compilé").into());
+        theme::badge(ui, crate::i18n::t("Rust natif · sans JVM · RustCraft"), theme::SUCCESS).on_hover_text(format!(
             "RustCraft ({version}) : client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale). Ton compte Microsoft et la 1.8.9 officielle téléchargée par YOUlauncher."
         ));
     } else if inst.is_rust189() {
-        theme::badge(ui, "Rust natif · sans JVM · prototype", theme::SUCCESS)
-            .on_hover_text("Minecraft 1.8.9 réécrit en Rust par YOUlauncher : solo, mode créatif. Pas encore de mobs, survie, redstone ni multijoueur.");
+        theme::badge(ui, crate::i18n::t("Rust natif · sans JVM · prototype"), theme::SUCCESS)
+            .on_hover_text(crate::i18n::t("Minecraft 1.8.9 réécrit en Rust par YOUlauncher : solo, mode créatif. Pas encore de mobs, survie, redstone ni multijoueur."));
     } else if inst.horizon_build().is_some() && inst.servers.is_some() {
-        theme::badge(ui, "Rust natif · moteur 26.3 · serveurs 1.8.9", theme::SUCCESS)
-            .on_hover_text("Le moteur Rust 26.3 sur les serveurs Minecraft 1.8.9 : il traduit leur protocole, sans JVM.");
+        theme::badge(ui, crate::i18n::t("Rust natif · moteur 26.3 · serveurs 1.8.9"), theme::SUCCESS)
+            .on_hover_text(crate::i18n::t("Le moteur Rust 26.3 sur les serveurs Minecraft 1.8.9 : il traduit leur protocole, sans JVM."));
     } else if inst.horizon_build().is_some() {
-        theme::badge(ui, "Rust natif · sans JVM", theme::SUCCESS)
-            .on_hover_text("Minecraft réécrit en Rust : le jeu tourne nativement, sans machine virtuelle Java.");
+        theme::badge(ui, crate::i18n::t("Rust natif · sans JVM"), theme::SUCCESS)
+            .on_hover_text(crate::i18n::t("Minecraft réécrit en Rust : le jeu tourne nativement, sans machine virtuelle Java."));
     } else {
-        theme::badge(ui, "Java Edition · JVM", MUTED)
-            .on_hover_text("Ce jeu tourne sur la machine virtuelle Java : YOUlauncher (Rust) le prépare et le lance.");
+        theme::badge(ui, crate::i18n::t("Java Edition · JVM"), MUTED)
+            .on_hover_text(crate::i18n::t("Ce jeu tourne sur la machine virtuelle Java : YOUlauncher (Rust) le prépare et le lance."));
     }
 }
 
@@ -435,7 +436,7 @@ pub fn open_new(app: &mut App, minecraft: Option<&str>) {
 }
 
 fn import_zip(app: &mut App) {
-    let Some(path) = rfd::FileDialog::new().add_filter("Instance YOUlauncher", &["zip"]).pick_file() else { return };
+    let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::t("Instance YOUlauncher"), &["zip"]).pick_file() else { return };
     let core = app.core.clone();
     app.run(async move { tokio::task::spawn_blocking(move || instance::import_zip(&core.dirs, &path)).await? }, |app, r| match r {
         Ok(i) => {
@@ -447,7 +448,7 @@ fn import_zip(app: &mut App) {
 }
 
 fn export_zip(app: &mut App, inst: &Instance) {
-    let Some(path) = rfd::FileDialog::new().set_file_name(format!("{}.zip", youlauncher_core::util::slug(&inst.name))).add_filter("Archive ZIP", &["zip"]).save_file() else {
+    let Some(path) = rfd::FileDialog::new().set_file_name(format!("{}.zip", youlauncher_core::util::slug(&inst.name))).add_filter(crate::i18n::t("Archive ZIP"), &["zip"]).save_file() else {
         return;
     };
     let (core, id, name) = (app.core.clone(), inst.id.clone(), inst.name.clone());
@@ -501,7 +502,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
     let mut solo_ok = true;
     egui::Modal::new(egui::Id::new("new-instance")).show(ctx, |ui| {
         ui.set_width(540.0);
-        ui.label(theme::section("Nouvelle instance"));
+        ui.label(theme::section(crate::i18n::t("Nouvelle instance")));
         ui.add_space(8.0);
         egui::Grid::new("new-grid").num_columns(2).spacing([14.0, 10.0]).show(ui, |ui| {
             ui.label("Nom");
@@ -519,18 +520,18 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                 });
                 if n.category == Category::Horizon {
                     ui.horizontal(|ui| {
-                        ui.selectable_value(&mut n.servers_1_8, false, "Minecraft 26.3");
-                        ui.selectable_value(&mut n.servers_1_8, true, "Moteur 26.3 sur serveurs 1.8.9");
+                        ui.selectable_value(&mut n.servers_1_8, false, crate::i18n::t("Minecraft 26.3"));
+                        ui.selectable_value(&mut n.servers_1_8, true, crate::i18n::t("Moteur 26.3 sur serveurs 1.8.9"));
                     });
                 }
                 ui.label(theme::small(match n.category {
-                    Category::Pomme => "PommeMC, un client Minecraft écrit en Rust par l'équipe PommeMC (projet tiers, GPL-3.0), sans JVM : le jeu 26.3, qui rejoint les serveurs de 1.20 à 26.3, et un solo intégré (SteelMC). YOUlauncher télécharge la 26.3 officielle ; PommeMC gère lui-même la connexion Microsoft.",
-                    Category::RustCraft => "RustCraft, un client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale), sans JVM : menus, serveurs 1.8.9 (Hypixel, etc.). YOUlauncher télécharge la 1.8.9 officielle et lui transmet ton compte Microsoft.",
-                    Category::Horizon if n.servers_1_8 => "Le moteur Rust 26.3 (ses graphismes, menus et sons) sur les vrais serveurs Minecraft 1.8.9 (Hypixel, etc.), sans JVM : le moteur traduit lui-même le protocole 1.8.9. Ton compte Microsoft pour les serveurs en ligne. Le solo reste un monde 26.3.",
-                    Category::Horizon => "Horizon, Minecraft 26.3 réécrit en Rust : sans JVM pendant le jeu. Une seule version (26.3), mods natifs uniquement.",
-                    Category::Rust189 => "Minecraft 1.8.9 réécrit en Rust par YOUlauncher : sans JVM. Prototype : solo en mode créatif, construire et explorer (pas encore de mobs, survie, redstone ni multijoueur). Mondes compatibles 1.8.9.",
-                    Category::Leafish => "Un client Minecraft écrit en Rust (Leafish), sans JVM. En 1.19.2 : menu titre, Solo (un monde généré par YOUlauncher en Rust, mode créatif, sans mobs) et vrais serveurs 1.19.2. De 1.7.10 à 1.16.5 : serveurs seulement (Hypixel, etc.). Ton compte Microsoft pour les serveurs en ligne.",
-                    Category::Official => "Le jeu officiel de Mojang, exécuté par Java. Toutes les versions, mods Fabric et Quilt.",
+                    Category::Pomme => crate::i18n::t("PommeMC, un client Minecraft écrit en Rust par l'équipe PommeMC (projet tiers, GPL-3.0), sans JVM : le jeu 26.3, qui rejoint les serveurs de 1.20 à 26.3, et un solo intégré (SteelMC). YOUlauncher télécharge la 26.3 officielle ; PommeMC gère lui-même la connexion Microsoft."),
+                    Category::RustCraft => crate::i18n::t("RustCraft, un client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale), sans JVM : menus, serveurs 1.8.9 (Hypixel, etc.). YOUlauncher télécharge la 1.8.9 officielle et lui transmet ton compte Microsoft."),
+                    Category::Horizon if n.servers_1_8 => crate::i18n::t("Le moteur Rust 26.3 (ses graphismes, menus et sons) sur les vrais serveurs Minecraft 1.8.9 (Hypixel, etc.), sans JVM : le moteur traduit lui-même le protocole 1.8.9. Ton compte Microsoft pour les serveurs en ligne. Le solo reste un monde 26.3."),
+                    Category::Horizon => crate::i18n::t("Horizon, Minecraft 26.3 réécrit en Rust : sans JVM pendant le jeu. Une seule version (26.3), mods natifs uniquement."),
+                    Category::Rust189 => crate::i18n::t("Minecraft 1.8.9 réécrit en Rust par YOUlauncher : sans JVM. Prototype : solo en mode créatif, construire et explorer (pas encore de mobs, survie, redstone ni multijoueur). Mondes compatibles 1.8.9."),
+                    Category::Leafish => crate::i18n::t("Un client Minecraft écrit en Rust (Leafish), sans JVM. En 1.19.2 : menu titre, Solo (un monde généré par YOUlauncher en Rust, mode créatif, sans mobs) et vrais serveurs 1.19.2. De 1.7.10 à 1.16.5 : serveurs seulement (Hypixel, etc.). Ton compte Microsoft pour les serveurs en ligne."),
+                    Category::Official => crate::i18n::t("Le jeu officiel de Mojang, exécuté par Java. Toutes les versions, mods Fabric et Quilt."),
                 }));
             });
             ui.end_row();
@@ -545,7 +546,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                 ui.end_row();
                 if !youlauncher_core::multi::available() {
                     ui.label("");
-                    ui.label(RichText::new("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe.").color(theme::WARNING));
+                    ui.label(RichText::new(crate::i18n::t("youlauncher-multi.exe introuvable à côté de YOUlauncher.exe.")).color(theme::WARNING));
                     ui.end_row();
                 }
                 return;
@@ -565,7 +566,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                         ui.label(v);
                     }
                     _ if youlauncher_core::pomme::available() => {
-                        ui.label(theme::muted("compilé (version inconnue)"));
+                        ui.label(theme::muted(crate::i18n::t("compilé (version inconnue)")));
                     }
                     _ => {
                         ui.label(
@@ -576,14 +577,14 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                 }
                 ui.end_row();
                 ui.label("Compte");
-                ui.label(theme::small("PommeMC se connecte lui-même à ton compte Microsoft (menu de PommeMC, jetons dans le Gestionnaire d'identification de Windows)."));
+                ui.label(theme::small(crate::i18n::t("PommeMC se connecte lui-même à ton compte Microsoft (menu de PommeMC, jetons dans le Gestionnaire d'identification de Windows).")));
                 ui.end_row();
                 return;
             }
 
             if n.rustcraft {
                 ui.label("Version");
-                ui.label(RichText::new("Minecraft 1.8.9").strong());
+                ui.label(RichText::new(crate::i18n::t("Minecraft 1.8.9")).strong());
                 ui.end_row();
                 ui.label("RustCraft");
                 match youlauncher_core::rustcraft::installed_version() {
@@ -591,7 +592,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                         ui.label(v);
                     }
                     _ if youlauncher_core::rustcraft::available() => {
-                        ui.label(theme::muted("compilé (version inconnue)"));
+                        ui.label(theme::muted(crate::i18n::t("compilé (version inconnue)")));
                     }
                     _ => {
                         ui.label(
@@ -610,11 +611,11 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
 
             if n.rust189 {
                 ui.label("Version");
-                ui.label(RichText::new("Minecraft 1.8.9").strong());
+                ui.label(RichText::new(crate::i18n::t("Minecraft 1.8.9")).strong());
                 ui.end_row();
                 if !youlauncher_core::rust189::available() {
                     ui.label("");
-                    ui.label(RichText::new("youlauncher-189.exe introuvable à côté de YOUlauncher.exe.").color(theme::WARNING));
+                    ui.label(RichText::new(crate::i18n::t("youlauncher-189.exe introuvable à côté de YOUlauncher.exe.")).color(theme::WARNING));
                     ui.end_row();
                 }
                 return;
@@ -624,9 +625,9 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                 ui.label("Moteur");
                 if builds.is_empty() {
                     ui.vertical(|ui| {
-                        ui.label(RichText::new("Aucun moteur Rust installé.").color(theme::WARNING));
+                        ui.label(RichText::new(crate::i18n::t("Aucun moteur Rust installé.")).color(theme::WARNING));
                         ui.label(theme::small("Choisis le dossier du moteur (youlauncher-game.exe, youlauncher-prepare.exe, exporters\\…)."));
-                        if ui.button(RichText::new("Importer le moteur Rust…").strong()).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Importer le moteur Rust…")).strong()).clicked() {
                             import_horizon_build(app);
                         }
                     });
@@ -663,7 +664,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                         ui.selectable_value(&mut n.minecraft, id.clone(), label);
                     }
                 });
-                ui.checkbox(&mut n.snapshots, "Snapshots et historiques");
+                ui.checkbox(&mut n.snapshots, crate::i18n::t("Snapshots et historiques"));
             });
             ui.end_row();
 
@@ -677,12 +678,12 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
             ui.end_row();
 
             if n.loader.is_some() {
-                ui.label("Version du loader");
+                ui.label(crate::i18n::t("Version du loader"));
                 match &n.loader_versions {
                     None => {
                         ui.horizontal(|ui| {
                             ui.spinner();
-                            ui.label(theme::muted("Recherche…"));
+                            ui.label(theme::muted(crate::i18n::t("Recherche…")));
                         });
                     }
                     Some(Err(e)) => {
@@ -706,7 +707,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         });
         ui.add_space(6.0);
         if n.horizon.is_none() && !n.rust189 && !n.multi && !n.rustcraft && !n.pomme {
-            ui.label(theme::small("Forge et NeoForge arrivent en 0.2."));
+            ui.label(theme::small(crate::i18n::t("Forge et NeoForge arrivent en 0.2.")));
         }
         if !n.name_touched {
             n.name = n.default_name();
@@ -722,10 +723,10 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         };
         let ready = !n.minecraft.is_empty() && !n.name.trim().is_empty() && engine_ready && (!n.rustcraft || solo_ok);
         ui.horizontal(|ui| {
-            if theme::primary_button(ui, "Créer et installer", Vec2::new(190.0, 38.0), ready).clicked() {
+            if theme::primary_button(ui, crate::i18n::t("Créer et installer"), Vec2::new(190.0, 38.0), ready).clicked() {
                 create = true;
             }
-            if ui.button("Annuler").clicked() {
+            if ui.button(crate::i18n::t("Annuler")).clicked() {
                 keep = false;
             }
         });
@@ -742,7 +743,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
         };
         if new.solo && eula_ticked && !eula_accepted {
             if let Err(e) = app.core.update_settings(|s| s.minecraft_eula_accepted = true) {
-                app.report("Réglages", &e);
+                app.report(crate::i18n::t("Réglages"), &e);
             }
         }
         match instance::create(&app.core.dirs, new) {
@@ -752,7 +753,7 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
                 app.install_instance(inst, Verify::Size);
                 app.go(Page::Play);
             }
-            Err(e) => app.report("Création", &e),
+            Err(e) => app.report(crate::i18n::t("Création"), &e),
         }
         keep = false;
     }
@@ -764,10 +765,10 @@ fn new_dialog(app: &mut App, ctx: &egui::Context) {
 
 /// Imports a Horizon build folder and selects it in the open "new instance" dialog.
 fn import_horizon_build(app: &mut App) {
-    let Some(dir) = rfd::FileDialog::new().set_title("Dossier du moteur Rust").pick_folder() else { return };
+    let Some(dir) = rfd::FileDialog::new().set_title(crate::i18n::t("Dossier du moteur Rust")).pick_folder() else { return };
     let core = app.core.clone();
     app.job(
-        "Importation du moteur Rust",
+        crate::i18n::t("Importation du moteur Rust"),
         None,
         move |_, _| async move { tokio::task::spawn_blocking(move || youlauncher_core::horizon::import_folder(&core, &dir, None)).await? },
         |app, r| match r {
@@ -778,7 +779,7 @@ fn import_horizon_build(app: &mut App) {
                     n.horizon = Some(b.id.clone());
                 }
             }
-            Err(e) => app.report("Import du moteur Rust", &e),
+            Err(e) => app.report(crate::i18n::t("Import du moteur Rust"), &e),
         },
     );
 }
@@ -805,28 +806,28 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
                 solo_ok = solo_row(ui, &mut inst.solo, &mut eula_ticked, settings.minecraft_eula_accepted);
             }
 
-            ui.label("Mémoire");
+            ui.label(crate::i18n::t("Mémoire"));
             ui.vertical(|ui| {
                 let mut custom = inst.max_ram_mb.is_some();
-                if ui.checkbox(&mut custom, "Personnaliser (sinon réglages globaux)").changed() {
+                if ui.checkbox(&mut custom, crate::i18n::t("Personnaliser (sinon réglages globaux)")).changed() {
                     inst.max_ram_mb = custom.then_some(settings.max_ram_mb);
                     inst.min_ram_mb = custom.then_some(settings.min_ram_mb);
                 }
                 if let (Some(max), Some(min)) = (inst.max_ram_mb.as_mut(), inst.min_ram_mb.as_mut()) {
-                    ui.add(egui::Slider::new(max, 512..=total).step_by(256.0).suffix(" Mo").text("max."));
-                    ui.add(egui::Slider::new(min, 256..=(*max)).step_by(256.0).suffix(" Mo").text("min."));
+                    ui.add(egui::Slider::new(max, 512..=total).step_by(256.0).suffix(crate::i18n::t(" Mo")).text("max."));
+                    ui.add(egui::Slider::new(min, 256..=(*max)).step_by(256.0).suffix(crate::i18n::t(" Mo")).text("min."));
                 }
             });
             ui.end_row();
 
-            ui.label("Arguments JVM");
+            ui.label(crate::i18n::t("Arguments JVM"));
             let mut args = inst.jvm_args.clone().unwrap_or_default();
-            if ui.add(egui::TextEdit::singleline(&mut args).hint_text("vide = réglages globaux").desired_width(340.0)).changed() {
+            if ui.add(egui::TextEdit::singleline(&mut args).hint_text(crate::i18n::t("vide = réglages globaux")).desired_width(340.0)).changed() {
                 inst.jvm_args = (!args.trim().is_empty()).then_some(args);
             }
             ui.end_row();
 
-            ui.label("Résolution");
+            ui.label(crate::i18n::t("Résolution"));
             ui.horizontal(|ui| {
                 let mut custom = inst.width.is_some();
                 if ui.checkbox(&mut custom, "Personnaliser").changed() {
@@ -836,10 +837,10 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
                 }
                 if let (Some(w), Some(h)) = (inst.width.as_mut(), inst.height.as_mut()) {
                     ui.add(egui::DragValue::new(w).range(320..=7680));
-                    ui.label("×");
+                    ui.label(crate::i18n::t("×"));
                     ui.add(egui::DragValue::new(h).range(240..=4320));
                     let mut fs = inst.fullscreen.unwrap_or(false);
-                    if ui.checkbox(&mut fs, "Plein écran").changed() {
+                    if ui.checkbox(&mut fs, crate::i18n::t("Plein écran")).changed() {
                         inst.fullscreen = Some(fs);
                     }
                 }
@@ -850,10 +851,10 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             ui.vertical(|ui| {
                 let mut path = inst.java_path.clone().unwrap_or_default();
                 ui.horizontal(|ui| {
-                    if ui.add(egui::TextEdit::singleline(&mut path).hint_text("automatique (version requise détectée)").desired_width(260.0)).changed() {
+                    if ui.add(egui::TextEdit::singleline(&mut path).hint_text(crate::i18n::t("automatique (version requise détectée)")).desired_width(260.0)).changed() {
                         inst.java_path = (!path.trim().is_empty()).then_some(path.clone());
                     }
-                    if ui.button("Parcourir…").clicked() {
+                    if ui.button(crate::i18n::t("Parcourir…")).clicked() {
                         if let Some(p) = rfd::FileDialog::new().add_filter("Java", &["exe"]).pick_file() {
                             inst.java_path = Some(p.display().to_string());
                         }
@@ -862,7 +863,7 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
                         inst.java_path = None;
                     }
                 });
-                ui.label(theme::small("Automatique : le Java exact demandé par la version, téléchargé chez Mojang s'il manque."));
+                ui.label(theme::small(crate::i18n::t("Automatique : le Java exact demandé par la version, téléchargé chez Mojang s'il manque.")));
             });
             ui.end_row();
         });
@@ -871,7 +872,7 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             if theme::primary_button(ui, "Enregistrer", Vec2::new(150.0, 38.0), !inst.name.trim().is_empty() && solo_ok).clicked() {
                 save = true;
             }
-            if ui.button("Annuler").clicked() {
+            if ui.button(crate::i18n::t("Annuler")).clicked() {
                 keep = false;
             }
         });
@@ -880,13 +881,13 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
     if save {
         if inst.solo && eula_ticked && !settings.minecraft_eula_accepted {
             if let Err(e) = app.core.update_settings(|s| s.minecraft_eula_accepted = true) {
-                app.report("Réglages", &e);
+                app.report(crate::i18n::t("Réglages"), &e);
             }
         }
         inst.name = inst.name.trim().to_string();
         match instance::save(&app.core.dirs, &inst) {
             Ok(()) => {
-                app.notify(Level::Success, "Instance enregistrée.");
+                app.notify(Level::Success, crate::i18n::t("Instance enregistrée."));
                 app.reload_instances();
             }
             Err(e) => app.report("Enregistrement", &e),
@@ -904,16 +905,16 @@ fn duplicate_dialog(app: &mut App, ctx: &egui::Context) {
     let mut go = false;
     egui::Modal::new(egui::Id::new("dup-instance")).show(ctx, |ui| {
         ui.set_width(420.0);
-        ui.label(theme::section("Dupliquer l'instance"));
+        ui.label(theme::section(crate::i18n::t("Dupliquer l'instance")));
         ui.add_space(6.0);
         ui.add(egui::TextEdit::singleline(&mut name).desired_width(380.0));
-        ui.label(theme::small("Mods, mondes, réglages et captures sont copiés."));
+        ui.label(theme::small(crate::i18n::t("Mods, mondes, réglages et captures sont copiés.")));
         ui.add_space(10.0);
         ui.horizontal(|ui| {
-            if theme::primary_button(ui, "Dupliquer", Vec2::new(140.0, 36.0), !name.trim().is_empty()).clicked() {
+            if theme::primary_button(ui, crate::i18n::t("Dupliquer"), Vec2::new(140.0, 36.0), !name.trim().is_empty()).clicked() {
                 go = true;
             }
-            if ui.button("Annuler").clicked() {
+            if ui.button(crate::i18n::t("Annuler")).clicked() {
                 keep = false;
             }
         });
@@ -960,7 +961,7 @@ fn log_window(app: &mut App, ctx: &egui::Context) {
                     ctx.copy_text(game.log_lines().join("\n"));
                 }
                 if let Some(inst) = app.instance(&game.instance_id).cloned() {
-                    if ui.button("Ouvrir le dossier des journaux").clicked() {
+                    if ui.button(crate::i18n::t("Ouvrir le dossier des journaux")).clicked() {
                         let _ = youlauncher_core::paths::reveal(&inst.dir(&app.core.dirs).join("logs"));
                     }
                 }

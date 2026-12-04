@@ -381,6 +381,8 @@ impl Session {
         let recorder = Arc::new(Mutex::new(None));
         let thread_recorder = recorder.clone();
         let (address_owned, name_owned) = (address.to_owned(), name.to_owned());
+        // A server over the network (not single player's own pipe): its refusal can name a version.
+        let local_none = local.is_none();
         // Payload handlers of wasm mods run on this thread (the client's network root).
         let thread = horizon_guest_stack::spawn("horizon-net".into(), move || {
             horizon_threads::favour_current();
@@ -408,7 +410,11 @@ impl Session {
             thread_payloads.close();
             thread_far.cancel();
             let from_server = result.is_ok();
-            let why = result.unwrap_or_else(|e| e);
+            let mut why = result.unwrap_or_else(|e| e);
+            // With Auto: a refusal that names another version is learned for this server.
+            if from_server && local_none && server_version().is_none() {
+                learn_version(&address_owned, &mut why);
+            }
             if let Some(w) = thread_writer.lock().unwrap().take() {
                 w.shutdown();
             }
@@ -904,10 +910,11 @@ fn connect_tcp(
     Ok((c, host, port))
 }
 
-/// Whether joining servers of older releases is on (roadmap `older-servers`): off by default while the
-/// adapter is incomplete; `HORIZON_OLDER_SERVERS=1` turns it on.
+/// Whether joining servers of older releases is on (roadmap `older-servers`). Upstream keeps it off
+/// while the adapter is incomplete; YOUlauncher turns it on (a server of 1.20.2 to 26.2 refused the
+/// pinned version outright otherwise: "Client incompatible"). `HORIZON_OLDER_SERVERS=0` turns it off.
 pub fn older_servers_enabled() -> bool {
-    std::env::var_os("HORIZON_OLDER_SERVERS").is_some_and(|v| v == "1")
+    std::env::var_os("HORIZON_OLDER_SERVERS").is_none_or(|v| v != "0")
 }
 
 /// Whether a server of `version` can be joined: 1.8 servers always (YOUlauncher's translation is whole,
@@ -947,10 +954,113 @@ fn legacy_1_8_world(
     Ok(world)
 }
 
+/// YOUlauncher: the versions servers asked for when they refused the one joined with ("Outdated
+/// server! I'm still on 1.21.8", "Incompatible client! Please use 1.21.8"), by address, kept in
+/// the game folder so the next join (and the next game) uses it. A proxy's status reports its own
+/// newest version, not that of the server it sends the player on to.
+const SERVER_VERSIONS: &str = "youlauncher-server-versions.txt";
+
+fn server_versions() -> std::sync::MutexGuard<'static, std::collections::HashMap<String, String>> {
+    static VERSIONS: std::sync::OnceLock<Mutex<std::collections::HashMap<String, String>>> =
+        std::sync::OnceLock::new();
+    VERSIONS
+        .get_or_init(|| {
+            let text = std::fs::read_to_string(SERVER_VERSIONS).unwrap_or_default();
+            Mutex::new(
+                text.lines()
+                    .filter_map(|l| l.split_once('='))
+                    .map(|(a, v)| (a.trim().to_ascii_lowercase(), v.trim().to_owned()))
+                    .collect(),
+            )
+        })
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+}
+
+fn remembered_version(address: &str) -> Option<horizon_protocol::adapter::ServerVersion> {
+    let name = server_versions().get(&address.trim().to_ascii_lowercase())?.clone();
+    horizon_protocol::adapter::ServerVersion::from_name(&name).filter(|v| older_server_joinable(*v))
+}
+
+/// The version a server's refusal names, when it is one Horizon can join and not the one tried: the
+/// last version in the message (a range "1.7.2-26.1.2" ends with its newest).
+fn asked_version(
+    reason: &str,
+    tried: Option<horizon_protocol::adapter::ServerVersion>,
+) -> Option<horizon_protocol::adapter::ServerVersion> {
+    use horizon_protocol::adapter::ServerVersion;
+    let lower = reason.to_ascii_lowercase();
+    if !["outdated", "incompatible", "still on", "please use", "veuillez utiliser"]
+        .iter()
+        .any(|w| lower.contains(w))
+    {
+        return None;
+    }
+    let mut last = None;
+    for token in reason.split(|c: char| !(c.is_ascii_digit() || c == '.')) {
+        let token = token.trim_matches('.');
+        if token.contains('.') && let Some(v) = ServerVersion::from_name(token) {
+            last = Some(v);
+        }
+    }
+    last.filter(|v| Some(*v) != tried.or(Some(ServerVersion::Current)))
+        .filter(|v| *v == ServerVersion::Current || older_server_joinable(*v))
+}
+
+/// YOUlauncher's "Server Version" option: the version every server is joined as, or `None` (Auto) for
+/// the one each server's status (or its own refusal) names.
+static CHOSEN: Mutex<Option<horizon_protocol::adapter::ServerVersion>> = Mutex::new(None);
+
+/// Sets the "Server Version" option, for the next joins.
+pub fn set_server_version(version: Option<horizon_protocol::adapter::ServerVersion>) {
+    *CHOSEN.lock().unwrap_or_else(|e| e.into_inner()) = version;
+}
+
+/// The "Server Version" option.
+pub fn server_version() -> Option<horizon_protocol::adapter::ServerVersion> {
+    *CHOSEN.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The older version the last connection was made as (`None`: the pinned one).
+static TRIED: Mutex<Option<horizon_protocol::adapter::ServerVersion>> = Mutex::new(None);
+
+/// A server's refusal that names another version: kept for the address, and the reason says to
+/// join again, which will be in that version.
+fn learn_version(address: &str, why: &mut Reason) {
+    let tried = *TRIED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(version) = asked_version(&why.text, tried) {
+        log::info!("YOUlauncher: {address} asks for {}; the next join uses it", version.name());
+        remember_version(address, version);
+        why.text = format!(
+            "{}\n\nYOUlauncher : ce serveur est en {} ; reconnecte-toi, le jeu se connectera en {} (ou choisis la version dans Options > Paramètres Horizon > YOUlauncher).",
+            why.text,
+            version.name(),
+            version.name()
+        );
+        why.key = None;
+    }
+}
+
+/// Keeps `version` for `address` (and in the game folder).
+fn remember_version(address: &str, version: horizon_protocol::adapter::ServerVersion) {
+    let mut all = server_versions();
+    all.insert(address.trim().to_ascii_lowercase(), version.name().to_owned());
+    let text: String = all.iter().map(|(a, v)| format!("{a}={v}\n")).collect();
+    let _ = std::fs::write(SERVER_VERSIONS, text);
+}
+
 /// The older release a server speaks, by its status ping, when Horizon can translate it; `None` for the
 /// pinned version, an unknown one, a failed ping, or with the feature off.
 fn older_server(address: &str) -> Option<horizon_protocol::adapter::ServerVersion> {
     use horizon_protocol::adapter::ServerVersion;
+    // The version the player chose (Options > Horizon Settings > YOUlauncher), for every server.
+    if let Some(version) = *CHOSEN.lock().unwrap_or_else(|e| e.into_inner()) {
+        return Some(version).filter(|v| *v != ServerVersion::Current);
+    }
+    // A version this server (or a proxy's server behind it) asked for when it refused another.
+    if let Some(version) = remembered_version(address) {
+        return Some(version).filter(|v| *v != ServerVersion::Current);
+    }
     let (json, _) = ping(address, Duration::from_secs(5)).ok()?;
     let protocol = i32::try_from(json["version"]["protocol"].as_i64()?).ok()?;
     ServerVersion::from_protocol(protocol)
@@ -1029,9 +1139,9 @@ fn run(
                 .write_raw(&token)
                 .map_err(|e| Reason::plain(e.to_string()))?;
         }
-        if !address.starts_with(FRIEND)
-            && let Some(version) = older_server(address)
-        {
+        let older = (!address.starts_with(FRIEND)).then(|| older_server(address)).flatten();
+        *TRIED.lock().unwrap_or_else(|e| e.into_inner()) = older;
+        if let Some(version) = older {
             log::info!("Joining {address} as a {} server", version.name());
             if version == horizon_protocol::adapter::ServerVersion::V1_8 {
                 c.adapt_1_8(legacy_1_8_world(resources).map_err(Reason::plain)?);

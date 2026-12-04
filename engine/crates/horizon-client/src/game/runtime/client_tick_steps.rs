@@ -40,6 +40,7 @@ impl Game<'_> {
             self.native_configs_tick_client();
             // Gui.tick runs ChatListener.tick paused or not.
             self.tick_chat_queue();
+            self.tick_twitch();
             self.tick_music();
             self.tick_sound_engine();
             // ClientTickEvent.Post, the tick's work done.

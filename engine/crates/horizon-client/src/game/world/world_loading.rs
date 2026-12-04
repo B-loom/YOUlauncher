@@ -222,6 +222,10 @@ impl WorldRequest {
             level.difficulty = horizon_client::title::DIFFICULTIES[o.difficulty()].into();
             level.allow_commands = Some(o.commands(creative));
             o.write_world_gen(&save_root, level.seed)?;
+            // YOUlauncher's homes: the option is the file.
+            if o.homes {
+                crate::game::commands::homes::create(&save_root)?;
+            }
             // The DataPackConfig the screen chose: the picked packs on,
             // everything else disabled — the feature packs left out, and the
             // world packs the Data Packs screen held back (`install` copies

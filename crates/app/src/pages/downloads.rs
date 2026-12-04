@@ -14,7 +14,7 @@ use crate::theme::{self, MUTED};
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     header(
         ui,
-        "Téléchargements",
+        crate::i18n::t("Téléchargements"),
         &format!(
             "{} téléchargement(s) en parallèle (réglable dans Paramètres). Les fichiers déjà vérifiés sont réutilisés, jamais retéléchargés.",
             app.core.settings().parallel_downloads
@@ -23,16 +23,16 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
 
     let jobs = app.core.jobs.all();
     ui.horizontal(|ui| {
-        ui.label(theme::section("Cette session"));
+        ui.label(theme::section(crate::i18n::t("Cette session")));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if jobs.iter().any(|j| !j.is_running()) && ui.small_button("Retirer les terminés").clicked() {
+            if jobs.iter().any(|j| !j.is_running()) && ui.small_button(crate::i18n::t("Retirer les terminés")).clicked() {
                 app.core.jobs.clear_finished();
             }
         });
     });
     ui.add_space(4.0);
     if jobs.is_empty() {
-        ui.label(theme::muted("Aucun téléchargement en cours."));
+        ui.label(theme::muted(crate::i18n::t("Aucun téléchargement en cours.")));
     }
     for job in jobs.iter().rev() {
         ui.push_id(job.id, |ui| {
@@ -41,17 +41,17 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 let state = job.state();
                 ui.horizontal(|ui| {
                     let (color, label) = match &state {
-                        JobState::Running => (theme::ACCENT2, "En cours"),
-                        JobState::Done => (theme::SUCCESS, "Terminé"),
-                        JobState::Cancelled => (theme::WARNING, if job.resume.is_some() { "En pause" } else { "Annulé" }),
-                        JobState::Failed(_) => (theme::DANGER, "Échec"),
+                        JobState::Running => (theme::ACCENT2, crate::i18n::t("En cours")),
+                        JobState::Done => (theme::SUCCESS, crate::i18n::t("Terminé")),
+                        JobState::Cancelled => (theme::WARNING, if job.resume.is_some() { crate::i18n::t("En pause") } else { crate::i18n::t("Annulé") }),
+                        JobState::Failed(_) => (theme::DANGER, crate::i18n::t("Échec")),
                     };
                     ui.label(RichText::new(&job.title).font(theme::bold(15.0)));
                     theme::badge(ui, label, color);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if state == JobState::Running {
-                            let label = if job.resume.is_some() { "Pause" } else { "Annuler" };
-                            if ui.button(label).on_hover_text("Les fichiers déjà terminés et vérifiés sont conservés.").clicked() {
+                            let label = if job.resume.is_some() { "Pause" } else { crate::i18n::t("Annuler") };
+                            if ui.button(label).on_hover_text(crate::i18n::t("Les fichiers déjà terminés et vérifiés sont conservés.")).clicked() {
                                 job.cancel();
                             }
                         } else if let (Some(resume), JobState::Cancelled | JobState::Failed(_)) = (&job.resume, &state) {
@@ -100,7 +100,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         .collect();
     if !pending.is_empty() {
         ui.add_space(10.0);
-        ui.label(theme::section("Interrompus lors d'une session précédente"));
+        ui.label(theme::section(crate::i18n::t("Interrompus lors d'une session précédente")));
         ui.add_space(4.0);
         for r in pending {
             let Resume::Instance { id } = &r;
@@ -128,7 +128,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         ui.label(theme::section("Historique"));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if !history.is_empty() && ui.small_button("Effacer l'historique").clicked() {
+            if !history.is_empty() && ui.small_button(crate::i18n::t("Effacer l'historique")).clicked() {
                 app.core.jobs.clear_history();
             }
         });
@@ -142,8 +142,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         for h in history.iter().take(40) {
             ui.horizontal(|ui| {
                 let (color, text) = match h.result.as_str() {
-                    "ok" => (theme::SUCCESS, "Terminé".to_string()),
-                    "cancelled" => (theme::WARNING, "Annulé".to_string()),
+                    "ok" => (theme::SUCCESS, crate::i18n::t("Terminé").to_string()),
+                    "cancelled" => (theme::WARNING, crate::i18n::t("Annulé").to_string()),
                     e => (theme::DANGER, format!("Échec : {e}")),
                 };
                 theme::dot(ui, color);
@@ -161,7 +161,7 @@ fn resume_job(app: &mut App, r: Resume) {
         Some(inst) => app.install_instance(inst, Verify::Size),
         None => {
             app.core.jobs.forget_pending(&r);
-            app.notify(Level::Info, "Cette instance n'existe plus.");
+            app.notify(Level::Info, crate::i18n::t("Cette instance n'existe plus."));
         }
     }
 }

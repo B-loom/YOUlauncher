@@ -474,7 +474,12 @@ pub fn draw_loading_overlay(
         x_center + half_width,
         bar_y + 5,
     ];
-    let filled = (((x1 - x0) - 2) as f32 * progress.clamp(0.0, 1.0)).ceil() as i32;
+    // ceil() for a width that is never negative, without `f32::ceil() as i32`: on aarch64 that
+    // became the binary's only vector-form FCVTPS, which Ryujinx's recompiler lacks (the Switch
+    // port stopped there in the emulator). Same result, NaN included (0).
+    let width = ((x1 - x0) - 2) as f32 * progress.clamp(0.0, 1.0);
+    let truncated = width as i32;
+    let filled = if (truncated as f32) < width { truncated + 1 } else { truncated };
     let white = u32::MAX;
     fill_corners(batch, atlas, [x0 + 2, y0 + 2, x0 + filled, y1 - 2], white);
     fill_corners(batch, atlas, [x0 + 1, y0, x1 - 1, y0 + 1], white);

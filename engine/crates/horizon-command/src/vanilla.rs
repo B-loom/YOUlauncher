@@ -614,6 +614,15 @@ pub fn session_dispatcher(registry: &RuleRegistry, features: &[String]) -> Dispa
     if horizon {
         horizon_commands(&mut tree, 0);
     }
+    if HOMES_COMMANDS.load(std::sync::atomic::Ordering::Relaxed) {
+        homes_commands(&mut tree, 0);
+    }
+    if !dedicated {
+        // YOUlauncher's `/spec`: the world's owner switches to spectator and back, cheats or not.
+        let spec = tree.literal(0, "spec");
+        tree.requires(spec, ALL);
+        tree.executes(spec, "spec.toggle");
+    }
     // Game-session tooling, not part of vanilla's reference/parity dispatcher.
     let profile = tree.literal(0, "modprofile");
     tree.requires(profile, MODPROFILE_PERMISSION.0);
@@ -642,6 +651,38 @@ static HORIZON_COMMANDS: std::sync::atomic::AtomicBool = std::sync::atomic::Atom
 /// returns from now on.
 pub fn set_horizon_commands(on: bool) {
     HORIZON_COMMANDS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+/// Whether the open world has YOUlauncher's homes (`/sethome`, `/home`, `/delhome`, `/homes`): an
+/// option of Create New World, on for the session trees built from now on.
+static HOMES_COMMANDS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Turns the homes commands on or off for the session trees built from now on (YOUlauncher).
+pub fn set_homes_commands(on: bool) {
+    HOMES_COMMANDS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+/// Whether the homes commands are on (the tree the players' chat gets says so too).
+pub fn homes_commands_on() -> bool {
+    HOMES_COMMANDS.load(std::sync::atomic::Ordering::Relaxed)
+}
+/// YOUlauncher's homes, for every player: `/sethome [name]`, `/delhome [name]` (a missing name is
+/// `home`), `/home NAME` to go there; `/home` and `/homes` name them all, `/homelist` gives each
+/// one's dimension and position.
+fn homes_commands(d: &mut Dispatcher, root: usize) {
+    for (literal, alone, with_name) in [
+        ("sethome", "home.set", "home.set"),
+        ("home", "home.list", "home.go"),
+        ("delhome", "home.del", "home.del"),
+    ] {
+        let node = d.literal(root, literal);
+        d.requires(node, ALL);
+        d.executes(node, alone);
+        let name = d.argument(node, "name", ArgType::Word);
+        d.executes(name, with_name);
+    }
+    for (literal, id) in [("homes", "home.list"), ("homelist", "home.details")] {
+        let node = d.literal(root, literal);
+        d.requires(node, ALL);
+        d.executes(node, id);
+    }
 }
 /// The server.properties key that turns `/pregen` on (Horizon's own; vanilla
 /// ignores keys it doesn't know).

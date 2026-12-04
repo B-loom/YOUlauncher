@@ -20,6 +20,9 @@ use horizon_client::{
 use std::time::Duration;
 use winit::event::MouseButton;
 
+/// How many times YOUlauncher's zoom key (`key.zoom`) magnifies the view.
+const ZOOM_FACTOR: f32 = 4.0;
+
 #[derive(Default)]
 pub(super) struct ExtrasState {
     fps: FpsCounter,
@@ -165,12 +168,17 @@ impl Game<'_> {
             rgba: self.extras.minimap.image.clone(),
         });
     }
-    /// A mod's zoom in effect (`native_zoom`): (factor, smooth, turning
-    /// scale); none is 1.
+    /// A mod's zoom in effect (`native_zoom`), else YOUlauncher's zoom key: (factor, smooth,
+    /// turning scale); none is 1.
     fn zoom_now(&self) -> (f32, bool, f64) {
-        self.native_zoom_now().map_or((1.0, true, 1.0), |z| {
-            (z.factor, z.smooth, f64::from(z.turn))
-        })
+        if let Some(z) = self.native_zoom_now() {
+            return (z.factor, z.smooth, f64::from(z.turn));
+        }
+        // YOUlauncher's zoom: held `key.zoom` in the world (not while typing in a screen).
+        if self.captured && self.mapped_key_down("key.zoom") {
+            return (ZOOM_FACTOR, true, 1.0 / f64::from(ZOOM_FACTOR));
+        }
+        (1.0, true, 1.0)
     }
     /// The field-of-view modifier target, divided by a smooth zoom.
     pub(super) fn zoomed_fov_target(&self, vanilla: f32) -> f32 {

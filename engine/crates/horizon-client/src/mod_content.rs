@@ -3399,7 +3399,12 @@ fn stamp(
         "horizon mod content 7".to_owned(),
         serde_json::to_string(inventory)?,
     ];
-    parts.push(meta(&std::env::current_exe()?)?);
+    // The build stands for itself where the executable is not known (the Nintendo Switch).
+    match std::env::current_exe() {
+        Ok(exe) => parts.push(meta(&exe)?),
+        Err(_) if cfg!(target_os = "horizon") => parts.push(format!("build {}", horizon_client_render::crash::version())),
+        Err(e) => return Err(e.into()),
+    }
     let base = std::path::absolute(base)?;
     parts.push(
         String::from_utf8_lossy(&fs::read(base.join("horizon-resources.json"))?).into_owned(),

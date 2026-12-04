@@ -7,6 +7,12 @@ fn main() {
         ) },
         webgl: { all(target_arch = "wasm32", not(target_os = "emscripten"), gles) },
         Emscripten: { all(target_os = "emscripten", gles) },
+        // YOUlauncher: the Nintendo Switch (Horizon OS, libnx + switch-mesa). EGL is a static
+        // library there and the window an `NWindow` handed out as an Android native window.
+        horizon_os: { all(target_os = "horizon", target_arch = "aarch64") },
+        static_egl: { any(Emscripten, all(target_os = "horizon", target_arch = "aarch64", gles)) },
+        // Wayland exists on the free Unix systems, not on the Switch.
+        wayland: { all(unix, not(all(target_os = "horizon", target_arch = "aarch64"))) },
         dx12: { all(target_os = "windows", feature = "dx12") },
         gles: { all(feature = "gles") },
         // Within the GL ES backend, use `std` and be Send + Sync only if we are using a target

@@ -47,6 +47,8 @@ pub struct WorldOptions {
     pub flat_settings: Option<super::flat::FlatSettings>,
     pub structures: bool,
     pub bonus_chest: bool,
+    /// YOUlauncher's homes (`/sethome`, `/home`, `/delhome`, `/homes`) in the new world.
+    pub homes: bool,
     /// `getGameRules`: the Game Rules screen's values, saved with the world.
     pub rules: crate::gamerules::GameRules,
     /// The Data Packs screen's selection, lowest priority first.
@@ -112,6 +114,8 @@ impl Default for WorldOptions {
             flat_settings: None,
             structures: true,
             bonus_chest: false,
+            // On unless turned off: a world without it answers "unknown command" to /home.
+            homes: true,
             rules: crate::gamerules::GameRules::default(),
             data_packs: vec!["vanilla".into()],
             pack_dir: None,
@@ -186,6 +190,7 @@ impl WorldOptions {
                 &level.enabled_features,
                 registry,
             ),
+            homes: dir.join("youlauncher_homes.json").is_file(),
             data_packs,
             pack_dir,
             ..Self::default()
@@ -313,6 +318,7 @@ impl WorldOptions {
                 self.difficulty = ((self.difficulty as i32 + step).rem_euclid(len)) as usize;
             }
             24 => self.commands = Some(!self.commands(*creative)),
+            32 => self.homes = !self.homes,
             25 => {
                 self.cycle_preset(step);
                 if self.world_type == crate::save::WorldPreset::Flat {
@@ -509,6 +515,14 @@ pub(super) fn buttons(
                 !o.hardcore,
                 24,
             ),
+            b(
+                gx,
+                gy + 125.0,
+                210.0,
+                labelled("youlauncher.homes.option", on_off(o.homes)),
+                true,
+                32,
+            ),
         ],
         1 => vec![
             b(
@@ -640,6 +654,7 @@ pub(super) fn button_narration(
             DIFFICULTIES[o.difficulty()]
         ))),
         24 => cycle(on_off(!o.commands(creative))).hint(tr("selectWorld.allowCommands.info")),
+        32 => cycle(on_off(!o.homes)).hint(tr("youlauncher.homes.option.info")),
         25 => {
             let n = cycle(super::preset_editors::preset_label(o.cycled_preset(1)));
             if o.custom_preset.is_none() && o.world_type == crate::save::WorldPreset::Amplified {

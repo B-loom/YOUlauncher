@@ -23,11 +23,17 @@ const EGL_PLATFORM_SURFACELESS_MESA: u32 = 0x31DD;
 const EGL_GL_COLORSPACE_KHR: u32 = 0x309D;
 const EGL_GL_COLORSPACE_SRGB_KHR: u32 = 0x3089;
 
-#[cfg(not(Emscripten))]
+#[cfg(not(static_egl))]
 type EglInstance = khronos_egl::DynamicInstance<khronos_egl::EGL1_4>;
 
-#[cfg(Emscripten)]
+#[cfg(static_egl)]
 type EglInstance = khronos_egl::Instance<khronos_egl::Static>;
+
+/// A Wayland EGL window; never made where there is no Wayland.
+#[cfg(wayland)]
+type WlEglWindow = *mut wayland_sys::egl::wl_egl_window;
+#[cfg(not(wayland))]
+type WlEglWindow = *mut ffi::c_void;
 
 type EglLabel = *const ffi::c_void;
 
@@ -725,11 +731,11 @@ impl crate::Instance for Instance {
         use raw_window_handle::RawDisplayHandle as Rdh;
 
         profiling::scope!("Init OpenGL (EGL) Backend");
-        #[cfg(Emscripten)]
+        #[cfg(static_egl)]
         let egl_result: Result<EglInstance, khronos_egl::Error> =
             Ok(khronos_egl::Instance::new(khronos_egl::Static));
 
-        #[cfg(not(Emscripten))]
+        #[cfg(not(static_egl))]
         let egl_result = if cfg!(windows) {
             unsafe {
                 khronos_egl::DynamicInstance::<khronos_egl::EGL1_4>::load_required_from_filename(
@@ -760,10 +766,10 @@ impl crate::Instance for Instance {
             client_ext_str.split_whitespace().collect::<Vec<_>>()
         );
 
-        #[cfg(not(Emscripten))]
+        #[cfg(not(static_egl))]
         let egl1_5 = egl.upcast::<khronos_egl::EGL1_5>();
 
-        #[cfg(Emscripten)]
+        #[cfg(static_egl)]
         let egl1_5: Option<&Arc<EglInstance>> = Some(&egl);
 
         let (display, wsi_kind) = match (desc.display.map(|d| d.as_raw()), egl1_5) {
@@ -842,6 +848,17 @@ impl crate::Instance for Instance {
                 }
                 .map_err(instance_err("failed to get XCB display"))?;
                 (display, WindowKind::X11)
+            }
+            // The Nintendo Switch: switch-mesa's default display draws to libnx's NWindow
+            // (YOUlauncher's winit hands it out as an Android window).
+            #[cfg(horizon_os)]
+            (Some(Rdh::Android(_)), _) => {
+                log::debug!("Using the Nintendo Switch's default display");
+                let display =
+                    unsafe { egl.get_display(khronos_egl::DEFAULT_DISPLAY) }.ok_or_else(|| {
+                        crate::InstanceError::new("Failed to get default display".into())
+                    })?;
+                (display, WindowKind::Unknown)
             }
             x if client_ext_str.contains("EGL_MESA_platform_surfaceless") => {
                 log::debug!(
@@ -964,6 +981,8 @@ impl crate::Instance for Instance {
                 }
             }
             (Rwh::Wayland(_), _) => {}
+            #[cfg(horizon_os)]
+            (Rwh::AndroidNdk(_), _) => {}
             #[cfg(Emscripten)]
             (Rwh::Web(_), _) => {}
             other => {
@@ -1083,7 +1102,7 @@ impl super::Device {
 #[derive(Debug)]
 pub struct Swapchain {
     surface: khronos_egl::Surface,
-    wl_window: Option<*mut wayland_sys::egl::wl_egl_window>,
+    wl_window: Option<WlEglWindow>,
     framebuffer: glow::Framebuffer,
     renderbuffer: glow::Renderbuffer,
     /// Extent because the window lies
@@ -1201,7 +1220,7 @@ impl Surface {
         device: &super::Device,
     ) -> Option<(
         khronos_egl::Surface,
-        Option<*mut wayland_sys::egl::wl_egl_window>,
+        Option<WlEglWindow>,
     )> {
         let gl = &device.shared.context.lock();
         match self.swapchain.write().take() {
@@ -1234,6 +1253,7 @@ impl crate::Surface for Surface {
 
         let (surface, wl_window) = match unsafe { self.unconfigure_impl(device) } {
             Some((sc, wl_window)) => {
+                #[cfg(wayland)]
                 if let Some(window) = wl_window {
                     wayland_sys::ffi_dispatch!(
                         wayland_sys::egl::wayland_egl_handle(),
@@ -1268,7 +1288,7 @@ impl crate::Surface for Surface {
                         handle.a_native_window.as_ptr()
                     }
                     (WindowKind::Unknown, Rwh::OhosNdk(handle)) => handle.native_window.as_ptr(),
-                    #[cfg(unix)]
+                    #[cfg(wayland)]
                     (WindowKind::Wayland, Rwh::Wayland(handle)) => {
                         let window = wayland_sys::ffi_dispatch!(
                             wayland_sys::egl::wayland_egl_handle(),
@@ -1317,6 +1337,7 @@ impl crate::Surface for Surface {
                     if cfg!(any(
                         target_os = "android",
                         target_os = "macos",
+                        target_os = "horizon",
                         target_env = "ohos"
                     )) || cfg!(windows)
                         || self.wsi.kind == WindowKind::AngleX11
@@ -1341,10 +1362,10 @@ impl crate::Surface for Surface {
                 }
                 attributes.push(khronos_egl::ATTRIB_NONE as i32);
 
-                #[cfg(not(Emscripten))]
+                #[cfg(not(static_egl))]
                 let egl1_5 = self.egl.instance.upcast::<khronos_egl::EGL1_5>();
 
-                #[cfg(Emscripten)]
+                #[cfg(static_egl)]
                 let egl1_5: Option<&Arc<EglInstance>> = Some(&self.egl.instance);
 
                 // Careful, we can still be in 1.4 version even if `upcast` succeeds
@@ -1469,6 +1490,9 @@ impl crate::Surface for Surface {
                 .instance
                 .destroy_surface(self.egl.display, surface)
                 .unwrap();
+            #[cfg(not(wayland))]
+            let _ = wl_window;
+            #[cfg(wayland)]
             if let Some(window) = wl_window {
                 wayland_sys::ffi_dispatch!(
                     wayland_sys::egl::wayland_egl_handle(),

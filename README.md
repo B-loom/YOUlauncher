@@ -1,139 +1,247 @@
+<div align="center">
+
 # YOUlauncher
 
-Launcher Minecraft natif écrit en **Rust**, avec son propre **moteur de jeu en Rust** :
-Minecraft 26.3 (moteur basé sur Horizon), un vrai client multijoueur en Rust pour les serveurs
-1.7.10 à 1.16.5 (Leafish) et Minecraft 1.8.9 en solo (moteur écrit par YOUlauncher, prototype)
-tournent nativement, sans machine virtuelle Java pendant la partie. Interface native (egui),
-moteur asynchrone (Tokio), aucun Python, aucun Electron, aucune interface web.
+**A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust.**
 
-> État : **0.7.0.** Moteurs Rust (26.3 ; **1.19.2 avec menu, solo et serveurs** ; serveurs 1.7.10 à
-> 1.16.5 ; 1.8.9 solo en prototype) + toutes les versions de Minecraft: Java Edition (JVM).
+![Version](https://img.shields.io/badge/version-1.0.0-8b5cf6)
+![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
+![Windows](https://img.shields.io/badge/Windows-available-0078d4?logo=windows)
+![Switch](https://img.shields.io/badge/Switch-coming%20soon-e60012?logo=nintendoswitch)
+![Android](https://img.shields.io/badge/Android-coming%20soon-3ddc84?logo=android)
 
-## D'où vient le moteur Rust : Horizon
+**[English](#english)** · **[Français](#français)**
 
-Le moteur de jeu de YOUlauncher (`engine/`) est une **version modifiée d'[Horizon](https://github.com/horizon-rust/horizon)**,
-« Minecraft: Java Edition 26.3 rewritten from scratch in Rust », créé par **Ludovic Marie** et
-développé par l'**équipe Horizon** et ses contributeurs. Tout le travail de réécriture du jeu en
-Rust (génération des mondes, blocs, entités, rendu, réseau, vérification contre le jeu vanilla)
-est le leur. YOUlauncher l'intègre, le renomme et le lance.
+</div>
 
-- Licence d'Horizon : **GNU LGPL v3 ou ultérieure** (`engine/LICENSE`), le code antérieur au
-  passage à la LGPL restant aussi sous MIT (`engine/LICENSES/MIT.txt`). Les dépendances gardent
-  leurs licences (`engine/THIRD_PARTY_NOTICES.md`).
-- Version reprise : commit `09a272d` du 21/11/2026. Le dépôt d'origine est introuvable sur GitHub
-  depuis le 25/11/2026.
-- Modifications faites par YOUlauncher (nom et icône de la fenêtre et de l'exécutable, compilation
-  sans les services propres à Horizon) : `engine/NOTICE-YOULAUNCHER.md`.
-- Le moteur garde la LGPL : ses sources complètes sont dans `engine/`. Le reste de YOUlauncher
-  (`crates/`) est sous MIT.
+---
 
-YOUlauncher n'est ni affilié à l'équipe Horizon ni approuvé par elle.
+<a id="english"></a>
 
-## Façons de jouer
+## 🇬🇧 English
 
-| | Rust 26.3 (Horizon) | Rust multijoueur (Leafish) | Rust 1.8.9 solo (prototype) | Minecraft: Java Edition |
-| --- | --- | --- | --- | --- |
-| Pendant le jeu | natif Rust, **sans JVM** | natif Rust, **sans JVM** | natif Rust, **sans JVM** | JVM (Java 8 à 25) |
-| Versions | **26.3** | serveurs **1.7.10 à 1.16.5**, dont 1.8.9 | **1.8.9** | **toutes** celles du manifeste officiel |
-| Contenu | le jeu complet | le vrai jeu du serveur (Hypixel, etc.) ; pas de solo | créatif : explorer, construire | le jeu complet |
-| Mods | mods natifs (`.hmod`) | non | non | `.jar` Fabric / Quilt |
-| Comptes | Microsoft (solo + serveurs) ; sans compte : solo | Microsoft ; hors ligne : serveurs hors ligne | solo, avec ou sans compte | Microsoft ou hors ligne |
+YOUlauncher plays **Minecraft 26.3 rewritten in Rust**: the game runs natively, **without the Java
+virtual machine**. It also launches every official Minecraft: Java Edition version, Fabric and Quilt
+mods, and other Rust Minecraft clients. Native interface (egui), asynchronous core (Tokio): no
+Electron, no web page, no Python.
 
-Chaque version de Minecraft a sa propre génération de monde, ses blocs et son protocole : un
-moteur Rust se réécrit version par version. Horizon couvre la 26.3. Leafish rejoint les serveurs
-de 1.7.10 à 1.16.5 : c'est le serveur qui fait tourner le jeu. YOUlauncher écrit le solo 1.8.9
-(voir plus bas). Les autres versions se jouent avec Minecraft: Java Edition, que YOUlauncher
-prépare et lance. Il ne fait jamais passer une version Java pour du Rust : chaque instance
-affiche « Rust natif · sans JVM » ou « Java Edition · JVM ».
+> **YOUlauncher 1.0.0** — first public version. The launcher will keep getting better: more
+> settings, a full English interface, more Rust versions. **The Nintendo Switch and Android versions
+> are coming very soon.**
 
-## Multijoueur en Rust : Leafish
+### Progress
 
-`engine-multi/` (`youlauncher-multi.exe`) est **[Leafish](https://github.com/Lea-fish/Leafish)**,
-un client Minecraft écrit en Rust, fork de Stevenarella. Auteurs : Thinkofdeath, iceiix,
-terrarier2111 et leurs contributeurs. Licence : MIT ou Apache-2.0. YOUlauncher n'est pas affilié
-au projet Leafish. Changements de YOUlauncher (`engine-multi/NOTICE-YOULAUNCHER.md`) :
+| Platform | Progress | |
+| --- | --- | --- |
+| 🖥️ **Windows (PC)** | `██████████` **100 %** | ✅ Available now — this repository |
+| 🎮 **Nintendo Switch** | `██████░░░░` **60 %** | 🚧 Separate project — the full engine already runs in an emulator (display, controls, sound); testing on a real console is next |
+| 📱 **Android** | `░░░░░░░░░░` **0 %** | 🔜 Not started yet — coming soon |
 
-- session Microsoft transmise par le launcher, gardée en mémoire ;
-- un dossier par instance ;
-- « Rejoindre » direct depuis la page Serveurs ;
-- attaque des joueurs et des mobs, qui manquait.
+### Download
 
-Détails et limites : [docs/multi.md](docs/multi.md).
+1. Open the **[Releases](../../releases)** page.
+2. Take **`YOUlauncher-setup-1.0.0.exe`** (installer) or **`YOUlauncher-portable-1.0.0.zip`**
+   (portable: everything stays in its folder, a USB stick works too).
+3. Windows 10 or 11, 64-bit.
 
-Une seule étape utilise Java côté moteur Rust : la première préparation, qui construit les
-textures, sons et données depuis ta propre copie de Minecraft 26.3 avec le générateur officiel de
-Mojang. Ensuite, plus de Java. Détails : [docs/horizon.md](docs/horizon.md).
+When a new version is released, **YOUlauncher shows a window at startup** to download and install
+it in one click. A portable copy keeps its settings, accounts and worlds: the new version takes them
+over on its first start.
 
-## Minecraft 1.19.2 en Rust
+### Before playing the Rust 26.3 engine
 
-L'instance « Rust 1.19.2 » s'ouvre sur un menu titre (Solo, Multijoueur, Options, Quitter). Le
-client est Leafish, étendu par YOUlauncher au protocole 1.19.2. Le Solo lance sur l'ordinateur
-`youlauncher-world`, un serveur 1.19.2 écrit en Rust sur [Valence](https://github.com/valence-rs/valence)
-(MIT, Ryan Johnson et ses contributeurs ; `engine-server/`). Son monde est généré par YOUlauncher
-(pas par Mojang), en mode créatif, sans mobs ni survie pour l'instant. Les vrais serveurs 1.19.2
-se rejoignent depuis Multijoueur. Détails et limites : [docs/rust-1.19.2.md](docs/rust-1.19.2.md).
+The Rust engine ships **no Mojang file** (textures, sounds, game data): nobody may redistribute them.
+On its first launch it builds them **from your own copy of Minecraft 26.3**:
 
-## Minecraft 1.8.9 en Rust (prototype)
+1. In the **official Minecraft Launcher**, launch **Minecraft 26.3 once** with an account that owns
+   the game, then close it.
+2. In YOUlauncher, create a **Rust 26.3** instance (Play › Horizon › New instance) and play. The
+   first launch prepares the resources (2 to 5 minutes); the next ones start right away.
 
-`crates/rust189` (`youlauncher-189.exe`) est une réécriture de Minecraft 1.8.9 en Rust par
-YOUlauncher, indépendante d'Horizon. Ce qui marche aujourd'hui :
+### Playing with a premium (paid) account
 
-- **Mondes :**
-  - format Anvil de 1.8.9 : ouvrir ceux de Minecraft 1.8.9, en créer de nouveaux ;
-  - générateur de YOUlauncher, pas celui de Mojang : plaines, forêts, déserts, neige, océans,
-    minerais, arbres ;
-  - sauvegarde automatique toutes les 2 minutes et en quittant.
-- **Rendu :** 3D OpenGL avec les textures de **ta** copie de Minecraft 1.8.9 (rien de Mojang n'est
-  distribué), ombres simples, brouillard, distance d'affichage réglable.
-- **Déplacements :** constantes de 1.8.9 (marche, course, saut de 1,252 bloc, vol créatif, nage),
-  collisions, marches de 0,6 bloc.
-- **Construction :** casser, poser, copier un bloc ; barre d'objets, sélecteur de plus de
-  150 blocs ; écran F3.
+To join online servers (Hypixel, etc.) and have your skin seen by everyone, the game needs your
+**Microsoft account**. Signing in **directly inside YOUlauncher** needs an application approved by
+Mojang (the way Lunar Client has one); YOUlauncher's is not approved yet. Until then, go through
+the **official launcher**, which signs you in itself:
 
-**Pas encore :**
-- mobs et entités ;
-- survie : vie, faim, inventaire, craft ;
-- redstone ;
-- eau et lave qui coulent ;
-- lumière des torches ;
-- sons ;
-- multijoueur ;
-- formes exactes des escaliers, barrières et portes, qui sont dessinés en cubes et signalés
-  « forme simplifiée ».
+1. Close the official Minecraft Launcher.
+2. In YOUlauncher: **Accounts › Your official launcher account › Add to the official launcher**.
+3. Open the official launcher, pick the **YOUlauncher Rust 26.3** installation and click **Play**.
 
-Détails et étapes suivantes : [docs/rust189.md](docs/rust189.md).
+The official launcher signs you in as usual and hands your session to YOUlauncher's Rust engine,
+exactly as it hands it to the normal game. You get online servers and your real skin, on the same
+worlds and settings as your YOUlauncher instance. Your password and tokens never go through
+YOUlauncher.
 
-## Fonctionnalités
+**Without a Microsoft account**, an **offline profile** (Accounts › Offline profile) plays single
+player, LAN and the servers that accept offline players. Its skin is only seen by you.
 
-- **Toutes les versions de Minecraft: Java Edition** (releases, snapshots, alpha et bêta
-  historiques) : installation, lancement, suppression.
-- **Moteur Rust** : import du moteur compilé, préparation unique, lancement natif ; builds publiés
-  par Horizon (SHA-256 vérifié) si son dépôt revient.
-- **Téléchargements vérifiés** depuis Mojang (taille + SHA-1), parallèles, pause / reprise même
-  après fermeture, historique.
-- **Java automatique** pour Java Edition : détection et runtimes officiels de Mojang.
-- **Instances indépendantes** : Vanilla, Fabric, Quilt, moteur Rust ; mémoire, JVM, résolution.
-- **Comptes** : Microsoft officiel (dans le navigateur ou par code, jetons dans le Gestionnaire d'identifiants) et
-  profils hors ligne signalés comme non authentifiés.
-- **Mods Modrinth**, **modpacks `.mrpack`**, **serveurs** (ping réel), **mondes et captures**.
+### Features
 
-## Compiler
+- **Minecraft 26.3 in Rust** (engine based on Horizon), without the JVM.
+- **Servers from 1.20.2 to 26.3**, and 1.8.9, with the 26.3 engine: pick the version in
+  Options › YOUlauncher Options › YOUlauncher › Server version (or Auto), like ViaFabricPlus.
+- **Homes** in single player: `/sethome`, `/home`, `/homelist`, `/delhome`.
+- **`/spec`**: spectator mode without cheats, to show your world on stream.
+- **Twitch chat in game** (Options › YOUlauncher Options › Streamer, then `/twitch <channel>`): only
+  you see it, in single player and on servers.
+- **Zoom** (V, YOUlauncher category in Controls), **windowed fullscreen** (no more black screen),
+  **your own skin** on an offline profile.
+- **Every Minecraft: Java Edition version**, Fabric and Quilt mods (Modrinth), `.mrpack` modpacks.
+- **Other Rust clients**: Leafish (servers 1.7.10 to 1.19.2), PommeMC, RustCraft.
+- **Verified downloads**, automatic Java, independent instances, servers, worlds (import from the
+  official launcher or another version), screenshots, backups.
+- **Language**: follows Windows (French or English), or chosen in Settings. The English interface
+  is still being finished: a few sentences are still in French.
 
-- Launcher : `cargo build --release` → `target\release\YOUlauncher.exe` ([docs/build.md](docs/build.md)).
-- Moteur Rust : `packaging\build-engine.ps1` (gcc WinLibs et JDK 25 épinglés ; environ 1 h la
-  première fois sur un i3 / 8 Go).
-- Compte Microsoft : client ID Azure approuvé par Mojang, [docs/microsoft-auth.md](docs/microsoft-auth.md).
-- Architecture : [docs/architecture.md](docs/architecture.md). Analyse d'Horizon :
-  [docs/horizon-analysis.md](docs/horizon-analysis.md).
+### Credits
 
-## Licence
+YOUlauncher stands on the work of these projects. Thank you to their authors.
+
+| Project | What YOUlauncher uses | Licence |
+| --- | --- | --- |
+| [Horizon](https://github.com/horizon-rust/horizon) — Ludovic Marie and the Horizon team | The Minecraft 26.3 engine rewritten in Rust (`engine/`), modified by YOUlauncher | LGPL-3.0-or-later |
+| [Leafish](https://github.com/Lea-fish/Leafish) — Thinkofdeath, iceiix, terrarier2111 and contributors (fork of [Stevenarella](https://github.com/iceiix/stevenarella)) | The Rust multiplayer client (`engine-multi/`) | MIT or Apache-2.0 |
+| [Valence](https://github.com/valence-rs/valence) — Ryan Johnson and contributors | The Rust 1.19.2 single-player server (`engine-server/`) | MIT |
+| [PommeMC](https://github.com/PommeMC/Client) — the PommeMC team (with SteelMC) | A Rust 26.3 client, launched as a separate program | GPL-3.0 |
+| [RustCraft](https://github.com/RustCraftMC/RustCraft-Public) — the RustCraft team | A Rust 1.8.9 client, launched as a separate program (build it yourself: `packaging\build-rustcraft.ps1`) | Non-commercial licence |
+| [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs) and every crate in `Cargo.lock` | Interface, async core, network, rendering | MIT / Apache-2.0 |
+| [Modrinth](https://modrinth.com) | Mods and modpacks API | — |
+
+YOUlauncher is not affiliated with or endorsed by these projects.
+
+### Building
+
+- Launcher: `cargo build --release` → `target\release\YOUlauncher.exe`.
+- Rust engine: `packaging\build-engine.ps1` (about 1 hour the first time).
+- Portable version: `packaging\make-portable.ps1`; installer and GitHub release:
+  `packaging\release.ps1`.
+- Microsoft sign-in inside YOUlauncher: an Azure application approved by Mojang,
+  [docs/microsoft-auth.md](docs/microsoft-auth.md).
+
+### Licence
+
+- `crates/` (the launcher): MIT, see [LICENSE](LICENSE).
+- `engine/` (the engine, derived from Horizon): LGPL-3.0-or-later, see `engine/LICENSE`.
+- `engine-multi/` (Leafish): MIT or Apache-2.0. `engine-server/` (Valence): MIT.
+
+Minecraft is a trademark of Mojang AB and Microsoft. YOUlauncher is not affiliated with or endorsed
+by Mojang or Microsoft, and ships no game file: they come from Mojang or from your own copy.
+
+---
+
+<a id="français"></a>
+
+## 🇫🇷 Français
+
+YOUlauncher fait jouer à **Minecraft 26.3 réécrit en Rust** : le jeu tourne nativement, **sans la
+machine virtuelle Java**. Il lance aussi toutes les versions officielles de Minecraft: Java Edition,
+les mods Fabric et Quilt, et d'autres clients Minecraft en Rust. Interface native (egui), cœur
+asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
+
+> **YOUlauncher 1.0.0** — première version publique. Le launcher va continuer de s'améliorer : plus
+> de réglages, une interface anglaise complète, d'autres versions en Rust. **Les versions Nintendo
+> Switch et Android arrivent très bientôt.**
+
+### Avancement
+
+| Plateforme | Avancement | |
+| --- | --- | --- |
+| 🖥️ **Windows (PC)** | `██████████` **100 %** | ✅ Disponible — ce dépôt |
+| 🎮 **Nintendo Switch** | `██████░░░░` **60 %** | 🚧 Projet à part — le moteur complet tourne déjà dans un émulateur (image, commandes, son) ; prochaine étape : les tests sur une vraie console |
+| 📱 **Android** | `░░░░░░░░░░` **0 %** | 🔜 Pas encore commencé — bientôt |
+
+### Télécharger
+
+1. Ouvre la page **[Releases](../../releases)**.
+2. Prends **`YOUlauncher-setup-1.0.0.exe`** (installateur) ou **`YOUlauncher-portable-1.0.0.zip`**
+   (portable : tout reste dans son dossier, ça marche aussi sur une clé USB).
+3. Windows 10 ou 11, 64 bits.
+
+Quand une nouvelle version sort, **YOUlauncher affiche une fenêtre au démarrage** pour la
+télécharger et l'installer en un clic. Une copie portable garde ses réglages, comptes et mondes : la
+nouvelle version les reprend à son premier démarrage.
+
+### Avant de jouer au moteur Rust 26.3
+
+Le moteur Rust ne contient **aucun fichier de Mojang** (textures, sons, données du jeu) : personne
+n'a le droit de les redistribuer. À son premier lancement, il les prépare **à partir de ta propre
+copie de Minecraft 26.3** :
+
+1. Dans le **launcher officiel de Minecraft**, lance **la 26.3 une fois** avec un compte qui possède
+   le jeu, puis ferme-la.
+2. Dans YOUlauncher, crée une instance **Rust 26.3** (Jouer › Horizon › Nouvelle instance) et joue.
+   Le premier lancement prépare les ressources (2 à 5 minutes) ; les suivants démarrent tout de suite.
+
+### Jouer avec un compte premium (payant)
+
+Pour rejoindre les serveurs en ligne (Hypixel, etc.) et que ton skin soit vu par tout le monde, le
+jeu a besoin de ton **compte Microsoft**. La connexion **directement dans YOUlauncher** demande une
+application approuvée par Mojang (comme celle de Lunar Client) ; celle de YOUlauncher ne l'est pas
+encore. En attendant, passe par le **launcher officiel**, qui te connecte lui-même :
+
+1. Ferme le launcher officiel de Minecraft.
+2. Dans YOUlauncher : **Comptes › Ton compte du launcher officiel › Ajouter au launcher officiel**.
+3. Ouvre le launcher officiel, choisis l'installation **YOUlauncher Rust 26.3** et clique **Jouer**.
+
+Le launcher officiel te connecte comme d'habitude et donne ta session au moteur Rust de YOUlauncher,
+exactement comme il la donne au jeu normal. Tu as les serveurs en ligne et ton vrai skin, sur les
+mêmes mondes et réglages que ton instance YOUlauncher. Ton mot de passe et tes jetons ne passent
+jamais par YOUlauncher.
+
+**Sans compte Microsoft**, un **profil hors ligne** (Comptes › Profil hors ligne) joue en solo, en
+LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu que par toi.
+
+### Fonctionnalités
+
+- **Minecraft 26.3 en Rust** (moteur basé sur Horizon), sans JVM.
+- **Serveurs de 1.20.2 à 26.3**, et 1.8.9, avec le moteur 26.3 : choisis la version dans
+  Options › Options YOUlauncher › YOUlauncher › Version des serveurs (ou Auto), comme ViaFabricPlus.
+- **Homes** en solo : `/sethome`, `/home`, `/homelist`, `/delhome`.
+- **`/spec`** : mode spectateur sans triches, pour montrer ton monde en live.
+- **Chat Twitch dans le jeu** (Options › Options YOUlauncher › Streamer, puis `/twitch <chaîne>`) :
+  toi seul le vois, en solo comme sur un serveur.
+- **Zoom** (V, catégorie YOUlauncher dans Contrôles), **plein écran fenêtré** (fini l'écran noir),
+  **ton propre skin** sur un profil hors ligne.
+- **Toutes les versions de Minecraft: Java Edition**, mods Fabric et Quilt (Modrinth), modpacks
+  `.mrpack`.
+- **D'autres clients en Rust** : Leafish (serveurs 1.7.10 à 1.19.2), PommeMC, RustCraft.
+- **Téléchargements vérifiés**, Java automatique, instances indépendantes, serveurs, mondes (import
+  depuis le launcher officiel ou une autre version), captures, sauvegardes.
+- **Langue** : suit celle de Windows (français ou anglais), ou se choisit dans Paramètres.
+  L'interface anglaise est encore en cours : quelques phrases restent en français.
+
+### Crédits
+
+YOUlauncher repose sur le travail de ces projets. Merci à leurs auteurs.
+
+| Projet | Ce que YOUlauncher utilise | Licence |
+| --- | --- | --- |
+| [Horizon](https://github.com/horizon-rust/horizon) — Ludovic Marie et l'équipe Horizon | Le moteur Minecraft 26.3 réécrit en Rust (`engine/`), modifié par YOUlauncher | LGPL-3.0 ou ultérieure |
+| [Leafish](https://github.com/Lea-fish/Leafish) — Thinkofdeath, iceiix, terrarier2111 et contributeurs (fork de [Stevenarella](https://github.com/iceiix/stevenarella)) | Le client multijoueur en Rust (`engine-multi/`) | MIT ou Apache-2.0 |
+| [Valence](https://github.com/valence-rs/valence) — Ryan Johnson et contributeurs | Le serveur solo 1.19.2 en Rust (`engine-server/`) | MIT |
+| [PommeMC](https://github.com/PommeMC/Client) — l'équipe PommeMC (avec SteelMC) | Un client 26.3 en Rust, lancé comme programme à part | GPL-3.0 |
+| [RustCraft](https://github.com/RustCraftMC/RustCraft-Public) — l'équipe RustCraft | Un client 1.8.9 en Rust, lancé comme programme à part (à compiler soi-même : `packaging\build-rustcraft.ps1`) | Licence non commerciale |
+| [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs) et toutes les crates de `Cargo.lock` | Interface, cœur asynchrone, réseau, rendu | MIT / Apache-2.0 |
+| [Modrinth](https://modrinth.com) | API des mods et modpacks | — |
+
+YOUlauncher n'est ni affilié à ces projets ni approuvé par eux.
+
+### Compiler
+
+- Launcher : `cargo build --release` → `target\release\YOUlauncher.exe`.
+- Moteur Rust : `packaging\build-engine.ps1` (environ 1 h la première fois).
+- Version portable : `packaging\make-portable.ps1` ; installateur et release GitHub :
+  `packaging\release.ps1`.
+- Connexion Microsoft dans YOUlauncher : une application Azure approuvée par Mojang,
+  [docs/microsoft-auth.md](docs/microsoft-auth.md).
+
+### Licence
 
 - `crates/` (le launcher) : MIT, voir [LICENSE](LICENSE).
-- `engine/` (le moteur, dérivé d'Horizon) : LGPL-3.0-or-later, voir `engine/LICENSE`.
-- `engine-multi/` (le client multijoueur, Leafish) : MIT ou Apache-2.0, voir
-  `engine-multi/LICENSE-MIT` et `engine-multi/LICENSE-APACHE`.
-- `engine-server/` (le monde solo 1.19.2) et `engine-server/valence/` (Valence) : MIT, voir
-  `engine-server/valence/LICENSE.txt`.
+- `engine/` (le moteur, dérivé d'Horizon) : LGPL-3.0 ou ultérieure, voir `engine/LICENSE`.
+- `engine-multi/` (Leafish) : MIT ou Apache-2.0. `engine-server/` (Valence) : MIT.
 
 Minecraft est une marque de Mojang AB et Microsoft. YOUlauncher n'est ni affilié ni approuvé par
 Mojang ou Microsoft, et ne distribue aucun fichier du jeu : ils viennent de Mojang ou de ta copie.

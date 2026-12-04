@@ -25,6 +25,10 @@ impl Game<'_> {
         if self.options.split_guest {
             return;
         }
+        // The same test as the frame time the perf overlay counts (game.rs): the world drawn.
+        horizon_hooks::engine::playing(
+            self.title.is_none() && self.screen == Screen::Playing && self.player.is_some(),
+        );
         horizon_hooks::engine::activity(self.activity());
     }
     fn activity(&self) -> Activity {

@@ -153,6 +153,32 @@ impl ServerVersion {
         Self::ALL.into_iter().find(|v| v.protocol() == protocol)
     }
 
+    /// The version a release name (`1.21.8`, `26.1.2`, `1.8.9`) speaks, releases sharing one protocol
+    /// included (YOUlauncher: a server's "I'm still on 1.21.8").
+    pub fn from_name(name: &str) -> Option<Self> {
+        let name = name.trim();
+        if name == crate::GAME_VERSION {
+            return Some(Self::Current);
+        }
+        Some(match name {
+            "26.2" => Self::V26_2,
+            "26.1" | "26.1.1" | "26.1.2" => Self::V26_1,
+            "1.21.11" => Self::V1_21_11,
+            "1.21.9" | "1.21.10" => Self::V1_21_10,
+            "1.21.7" | "1.21.8" => Self::V1_21_8,
+            "1.21.6" => Self::V1_21_6,
+            "1.21.5" => Self::V1_21_5,
+            "1.21.4" => Self::V1_21_4,
+            "1.21.2" | "1.21.3" => Self::V1_21_3,
+            "1.21" | "1.21.1" => Self::V1_21_1,
+            "1.20.5" | "1.20.6" => Self::V1_20_6,
+            "1.20.3" | "1.20.4" => Self::V1_20_3,
+            "1.20.2" => Self::V1_20_2,
+            n if n == "1.8" || n.starts_with("1.8.") => Self::V1_8,
+            _ => return None,
+        })
+    }
+
     /// The pinned version's id for a packet this version's server sent as `id`. `None` when the pinned
     /// version has no such packet.
     pub fn clientbound_id(self, state: State, id: i32) -> Option<i32> {

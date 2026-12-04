@@ -12,6 +12,8 @@ mod effects;
 pub(super) mod execute;
 pub(super) mod extra;
 mod give;
+pub(in crate::game) mod homes;
+mod spec;
 mod item_count;
 pub(in crate::game) mod items;
 mod misc;
@@ -1026,6 +1028,8 @@ impl Game<'_> {
                 self.feedback_unbroadcast(Text::translate("commands.seed.success", &[value]));
                 Ok(self.level.seed as i32)
             }
+            id if id.starts_with("home.") => self.cmd_home(id, ctx),
+            "spec.toggle" => self.cmd_spec(ctx),
             "spawnpoint" => self.cmd_spawnpoint(ctx),
             "setworldspawn" => self.cmd_setworldspawn(ctx),
             "clear" => self.cmd_clear(ctx),

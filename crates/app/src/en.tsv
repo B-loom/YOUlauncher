@@ -1,0 +1,345 @@
+# The interface's English: français<TAB>English, one text per line (crate::i18n::t).
+Accueil	Home
+Jouer	Play
+Versions	Versions
+Mods	Mods
+Modpacks	Modpacks
+Comptes	Accounts
+Serveurs	Servers
+Captures et mondes	Screenshots & worlds
+Téléchargements	Downloads
+Paramètres	Settings
+Ajoute ou choisis un compte avant de jouer.	Add or pick an account before playing.
+Session du compte…	Account session…
+Version de YOUlauncher. Une nouvelle version est proposée au démarrage dès qu'elle sort sur GitHub.	YOUlauncher's version. A new version is offered at startup as soon as it is released on GitHub.
+Aucun compte	No account
+Hors ligne	Offline
+Rien de nouveau.	Nothing new.
+Mise à jour	Update
+Plusieurs comptes possibles ; le compte actif lance le jeu.	You can have several accounts; the active one launches the game.
+Aucun compte pour l'instant.	No account yet.
+Ton compte du launcher officiel	Your official launcher account
+Joue au moteur Rust 26.3 avec le compte Microsoft déjà connecté dans le launcher officiel de Minecraft : serveurs en ligne, ton vrai skin. YOUlauncher ajoute au launcher officiel une installation « YOUlauncher Rust 26.3 » ; le launcher officiel te connecte et la lance, sur ton instance Rust 26.3 de YOUlauncher (mêmes mondes et réglages).	Play the Rust 26.3 engine with the Microsoft account already signed in to the official Minecraft Launcher: online servers, your real skin. YOUlauncher adds a "YOUlauncher Rust 26.3" installation to the official launcher; the official launcher signs you in and starts it, on your YOUlauncher Rust 26.3 instance (same worlds and settings).
+Crée d'abord une instance Rust 26.3 (Jouer > Horizon).	First create a Rust 26.3 instance (Play > Horizon).
+Ajouter au launcher officiel	Add to the official launcher
+C'est prêt : ouvre le launcher officiel, choisis l'installation « YOUlauncher Rust 26.3 » et clique Jouer.	Ready: open the official launcher, pick the "YOUlauncher Rust 26.3" installation and click Play.
+Launcher officiel	Official launcher
+Compte Microsoft authentifié	Signed-in Microsoft account
+Hors ligne : non authentifié	Offline: not signed in
+Pour jouer en solo et sur les serveurs qui autorisent explicitement le mode hors ligne. Ne permet pas de rejoindre les serveurs en ligne.	For single player and servers that explicitly allow offline mode. Cannot join online servers.
+Déconnecter	Sign out
+Le compte et ses jetons sont effacés de cet ordinateur.	The account and its tokens are erased from this computer.
+Déconnexion	Sign-out
+Renouvellement…	Renewing…
+Skin : le tien	Skin: yours
+Skin : par défaut	Skin: default
+Choisir un skin…	Choose a skin…
+Une image PNG de skin Minecraft (64×64). Tu la vois sur toi en jeu ; les autres joueurs ne voient un skin que s'il vient d'un compte Microsoft.	A Minecraft skin PNG (64×64). You see it on yourself in game; other players only see a skin that comes from a Microsoft account.
+Skin Minecraft (PNG)	Minecraft skin (PNG)
+Bras fins	Slim arms
+Compte Microsoft	Microsoft account
+Connexion officielle : tu valides sur la page de Microsoft, YOUlauncher ne voit jamais ton mot de passe. Les jetons sont gardés dans le gestionnaire d'identifiants de Windows.	Official sign-in: you confirm on Microsoft's page, YOUlauncher never sees your password. Tokens are kept in the Windows Credential Manager.
+Identifiant d'application Microsoft requis	Microsoft application ID required
+Mojang n'autorise la connexion qu'aux applications Azure qu'il a approuvées. Crée une application Azure (comptes personnels, flux public activé), demande son approbation à Mojang, puis colle son client ID ici. Guide : docs/microsoft-auth.md.	Mojang only allows sign-in from Azure applications it has approved. Create an Azure application (personal accounts, public client flow on), ask Mojang to approve it, then paste its client ID here. Guide: docs/microsoft-auth.md.
+Identifiant d'application enregistré.	Application ID saved.
+Se connecter avec Microsoft	Sign in with Microsoft
+Ouvre la page de connexion officielle de Microsoft dans ton navigateur.	Opens Microsoft's official sign-in page in your browser.
+Autre appareil ou navigateur bloqué ? Se connecter avec un code	Other device, or browser blocked? Sign in with a code
+Contact de Microsoft…	Contacting Microsoft…
+La page de connexion Microsoft est ouverte dans ton navigateur. Connecte-toi, puis reviens ici.	Microsoft's sign-in page is open in your browser. Sign in, then come back here.
+En attente de la connexion…	Waiting for sign-in…
+Rouvrir la page Microsoft	Reopen Microsoft's page
+1. Ouvre la page de Microsoft :	1. Open Microsoft's page:
+2. Saisis ce code :	2. Enter this code:
+Copier le code	Copy the code
+En attente de ta validation…	Waiting for your confirmation…
+Connexion Microsoft	Microsoft sign-in
+Profil hors ligne	Offline profile
+Un simple pseudo local, sans authentification. Pour le solo et les serveurs qui autorisent explicitement le mode hors ligne.	A plain local name, without authentication. For single player and servers that explicitly allow offline mode.
+Pseudo (3 à 16 caractères)	Name (3 to 16 characters)
+Lettres, chiffres et _ uniquement, 3 à 16 caractères.	Letters, digits and _ only, 3 to 16 characters.
+Ce profil n'est pas un compte Microsoft et ne contourne aucune authentification.	This profile is not a Microsoft account and bypasses no authentication.
+Cette session	This session
+Retirer les terminés	Clear finished
+Aucun téléchargement en cours.	No download in progress.
+En cours	In progress
+Terminé	Done
+En pause	Paused
+Annulé	Cancelled
+Échec	Failed
+Les fichiers déjà terminés et vérifiés sont conservés.	Files already finished and verified are kept.
+Interrompus lors d'une session précédente	Interrupted in a previous session
+Effacer l'historique	Clear history
+Cette instance n'existe plus.	This instance no longer exists.
+Bienvenue sur YOUlauncher	Welcome to YOUlauncher
+Crée une instance pour commencer à jouer.	Create an instance to start playing.
+EN JEU	IN GAME
+PRÉPARATION…	PREPARING…
+CRÉER UNE INSTANCE	CREATE AN INSTANCE
+Ajoute un compte pour jouer	Add an account to play
+COMPTE ACTIF	ACTIVE ACCOUNT
+TÉLÉCHARGEMENTS	DOWNLOADS
+Aucune partie pour l'instant	No game yet
+DERNIÈRE VERSION JOUÉE	LAST VERSION PLAYED
+Accès rapide	Quick access
+Toutes les instances	All instances
+Tes instances apparaîtront ici.	Your instances will show up here.
+Serveurs favoris	Favourite servers
+Gérer	Manage
+Marque un serveur d'une étoile dans la page Serveurs.	Star a server on the Servers page.
+Vérification…	Checking…
+Choisis une instance pour ce serveur dans la page Serveurs	Pick an instance for this server on the Servers page
+Actualités Minecraft	Minecraft news
+Chargement…	Loading…
+Réessayer	Retry
+Moteur Rust YOUlauncher — Minecraft en Rust natif	YOUlauncher Rust engine — Minecraft in native Rust
+Sans JVM pendant le jeu	No JVM while playing
+Minecraft: Java Edition 26.3 réécrit en Rust (moteur YOUlauncher, LGPL). Ses ressources sont préparées une fois depuis ta propre copie de Minecraft 26.3 (le générateur de données de Mojang tourne sur Java pour cette étape seulement), puis le jeu tourne nativement.	Minecraft: Java Edition 26.3 rewritten in Rust (YOUlauncher engine, LGPL). Its resources are prepared once from your own copy of Minecraft 26.3 (Mojang's data generator runs on Java for that step only), then the game runs natively.
+Aucun moteur Rust installé.	No Rust engine installed.
+Importer un moteur (dossier)…	Import an engine (folder)…
+Builds publiés (GitHub)	Published builds (GitHub)
+Créer une instance Rust	Create a Rust instance
+Aucun build de jeu Windows x64 publié.	No Windows x64 game build published.
+Pré-version	Pre-release
+Build développeur	Developer build
+Ressources prêtes	Resources ready
+À préparer (au premier lancement)	To prepare (on first launch)
+Le build et ses ressources préparées vont dans la corbeille.	The build and its prepared resources go to the Recycle Bin.
+Moteur Rust	Rust engine
+Dossier du moteur Rust	Rust engine folder
+Importation du moteur Rust	Importing the Rust engine
+Import du moteur Rust	Rust engine import
+Aucune instance compatible	No compatible instance
+Un modpack installé devient une instance indépendante : ses mods, ses réglages, ses mondes et sa mémoire.	An installed modpack becomes an independent instance: its own mods, settings, worlds and memory.
+Un fichier .mrpack (format Modrinth). Les fichiers sont téléchargés depuis les sources autorisées par le format et vérifiés.	A .mrpack file (Modrinth format). Files are downloaded from the sources the format allows, and verified.
+Importer un .mrpack…	Import a .mrpack…
+Modpack Modrinth	Modrinth modpack
+Créer un modpack : crée une instance Fabric ou Quilt (page Jouer), ajoute ses mods, puis exporte-la ici.	Make a modpack: create a Fabric or Quilt instance (Play page), add its mods, then export it here.
+Exporter une instance	Export an instance
+Version du pack	Pack version
+Exporter en .mrpack…	Export as .mrpack…
+Mods Modrinth : liens de téléchargement. Autres mods, config, resource packs, shaders : inclus.	Modrinth mods: download links. Other mods, config, resource packs, shaders: included.
+Modpacks Modrinth (Fabric et Quilt)	Modrinth modpacks (Fabric and Quilt)
+Rechercher un modpack	Search for a modpack
+CurseForge : non intégré, son API exige une clé privée par application que ses conditions interdisent de distribuer dans un client open source.	CurseForge: not built in; its API needs a private key per application, which its terms forbid shipping in an open-source client.
+Mods Java pour Fabric et Quilt, depuis Modrinth. Ils tournent dans Minecraft: Java Edition (JVM) : aucun fichier .jar n'est converti.	Java mods for Fabric and Quilt, from Modrinth. They run in Minecraft: Java Edition (JVM): no .jar file is converted.
+Aucune instance moddable	No moddable instance
+Crée une instance Fabric, Quilt ou Rust natif (page Jouer › Nouvelle instance) pour gérer des mods.	Create a Fabric, Quilt or native Rust instance (Play › New instance) to manage mods.
+Installés	Installed
+Rechercher sur Modrinth	Search Modrinth
+Mises à jour	Updates
+Ouvrir horizon-mods	Open horizon-mods
+Ouvrir le dossier mods	Open the mods folder
+Mods natifs du moteur Rust	Rust engine native mods
+Le moteur Rust charge ses propres mods (.hmod, écrits en Rust) depuis le dossier horizon-mods de l'instance. Le catalogue en ligne des mods .hmod n'est plus accessible : dépose les .hmod dans ce dossier.	The Rust engine loads its own mods (.hmod, written in Rust) from the instance's horizon-mods folder. The online .hmod catalogue is no longer reachable: drop .hmod files in that folder.
+Les mods Fabric/Quilt (.jar) ne fonctionnent pas dans le moteur Rust : leur auteur doit les porter à la main vers son API.	Fabric/Quilt mods (.jar) don't work in the Rust engine: their author has to port them by hand to its API.
+Aucun mod. Cherche-en dans l'onglet Rechercher, ou dépose des .jar dans le dossier mods.	No mods. Look for some in the Search tab, or drop .jar files in the mods folder.
+Mod natif Rust	Native Rust mod
+Le moteur Rust ne charge pas les .jar. Seul l'auteur du mod peut le porter vers son API de mods.	The Rust engine doesn't load .jar files. Only the mod's author can port it to its mod API.
+installé à la main	installed by hand
+Retrait du mod	Removing the mod
+Activé	Enabled
+Désactivé	Disabled
+Rechercher un mod (ex. sodium, journeymap)	Search for a mod (e.g. sodium, journeymap)
+Recherche sur Modrinth…	Searching Modrinth…
+Aucun résultat compatible.	No compatible result.
+Installé	Installed
+Ouvrir la page Modrinth	Open the Modrinth page
+Vérifier les mises à jour	Check for updates
+Compare l'empreinte de chaque fichier avec Modrinth, pour Minecraft et le loader de cette instance.	Compares each file's hash with Modrinth, for this instance's Minecraft and loader.
+Tout est à jour.	Everything is up to date.
+Mettre à jour	Update
+youlauncher-multi.exe introuvable à côté de YOUlauncher.exe	youlauncher-multi.exe not found next to YOUlauncher.exe
+youlauncher-189.exe introuvable à côté de YOUlauncher.exe	youlauncher-189.exe not found next to YOUlauncher.exe
+Monde solo (bouton Singleplayer de RustCraft)	Single-player world (RustCraft's Singleplayer button)
+Le vrai serveur 1.8.9 de Mojang tourne sur ce PC pendant la partie (hors ligne, invisible depuis le réseau) ; le monde est rangé dans l'instance et sauvegardé à la fermeture du jeu.	Mojang's real 1.8.9 server runs on this PC while you play (offline, invisible from the network); the world is kept in the instance and saved when the game closes.
+J'accepte le CLUF de Minecraft	I accept the Minecraft EULA
+RustCraft 1.8.9	RustCraft 1.8.9
+Rust 1.8.9	Rust 1.8.9
+Rust 1.19.2	Rust 1.19.2
+Tes instances : chacune a ses propres mods, mondes, réglages et captures.	Your instances: each has its own mods, worlds, settings and screenshots.
+Nouvelle instance	New instance
+Importer (.zip)	Import (.zip)
+en cours	running
+terminé	done
+Arrêter le jeu	Stop the game
+Arrêt du jeu	Stopping the game
+Crée ta première instance : choisis une version de Minecraft et, si tu veux des mods, Fabric ou Quilt.	Create your first instance: pick a Minecraft version and, if you want mods, Fabric or Quilt.
+Crée une instance pour ce client : elle a son propre dossier de jeu, ses mondes et ses réglages.	Create an instance for this client: it has its own game folder, worlds and settings.
+Créer une instance	Create an instance
+En jeu	In game
+Préparation…	Preparing…
+Ouvrir le dossier	Open the folder
+Dupliquer…	Duplicate…
+Exporter (.zip)…	Export (.zip)…
+Réparer (revérifier tous les fichiers)	Repair (check every file again)
+Supprimer…	Delete…
+L'instance, ses mods, mondes et réglages vont dans la corbeille de Windows. Les fichiers du jeu partagés restent.	The instance, its mods, worlds and settings go to the Windows Recycle Bin. Shared game files stay.
+Mettre à la corbeille	Move to Recycle Bin
+Modifier l'instance	Edit the instance
+Rust natif · sans JVM · serveurs	Native Rust · no JVM · servers
+Client Minecraft 1.19.2 écrit en Rust (Leafish) : menu titre, Solo (monde Rust de YOUlauncher, créatif) et vrais serveurs 1.19.2.	Minecraft 1.19.2 client written in Rust (Leafish): title menu, Singleplayer (YOUlauncher's Rust world, creative) and real 1.19.2 servers.
+Client Minecraft écrit en Rust (Leafish) : rejoint les vrais serveurs de cette version. Pas de solo.	Minecraft client written in Rust (Leafish): joins real servers of this version. No single player.
+non compilé	not built
+Rust natif · sans JVM · PommeMC	Native Rust · no JVM · PommeMC
+Rust natif · sans JVM · RustCraft	Native Rust · no JVM · RustCraft
+Rust natif · sans JVM · prototype	Native Rust · no JVM · prototype
+Minecraft 1.8.9 réécrit en Rust par YOUlauncher : solo, mode créatif. Pas encore de mobs, survie, redstone ni multijoueur.	Minecraft 1.8.9 rewritten in Rust by YOUlauncher: single player, creative mode. No mobs, survival, redstone or multiplayer yet.
+Rust natif · moteur 26.3 · serveurs 1.8.9	Native Rust · 26.3 engine · 1.8.9 servers
+Le moteur Rust 26.3 sur les serveurs Minecraft 1.8.9 : il traduit leur protocole, sans JVM.	The Rust 26.3 engine on Minecraft 1.8.9 servers: it translates their protocol, no JVM.
+Rust natif · sans JVM	Native Rust · no JVM
+Minecraft réécrit en Rust : le jeu tourne nativement, sans machine virtuelle Java.	Minecraft rewritten in Rust: the game runs natively, without the Java virtual machine.
+Java Edition · JVM	Java Edition · JVM
+Ce jeu tourne sur la machine virtuelle Java : YOUlauncher (Rust) le prépare et le lance.	This game runs on the Java virtual machine: YOUlauncher (Rust) prepares and launches it.
+Instance YOUlauncher	YOUlauncher instance
+Archive ZIP	ZIP archive
+Minecraft 26.3	Minecraft 26.3
+Moteur 26.3 sur serveurs 1.8.9	26.3 engine on 1.8.9 servers
+PommeMC, un client Minecraft écrit en Rust par l'équipe PommeMC (projet tiers, GPL-3.0), sans JVM : le jeu 26.3, qui rejoint les serveurs de 1.20 à 26.3, et un solo intégré (SteelMC). YOUlauncher télécharge la 26.3 officielle ; PommeMC gère lui-même la connexion Microsoft.	PommeMC, a Minecraft client written in Rust by the PommeMC team (third-party project, GPL-3.0), no JVM: the 26.3 game, which joins servers from 1.20 to 26.3, and a built-in single player (SteelMC). YOUlauncher downloads the official 26.3; PommeMC handles the Microsoft sign-in itself.
+RustCraft, un client Minecraft 1.8.9 écrit en Rust par l'équipe RustCraft (projet tiers, licence non commerciale), sans JVM : menus, serveurs 1.8.9 (Hypixel, etc.). YOUlauncher télécharge la 1.8.9 officielle et lui transmet ton compte Microsoft.	RustCraft, a Minecraft 1.8.9 client written in Rust by the RustCraft team (third-party project, non-commercial licence), no JVM: menus, 1.8.9 servers (Hypixel, etc.). YOUlauncher downloads the official 1.8.9 and hands it your Microsoft account.
+Le moteur Rust 26.3 (ses graphismes, menus et sons) sur les vrais serveurs Minecraft 1.8.9 (Hypixel, etc.), sans JVM : le moteur traduit lui-même le protocole 1.8.9. Ton compte Microsoft pour les serveurs en ligne. Le solo reste un monde 26.3.	The Rust 26.3 engine (its graphics, menus and sounds) on real Minecraft 1.8.9 servers (Hypixel, etc.), no JVM: the engine translates the 1.8.9 protocol itself. Your Microsoft account for online servers. Single player stays a 26.3 world.
+Horizon, Minecraft 26.3 réécrit en Rust : sans JVM pendant le jeu. Une seule version (26.3), mods natifs uniquement.	Horizon, Minecraft 26.3 rewritten in Rust: no JVM while playing. One version (26.3), native mods only.
+Minecraft 1.8.9 réécrit en Rust par YOUlauncher : sans JVM. Prototype : solo en mode créatif, construire et explorer (pas encore de mobs, survie, redstone ni multijoueur). Mondes compatibles 1.8.9.	Minecraft 1.8.9 rewritten in Rust by YOUlauncher: no JVM. Prototype: single player in creative mode, build and explore (no mobs, survival, redstone or multiplayer yet). 1.8.9-compatible worlds.
+Un client Minecraft écrit en Rust (Leafish), sans JVM. En 1.19.2 : menu titre, Solo (un monde généré par YOUlauncher en Rust, mode créatif, sans mobs) et vrais serveurs 1.19.2. De 1.7.10 à 1.16.5 : serveurs seulement (Hypixel, etc.). Ton compte Microsoft pour les serveurs en ligne.	A Minecraft client written in Rust (Leafish), no JVM. In 1.19.2: title menu, Singleplayer (a world generated by YOUlauncher in Rust, creative mode, no mobs) and real 1.19.2 servers. From 1.7.10 to 1.16.5: servers only (Hypixel, etc.). Your Microsoft account for online servers.
+Le jeu officiel de Mojang, exécuté par Java. Toutes les versions, mods Fabric et Quilt.	Mojang's official game, run by Java. Every version, Fabric and Quilt mods.
+youlauncher-multi.exe introuvable à côté de YOUlauncher.exe.	youlauncher-multi.exe not found next to YOUlauncher.exe.
+compilé (version inconnue)	built (unknown version)
+PommeMC se connecte lui-même à ton compte Microsoft (menu de PommeMC, jetons dans le Gestionnaire d'identification de Windows).	PommeMC signs in to your Microsoft account itself (PommeMC's menu, tokens in the Windows Credential Manager).
+Minecraft 1.8.9	Minecraft 1.8.9
+youlauncher-189.exe introuvable à côté de YOUlauncher.exe.	youlauncher-189.exe not found next to YOUlauncher.exe.
+Importer le moteur Rust…	Import the Rust engine…
+Snapshots et historiques	Snapshots and historical
+Version du loader	Loader version
+Recherche…	Searching…
+Forge et NeoForge arrivent en 0.2.	Forge and NeoForge are coming later.
+Créer et installer	Create and install
+Réglages	Settings
+Création	Creation
+Mémoire	Memory
+Personnaliser (sinon réglages globaux)	Customize (otherwise global settings)
+ Mo	 MB
+Arguments JVM	JVM arguments
+vide = réglages globaux	empty = global settings
+Résolution	Resolution
+Plein écran	Fullscreen
+automatique (version requise détectée)	automatic (required version detected)
+Parcourir…	Browse…
+Automatique : le Java exact demandé par la version, téléchargé chez Mojang s'il manque.	Automatic: the exact Java the version asks for, downloaded from Mojang when missing.
+Instance enregistrée.	Instance saved.
+Dupliquer l'instance	Duplicate the instance
+Mods, mondes, réglages et captures sont copiés.	Mods, worlds, settings and screenshots are copied.
+Ouvrir le dossier des journaux	Open the logs folder
+État, joueurs et latence tels que le serveur les annonce.	Status, players and latency as the server reports them.
+Ajouter un serveur	Add a server
+Aucun serveur enregistré.	No saved server.
+Les adresses passant par un enregistrement DNS SRV doivent être saisies avec leur hôte et port réels.	Addresses behind a DNS SRV record must be entered with their real host and port.
+Hors ligne ou injoignable	Offline or unreachable
+Le serveur est retiré de ta liste.	The server is removed from your list.
+Retirer des favoris	Remove from favourites
+Ajouter aux favoris	Add to favourites
+Choisis une instance pour ce serveur (Modifier)	Pick an instance for this server (Edit)
+Modifier le serveur	Edit the server
+play.exemple.fr ou ip:port	play.example.com or ip:port
+Favori (affiché sur l'accueil)	Favourite (shown on Home)
+Réglages globaux. Chaque instance peut remplacer la mémoire, les arguments, la résolution et Java.	Global settings. Each instance can override memory, arguments, resolution and Java.
+téléchargements en parallèle	parallel downloads
+8 convient à la plupart des connexions. Baisse si ta connexion sature.	8 suits most connections. Lower it if your connection saturates.
+Client ID Azure	Azure client ID
+identifiant d'application approuvé par Mojang	application ID approved by Mojang
+Nécessaire pour les comptes Microsoft. Guide pas à pas : docs/microsoft-auth.md. Variable YOULAUNCHER_MSA_CLIENT_ID acceptée aussi.	Needed for Microsoft accounts. Step-by-step guide: docs/microsoft-auth.md. The YOULAUNCHER_MSA_CLIENT_ID variable works too.
+Dossier des données	Data folder
+Mode portable : les données sont à côté de l'exécutable (portable.txt présent).	Portable mode: data sits next to the executable (portable.txt present).
+Instances, versions, bibliothèques, ressources, Java et sauvegardes sont rangés ici. Pour un autre disque : version portable ou variable YOULAUNCHER_HOME.	Instances, versions, libraries, assets, Java and backups are kept here. For another drive: portable version or the YOULAUNCHER_HOME variable.
+Java téléchargés	Downloaded Java
+Vider le cache	Clear the cache
+Supprime les fichiers temporaires (manifestes, modpacks téléchargés). Rien d'important.	Deletes temporary files (manifests, downloaded modpacks). Nothing important.
+Cache vidé.	Cache cleared.
+Le cache est déjà vide.	The cache is already empty.
+Français	Français
+Auto (système)	Auto (system)
+Animations et transitions	Animations and transitions
+Notifications à l'écran	On-screen notifications
+Réduire le launcher quand le jeu démarre	Minimise the launcher when the game starts
+Image de l'accueil	Home picture
+Choisir…	Choose…
+Par défaut	Default
+À propos	About
+Minecraft est une marque de Mojang AB et Microsoft. YOUlauncher n'est ni affilié ni approuvé par Mojang ou Microsoft.	Minecraft is a trademark of Mojang AB and Microsoft. YOUlauncher is not affiliated with or endorsed by Mojang or Microsoft.
+mémoire maximale	maximum memory
+mémoire minimale	minimum memory
+ — attention, il en faut pour Windows	 — careful, Windows needs some too
+ex. -XX:+UseG1GC	e.g. -XX:+UseG1GC
+Minecraft: Java Edition tourne sur Java. YOUlauncher choisit la version exacte que demande chaque version du jeu et télécharge celle de Mojang si elle manque.	Minecraft: Java Edition runs on Java. YOUlauncher picks the exact version each game version asks for and downloads Mojang's when missing.
+Rechercher à nouveau	Search again
+Télécharger (Mojang) :	Download (Mojang):
+Aucun Java trouvé : il sera téléchargé automatiquement au premier lancement.	No Java found: it will be downloaded automatically on first launch.
+Système	System
+Le moteur Rust de YOUlauncher (26.3) et toutes les versions de Minecraft: Java Edition publiées par Mojang.	YOUlauncher's Rust engine (26.3) and every Minecraft: Java Edition version Mojang has released.
+Minecraft: Java Edition (JVM)	Minecraft: Java Edition (JVM)
+Rechercher une version (ex. 1.20.1)	Search for a version (e.g. 1.20.1)
+Historiques (alpha, bêta)	Historical (alpha, beta)
+Installées	Installed
+Hors connexion : liste tirée de la dernière copie locale.	Offline: list from the last local copy.
+Chargement du manifeste Mojang…	Loading Mojang's manifest…
+État	Status
+Compatibilité	Compatibility
+Installée	Installed
+Non installée	Not installed
+Minecraft: Java Edition, exécuté par la machine virtuelle Java.	Minecraft: Java Edition, run by the Java virtual machine.
+Instance…	Instance…
+Créer une instance de cette version (Fabric, Quilt…)	Create an instance of this version (Fabric, Quilt…)
+Fichiers téléchargés uniquement depuis les serveurs de Mojang (piston-meta, piston-data, libraries.minecraft.net, resources.download.minecraft.net), vérifiés par SHA-1.	Files downloaded only from Mojang's servers (piston-meta, piston-data, libraries.minecraft.net, resources.download.minecraft.net), checked by SHA-1.
+Création de l'instance	Creating the instance
+Le dossier de la version va dans la corbeille. Les bibliothèques et ressources partagées restent pour les autres versions.	The version's folder goes to the Recycle Bin. Shared libraries and assets stay for the other versions.
+Mondes, sauvegardes et captures d'écran de chaque instance.	Worlds, backups and screenshots of each instance.
+Crée d'abord une instance.	Create an instance first.
+Le monde est copié dans cette instance : l'original n'est ni déplacé ni modifié. Un monde d'une autre version de Minecraft est converti par le jeu à sa première ouverture : garde l'original comme sauvegarde.	The world is copied into this instance: the original is neither moved nor changed. A world from another Minecraft version is converted by the game the first time it opens: keep the original as a backup.
+Recherche des mondes…	Looking for worlds…
+Aucun autre monde trouvé (launcher officiel, autres versions de YOUlauncher, autres instances).	No other world found (official launcher, other YOUlauncher versions, other instances).
+Choisir un dossier de monde…	Choose a world folder…
+Importer un monde (.zip)…	Import a world (.zip)…
+Importation du monde	Importing the world
+Monde importé.	World imported.
+Importer d'ailleurs…	Import from elsewhere…
+Un monde du launcher officiel, d'une autre version de YOUlauncher ou d'une autre instance : il est copié, l'original ne change pas.	A world from the official launcher, another YOUlauncher version or another instance: it is copied, the original doesn't change.
+Ouvrir le dossier saves	Open the saves folder
+Aucun monde dans cette instance.	No world in this instance.
+Le monde part dans la corbeille de Windows. Pense à le sauvegarder avant.	The world goes to the Windows Recycle Bin. Remember to back it up first.
+Suppression du monde	Deleting the world
+Exporter…	Export…
+Exportation du monde	Exporting the world
+Monde exporté.	World exported.
+Duplication du monde	Duplicating the world
+Monde dupliqué.	World duplicated.
+Sauvegardes rangées hors de l'instance : une réparation ou une mise à jour du launcher n'y touche pas.	Backups are kept outside the instance: a repair or a launcher update doesn't touch them.
+Aucune sauvegarde. Utilise « Sauvegarder » sur un monde.	No backup. Use "Back up" on a world.
+Supprimer cette sauvegarde ?	Delete this backup?
+L'archive part dans la corbeille.	The archive goes to the Recycle Bin.
+Suppression de la sauvegarde	Deleting the backup
+Sauvegarde supprimée.	Backup deleted.
+Restauré dans un nouveau dossier si le monde existe déjà : rien n'est écrasé.	Restored into a new folder if the world already exists: nothing is overwritten.
+Monde restauré.	World restored.
+Aucune capture. Appuie sur F2 en jeu.	No screenshot. Press F2 in game.
+Clic : ouvrir · clic droit : options	Click: open · right-click: options
+Copier le chemin	Copy the path
+Sauvegarder	Back up
+Supprimer	Delete
+Annuler	Cancel
+Ouvrir	Open
+Retirer	Remove
+Utiliser	Use
+Renouveler	Renew
+Actif	Active
+Instances	Instances
+Sauvegardes	Backups
+Langue	Language
+Jeu	Game
+Stockage	Storage
+Launcher	Launcher
+Java	Java
+Dupliquer	Duplicate
+Restaurer	Restore
+Fermer	Close
+Actualiser	Refresh
+Mondes	Worlds
+Captures	Screenshots

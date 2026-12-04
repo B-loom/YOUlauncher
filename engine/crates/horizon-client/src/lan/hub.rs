@@ -2110,7 +2110,7 @@ impl Hub {
                     permission,
                     dedicated,
                     &self.sync.builtin,
-                    &super::commands::with_session_tools(&self.mod_commands.0),
+                    &super::commands::with_session_tools(&self.mod_commands.0, !dedicated),
                     &self.sync.features,
                     &self.rule_registry,
                 )
@@ -2457,11 +2457,15 @@ impl Hub {
                     g.sender.close();
                 }
             }
+            // keepConnectionAlive skips the singleplayer owner (`isSingleplayerOwner`).
             let silent: Vec<u32> = self
                 .guests
                 .iter()
                 .filter(|g| {
-                    g.participates_online() && g.left_reason.is_empty() && g.sender.timed_out()
+                    g.participates_online()
+                        && g.left_reason.is_empty()
+                        && self.singleplayer_owner != Some(g.uuid)
+                        && g.sender.timed_out()
                 })
                 .map(|g| g.conn)
                 .collect();

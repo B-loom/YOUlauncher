@@ -1374,6 +1374,11 @@ impl Game<'_> {
             self.profiler_chat(args);
             return;
         }
+        // YOUlauncher's `/twitch <channel>` and `/twitch off`: the player's own, never sent.
+        if let Some(args) = super::twitch::chat_command(&message) {
+            self.twitch_command(args);
+            return;
+        }
         // On a server (single player's own included) the server runs it,
         // unless a client mod owns the command.
         if self.remote.is_some() {
@@ -2110,6 +2115,10 @@ impl Game<'_> {
     /// The carrier store's open-time state settles here too, before the
     /// first tick and any player: a refusal fails the open.
     pub(super) fn load_world_state(&mut self) -> crate::Result<()> {
+        // YOUlauncher's homes, when the world was created with them.
+        horizon_client::command::vanilla::set_homes_commands(
+            crate::game::commands::homes::enabled(&self.world_root),
+        );
         self.ui.dispatcher = SessionDispatcher(Arc::new(
             horizon_client::command::vanilla::session_dispatcher(
                 &self.level.rule_registry,

@@ -335,6 +335,63 @@ pub fn official_install_exists() -> bool {
     })
 }
 
+/// The official launcher's installation that starts the Rust 26.3 engine with its own sign-in.
+pub const OFFICIAL_PROFILE: &str = "youlauncher-rust-26-3";
+
+/// Adds to the official Minecraft Launcher an installation, "YOUlauncher Rust 26.3", whose Java
+/// is `youlauncher-java-bridge.exe` (beside YOUlauncher.exe): the official launcher signs the
+/// player in with their Microsoft account and hands that session to it, as to any game, and it
+/// starts this instance on the Rust engine (`crates/bridge`). The official launcher's
+/// `launcher_profiles.json` is kept first as `launcher_profiles.json.youlauncher-backup` (once),
+/// and only this installation's entry changes. Returns the official launcher's folder.
+pub fn add_to_official_launcher(core: &Core, inst: &Instance) -> Result<PathBuf> {
+    let build_id = inst.horizon_build().context("Ce n'est pas une instance Rust 26.3")?;
+    let build = load(core, build_id)?;
+    let resources = prepared_dir(core, &build)
+        .context("Lance d'abord cette instance une fois depuis YOUlauncher : ses ressources ne sont pas encore préparées.")?;
+    let bridge = std::env::current_exe()?
+        .parent()
+        .context("Dossier de YOUlauncher introuvable")?
+        .join(exe("youlauncher-java-bridge"));
+    if !bridge.is_file() {
+        bail!("{} introuvable : réinstalle YOUlauncher.", bridge.display());
+    }
+    let config = serde_json::json!({
+        "game": game_exe(&build.dir(core)),
+        "resources": resources,
+        "game_dir": inst.game_dir(&core.dirs),
+        "home": inst.dir(&core.dirs).join("horizon-home"),
+    });
+    std::fs::write(bridge.with_file_name("youlauncher-bridge.json"), serde_json::to_string_pretty(&config)?)?;
+
+    let official = official_dir().context("Dossier du launcher officiel introuvable")?;
+    let profiles_path = official.join("launcher_profiles.json");
+    let text = std::fs::read_to_string(&profiles_path)
+        .context("Le launcher officiel n'est pas installé (launcher_profiles.json absent) : installe-le et lance-le une fois.")?;
+    let mut profiles: serde_json::Value = serde_json::from_str(&text).context("launcher_profiles.json illisible")?;
+    let backup = official.join("launcher_profiles.json.youlauncher-backup");
+    if !backup.exists() {
+        std::fs::write(&backup, &text)?;
+    }
+    let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string();
+    let entry = profiles["profiles"].as_object_mut().context("launcher_profiles.json sans « profiles »")?;
+    let created = entry.get(OFFICIAL_PROFILE).and_then(|p| p["created"].as_str()).map(str::to_owned).unwrap_or_else(|| now.clone());
+    entry.insert(
+        OFFICIAL_PROFILE.into(),
+        serde_json::json!({
+            "name": "YOUlauncher Rust 26.3",
+            "type": "custom",
+            "lastVersionId": build.minecraft,
+            "javaDir": bridge,
+            "icon": "Furnace_On",
+            "created": created,
+            "lastUsed": now,
+        }),
+    );
+    std::fs::write(&profiles_path, serde_json::to_string_pretty(&profiles)?)?;
+    Ok(official)
+}
+
 /// Downloads (once) the version JSON the build pins, from piston-meta, checked by its SHA-1.
 async fn pinned_version_json(core: &Core, job: &Job, build: &Build) -> Result<PathBuf> {
     let lock: serde_json::Value = util::read_json(&build.dir(core).join("research-lock.json"))?.context("research-lock.json absent du build")?;
@@ -351,9 +408,22 @@ async fn pinned_version_json(core: &Core, job: &Job, build: &Build) -> Result<Pa
 
 /// Whether the build's resources are complete and current (`horizon-prepare --check`).
 pub fn is_prepared(core: &Core, build: &Build) -> bool {
-    let res = resources_dir(core, build);
-    res.is_dir()
-        && run_capture(&prepare_exe(&build.dir(core)), &["--check", "--output", &res.display().to_string()]).is_ok()
+    prepared_dir(core, build).is_some()
+}
+
+/// The build's complete resources: its own, or, for a portable copy, the installed version's
+/// for the same build on this computer. Preparing writes some 25,000 small files, which takes
+/// minutes on a USB drive; the installed version's are on the computer's own disk.
+fn prepared_dir(core: &Core, build: &Build) -> Option<PathBuf> {
+    let checks = |res: &Path| {
+        res.is_dir() && run_capture(&prepare_exe(&build.dir(core)), &["--check", "--output", &res.display().to_string()]).is_ok()
+    };
+    let own = resources_dir(core, build);
+    if checks(&own) {
+        return Some(own);
+    }
+    let installed = crate::paths::installed_root()?.join("horizon").join("resources").join(&build.id);
+    (core.dirs.portable && installed != own && checks(&installed)).then_some(installed)
 }
 
 /// Prepares the build's resources from the player's own Minecraft files, once.
@@ -375,10 +445,10 @@ pub fn not_ready(core: &Core, microsoft: bool) -> Option<String> {
 }
 
 pub async fn prepare(core: &Core, job: &Job, build: &Build, microsoft: bool) -> Result<PathBuf> {
-    let res = resources_dir(core, build);
-    if is_prepared(core, build) {
+    if let Some(res) = prepared_dir(core, build) {
         return Ok(res);
     }
+    let res = resources_dir(core, build);
     let mc = build.minecraft.clone();
     // Horizon builds its resources from the player's own copy: the official launcher's 26.3 when
     // there is one, else (for a Microsoft account that owns the game) the copy YOUlauncher
@@ -529,12 +599,13 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         let stdin = if microsoft {
             args.push("--session-stdin".into());
             Some(session_json(&session))
-        } else if offline_server {
-            if !has("--name") {
-                bail!("Ce moteur ne sait pas rejoindre un serveur sans compte : connecte un compte Microsoft.");
-            }
+        } else if has("--name") {
+            // An offline profile: its name, in single player and on the servers that allow
+            // offline players (and LAN). Online servers still need a Microsoft account.
             args.extend(["--name".into(), session.name.clone()]);
             None
+        } else if offline_server {
+            bail!("Ce moteur ne sait pas rejoindre un serveur sans compte : connecte un compte Microsoft.");
         } else {
             if !has("--developer-single-player") {
                 bail!("Ce moteur ne propose pas le mode solo sans compte : connecte un compte Microsoft.");
@@ -545,6 +616,12 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         let program = game_exe(&dir);
         let mut cmd = std::process::Command::new(&program);
         cmd.args(&args).current_dir(&game_dir).env("HORIZON_HOME", &home);
+        // An offline profile's own skin (Comptes), which the engine shows on this player.
+        if !microsoft {
+            if let Some((skin, slim)) = crate::accounts::offline_skin(&core2, &session.name) {
+                cmd.env("HORIZON_OFFLINE_SKIN", skin).env("HORIZON_OFFLINE_SKIN_MODEL", if slim { "slim" } else { "classic" });
+            }
+        }
         launch::spawn(
             &core2,
             &inst2,

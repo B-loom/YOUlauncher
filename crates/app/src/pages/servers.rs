@@ -23,16 +23,16 @@ struct Edit {
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
-        ui.vertical(|ui| header(ui, "Serveurs", "État, joueurs et latence tels que le serveur les annonce."));
+        ui.vertical(|ui| header(ui, "Serveurs", crate::i18n::t("État, joueurs et latence tels que le serveur les annonce.")));
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-            if icons::text_button(ui, Icon::Plus, "Ajouter un serveur").clicked() {
+            if icons::text_button(ui, Icon::Plus, crate::i18n::t("Ajouter un serveur")).clicked() {
                 app.servers_page.editing = Some(Edit {
                     server: Server { id: 0, name: String::new(), address: String::new(), port: 25565, description: String::new(), instance: app.instances.first().map(|i| i.id.clone()), favorite: false },
                     address: String::new(),
                     error: None,
                 });
             }
-            if icons::text_button(ui, Icon::Refresh, "Actualiser").clicked() {
+            if icons::text_button(ui, Icon::Refresh, crate::i18n::t("Actualiser")).clicked() {
                 for id in app.servers.list.iter().map(|s| s.id).collect::<Vec<_>>() {
                     app.ping_server(id);
                 }
@@ -47,7 +47,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     }
     edit_dialog(app, ui.ctx());
     if app.servers.list.is_empty() {
-        ui.label(theme::muted("Aucun serveur enregistré."));
+        ui.label(theme::muted(crate::i18n::t("Aucun serveur enregistré.")));
         return;
     }
     let mut list = app.servers.list.clone();
@@ -56,7 +56,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         ui.push_id(s.id, |ui| row(app, ui, &s));
         ui.add_space(6.0);
     }
-    ui.label(theme::small("Les adresses passant par un enregistrement DNS SRV doivent être saisies avec leur hôte et port réels."));
+    ui.label(theme::small(crate::i18n::t("Les adresses passant par un enregistrement DNS SRV doivent être saisies avec leur hôte et port réels.")));
 }
 
 fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
@@ -100,13 +100,13 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                     Some(ServerState::Offline(e)) => {
                         ui.horizontal(|ui| {
                             theme::dot(ui, theme::DANGER);
-                            ui.label(RichText::new("Hors ligne ou injoignable").size(13.0)).on_hover_text(e);
+                            ui.label(RichText::new(crate::i18n::t("Hors ligne ou injoignable")).size(13.0)).on_hover_text(e);
                         });
                     }
                     _ => {
                         ui.horizontal(|ui| {
                             ui.spinner();
-                            ui.label(theme::small("Vérification…"));
+                            ui.label(theme::small(crate::i18n::t("Vérification…")));
                         });
                     }
                 }
@@ -115,9 +115,9 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                 }
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if icons::button(ui, Icon::Trash, "Supprimer").clicked() {
+                if icons::button(ui, Icon::Trash, crate::i18n::t("Supprimer")).clicked() {
                     let (id, name) = (s.id, s.name.clone());
-                    app.ask(format!("Supprimer {name} ?"), "Le serveur est retiré de ta liste.", "Supprimer", move |app| {
+                    app.ask(format!("Supprimer {name} ?"), crate::i18n::t("Le serveur est retiré de ta liste."), crate::i18n::t("Supprimer"), move |app| {
                         app.servers.list.retain(|x| x.id != id);
                         if let Err(e) = app.servers.save(&app.core) {
                             app.report("Serveurs", &e);
@@ -127,7 +127,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                 if icons::button(ui, Icon::Settings, "Modifier").clicked() {
                     app.servers_page.editing = Some(Edit { address: format!("{}:{}", s.address, s.port), server: s.clone(), error: None });
                 }
-                let star = icons::button(ui, Icon::Star, if s.favorite { "Retirer des favoris" } else { "Ajouter aux favoris" });
+                let star = icons::button(ui, Icon::Star, if s.favorite { crate::i18n::t("Retirer des favoris") } else { crate::i18n::t("Ajouter aux favoris") });
                 if s.favorite {
                     icons::paint(ui.painter(), star.rect.shrink(8.0), Icon::Star, theme::WARNING);
                 }
@@ -141,7 +141,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                 }
                 let inst = s.instance.as_ref().and_then(|id| app.instance(id)).cloned();
                 let label = inst.as_ref().map(|i| format!("Rejoindre avec {}", i.name)).unwrap_or_else(|| "Rejoindre".into());
-                if ui.add_enabled(inst.is_some(), egui::Button::new(RichText::new(label).strong())).on_disabled_hover_text("Choisis une instance pour ce serveur (Modifier)").clicked() {
+                if ui.add_enabled(inst.is_some(), egui::Button::new(RichText::new(label).strong())).on_disabled_hover_text(crate::i18n::t("Choisis une instance pour ce serveur (Modifier)")).clicked() {
                     if let Some(i) = inst {
                         app.launch(i, Some((s.address.clone(), s.port)));
                     }
@@ -157,14 +157,14 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
     let mut save = false;
     egui::Modal::new(egui::Id::new("server-edit")).show(ctx, |ui| {
         ui.set_width(480.0);
-        ui.label(theme::section(if e.server.id == 0 { "Ajouter un serveur" } else { "Modifier le serveur" }));
+        ui.label(theme::section(if e.server.id == 0 { crate::i18n::t("Ajouter un serveur") } else { crate::i18n::t("Modifier le serveur") }));
         ui.add_space(8.0);
         egui::Grid::new("server-grid").num_columns(2).spacing([14.0, 10.0]).show(ui, |ui| {
             ui.label("Nom");
             ui.add(egui::TextEdit::singleline(&mut e.server.name).desired_width(300.0));
             ui.end_row();
             ui.label("Adresse");
-            ui.add(egui::TextEdit::singleline(&mut e.address).hint_text("play.exemple.fr ou ip:port").desired_width(300.0));
+            ui.add(egui::TextEdit::singleline(&mut e.address).hint_text(crate::i18n::t("play.exemple.fr ou ip:port")).desired_width(300.0));
             ui.end_row();
             ui.label("Description");
             ui.add(egui::TextEdit::singleline(&mut e.server.description).desired_width(300.0));
@@ -173,7 +173,7 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             instance_picker(ui, "server-instance", &app.instances, &mut e.server.instance, |_| true);
             ui.end_row();
             ui.label("");
-            ui.checkbox(&mut e.server.favorite, "Favori (affiché sur l'accueil)");
+            ui.checkbox(&mut e.server.favorite, crate::i18n::t("Favori (affiché sur l'accueil)"));
             ui.end_row();
         });
         if let Some(err) = &e.error {
@@ -184,7 +184,7 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             if theme::primary_button(ui, "Enregistrer", Vec2::new(140.0, 36.0), !e.server.name.trim().is_empty() && !e.address.trim().is_empty()).clicked() {
                 save = true;
             }
-            if ui.button("Annuler").clicked() {
+            if ui.button(crate::i18n::t("Annuler")).clicked() {
                 keep = false;
             }
         });

@@ -104,6 +104,11 @@ pub trait Hooks: Sync {
     /// changes, not every frame. Splitscreen: the first player's only.
     fn activity(&self, _now: Activity) {}
 
+    /// The player is in a world and the world is drawn (`true`), or no longer is (`false`): a
+    /// world's loading screens, a menu over the world and the title are `false`. Called when it
+    /// changes, not every frame, before [`Hooks::activity`]. Splitscreen: the first player's only.
+    fn playing(&self, _playing: bool) {}
+
     /// Where a game started without its prepared files (run by hand, not from a launcher) sends
     /// the player for them: the screen's text and its button. The first hook that answers is
     /// used; with none, the screen says how to prepare the files and opens no page. Asked once,
@@ -273,6 +278,20 @@ pub mod engine {
         if !hooks.is_empty() && PUBLISHED.swap(open, Ordering::Relaxed) != open {
             for h in hooks {
                 h.published(open);
+            }
+        }
+    }
+
+    /// Whether the player was playing at the last call.
+    static PLAYING: AtomicBool = AtomicBool::new(false);
+
+    /// [`Hooks::playing`], when `playing` differs from the last call's. Cheap enough to call
+    /// every frame.
+    pub fn playing(playing: bool) {
+        let hooks = all();
+        if !hooks.is_empty() && PLAYING.swap(playing, Ordering::Relaxed) != playing {
+            for h in hooks {
+                h.playing(playing);
             }
         }
     }

@@ -10,6 +10,7 @@ pub(crate) mod runtime_environment;
 pub struct Startup {
     launch: LaunchArguments,
     options: game::Options,
+    #[cfg(not(target_os = "horizon"))]
     _capture: Option<horizon_mod_package::output::Capture>,
 }
 
@@ -24,11 +25,34 @@ impl Startup {
 /// and resource marker metadata only: no logging, account loading, mods or worker threads.
 /// Account IO, cwd changes and command registration remain in Options::read, after leases.
 pub fn prepare() -> Startup {
+    #[cfg(not(target_os = "horizon"))]
     horizon_mod_package::holder::enter();
-    let result: crate::Result<_> = (|| {
+    let command: crate::Result<_> = (|| {
         let mut command = std::process::Command::new(std::env::current_exe()?);
         command.args(std::env::args_os().skip(1));
-        let launch = LaunchArguments::for_command(&command)?;
+        Ok(command)
+    })();
+    match command {
+        Ok(command) => prepare_validated(&command),
+        Err(error) => {
+            eprintln!("YOUlauncher: {error}");
+            std::process::exit(game::exit_code::USAGE);
+        }
+    }
+}
+
+/// [`prepare`] for a platform that starts the game itself, with no command line of its own:
+/// `command` names the executable and carries the arguments (YOUlauncher's Nintendo Switch
+/// homebrew, where `current_exe` and `args_os` are not available).
+pub fn prepare_command(command: &std::process::Command) -> Startup {
+    #[cfg(not(target_os = "horizon"))]
+    horizon_mod_package::holder::enter();
+    prepare_validated(command)
+}
+
+fn prepare_validated(command: &std::process::Command) -> Startup {
+    let result: crate::Result<_> = (|| {
+        let launch = LaunchArguments::for_command(command)?;
         let options = game::Options::validate(launch.clone())?;
         Ok((launch, options))
     })();
@@ -39,10 +63,12 @@ pub fn prepare() -> Startup {
     let Some(options) = options else {
         std::process::exit(0);
     };
+    #[cfg(not(target_os = "horizon"))]
     let capture = horizon_mod_package::holder::acquire(&launch);
     Startup {
         launch,
         options,
+        #[cfg(not(target_os = "horizon"))]
         _capture: capture,
     }
 }
@@ -102,6 +128,7 @@ pub fn start<G>(
     let Startup {
         launch,
         options,
+        #[cfg(not(target_os = "horizon"))]
         _capture,
     } = startup;
     runtime_environment::capture(&launch);
@@ -435,7 +462,8 @@ pub(crate) fn install_client_hooks() {
 /// 1024 in a container). The same here; macOS caps it at `OPEN_MAX`, as the
 /// JVM does there.
 fn raise_open_file_limit() {
-    #[cfg(unix)]
+    // The Switch (Horizon OS) has no rlimits.
+    #[cfg(all(unix, not(target_os = "horizon")))]
     {
         use rustix::process::{Resource, Rlimit, getrlimit, setrlimit};
         let limit = getrlimit(Resource::Nofile);

@@ -21,18 +21,18 @@ pub struct State {
 }
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    header(ui, "Versions", "Le moteur Rust de YOUlauncher (26.3) et toutes les versions de Minecraft: Java Edition publiées par Mojang.");
+    header(ui, "Versions", crate::i18n::t("Le moteur Rust de YOUlauncher (26.3) et toutes les versions de Minecraft: Java Edition publiées par Mojang."));
     crate::pages::horizon::section(app, ui);
-    ui.label(theme::section("Minecraft: Java Edition (JVM)"));
+    ui.label(theme::section(crate::i18n::t("Minecraft: Java Edition (JVM)")));
     ui.add_space(6.0);
     let mut settings = app.core.settings();
     let before = settings.clone();
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut app.versions.search).hint_text("Rechercher une version (ex. 1.20.1)").desired_width(260.0));
+        ui.add(egui::TextEdit::singleline(&mut app.versions.search).hint_text(crate::i18n::t("Rechercher une version (ex. 1.20.1)")).desired_width(260.0));
         ui.toggle_value(&mut settings.show_snapshots, "Snapshots");
-        ui.toggle_value(&mut settings.show_historical, "Historiques (alpha, bêta)");
-        ui.toggle_value(&mut app.versions.installed_only, "Installées");
-        if ui.button("Actualiser").clicked() {
+        ui.toggle_value(&mut settings.show_historical, crate::i18n::t("Historiques (alpha, bêta)"));
+        ui.toggle_value(&mut app.versions.installed_only, crate::i18n::t("Installées"));
+        if ui.button(crate::i18n::t("Actualiser")).clicked() {
             app.load_manifest();
             app.refresh_installed();
         }
@@ -41,7 +41,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         let _ = app.core.update_settings(|s| *s = settings.clone());
     }
     if app.manifest_offline {
-        ui.label(RichText::new("Hors connexion : liste tirée de la dernière copie locale.").color(theme::WARNING));
+        ui.label(RichText::new(crate::i18n::t("Hors connexion : liste tirée de la dernière copie locale.")).color(theme::WARNING));
     }
     ui.add_space(8.0);
     let Some(manifest) = app.manifest.clone() else {
@@ -52,7 +52,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             None => {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(theme::muted("Chargement du manifeste Mojang…"));
+                    ui.label(theme::muted(crate::i18n::t("Chargement du manifeste Mojang…")));
                 });
             }
         }
@@ -92,7 +92,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             .column(Column::remainder().at_least(240.0).clip(true))
             .max_scroll_height(520.0)
             .header(26.0, |mut h| {
-                for t in ["Version", "Type", "Publication", "État", "Compatibilité", "Actions"] {
+                for t in ["Version", "Type", "Publication", crate::i18n::t("État"), crate::i18n::t("Compatibilité"), "Actions"] {
                     h.col(|ui| {
                         ui.label(RichText::new(t).color(MUTED).size(12.5));
                     });
@@ -118,9 +118,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     });
                     row.col(|ui| {
                         if installed {
-                            theme::badge(ui, "Installée", theme::SUCCESS);
+                            theme::badge(ui, crate::i18n::t("Installée"), theme::SUCCESS);
                         } else {
-                            ui.label(theme::small("Non installée"));
+                            ui.label(theme::small(crate::i18n::t("Non installée")));
                         }
                     });
                     row.col(|ui| {
@@ -133,7 +133,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                             None
                         };
                         let java = major.map(|m| format!("JVM · Java {m}")).unwrap_or_else(|| "JVM".into());
-                        theme::badge(ui, &java, ACCENT2).on_hover_text("Minecraft: Java Edition, exécuté par la machine virtuelle Java.");
+                        theme::badge(ui, &java, ACCENT2).on_hover_text(crate::i18n::t("Minecraft: Java Edition, exécuté par la machine virtuelle Java."));
                     });
                     row.col(|ui| {
                         if !installed && ui.button("Installer").clicked() {
@@ -142,10 +142,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         if ui.button(RichText::new("Jouer").strong()).clicked() {
                             action = Some((v.id.clone(), Act::Play));
                         }
-                        if ui.button("Instance…").on_hover_text("Créer une instance de cette version (Fabric, Quilt…)").clicked() {
+                        if ui.button(crate::i18n::t("Instance…")).on_hover_text(crate::i18n::t("Créer une instance de cette version (Fabric, Quilt…)")).clicked() {
                             action = Some((v.id.clone(), Act::NewInstance));
                         }
-                        if installed && ui.button(RichText::new("Supprimer").color(theme::DANGER)).clicked() {
+                        if installed && ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER)).clicked() {
                             action = Some((v.id.clone(), Act::Delete));
                         }
                     });
@@ -157,7 +157,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     }
     ui.add_space(8.0);
     ui.label(theme::small(
-        "Fichiers téléchargés uniquement depuis les serveurs de Mojang (piston-meta, piston-data, libraries.minecraft.net, resources.download.minecraft.net), vérifiés par SHA-1.",
+        crate::i18n::t("Fichiers téléchargés uniquement depuis les serveurs de Mojang (piston-meta, piston-data, libraries.minecraft.net, resources.download.minecraft.net), vérifiés par SHA-1."),
     ));
 }
 
@@ -199,7 +199,7 @@ fn run(app: &mut App, id: &str, act: Act) {
         }
         Act::Play => match vanilla_instance(app, id) {
             Ok(inst) => app.launch(inst, None),
-            Err(e) => app.report("Création de l'instance", &e),
+            Err(e) => app.report(crate::i18n::t("Création de l'instance"), &e),
         },
         Act::NewInstance => {
             crate::pages::play::open_new(app, Some(id));
@@ -209,8 +209,8 @@ fn run(app: &mut App, id: &str, act: Act) {
             let id = id.to_string();
             app.ask(
                 format!("Supprimer Minecraft {id} ?"),
-                "Le dossier de la version va dans la corbeille. Les bibliothèques et ressources partagées restent pour les autres versions.",
-                "Supprimer",
+                crate::i18n::t("Le dossier de la version va dans la corbeille. Les bibliothèques et ressources partagées restent pour les autres versions."),
+                crate::i18n::t("Supprimer"),
                 move |app| match install::delete_version(&app.core, &id) {
                     Ok(()) => {
                         app.refresh_installed();

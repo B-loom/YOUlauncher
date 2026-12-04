@@ -5,7 +5,8 @@ use std::path::Path;
 /// `folder` synced, so the renames into it are on the disk before what
 /// depends on them is written. A no-op on Windows: a directory cannot be
 /// opened and synced there the way POSIX allows, so a rename there stays
-/// only as durable as NTFS's journal makes it.
+/// only as durable as NTFS's journal makes it. A no-op on Horizon OS (the
+/// Nintendo Switch) too: libnx cannot open a folder as a file.
 pub fn sync_dir(folder: &Path) -> io::Result<()> {
     // A bare file name's parent is "": the working directory.
     let folder = if folder.as_os_str().is_empty() {
@@ -13,7 +14,7 @@ pub fn sync_dir(folder: &Path) -> io::Result<()> {
     } else {
         folder
     };
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "horizon")))]
     match std::fs::File::open(folder)?.sync_all() {
         // Some filesystems (network and FUSE ones among them) refuse to sync
         // a directory. A rename there is as durable as they make it; failing
@@ -25,7 +26,7 @@ pub fn sync_dir(folder: &Path) -> io::Result<()> {
             ) => {}
         result => result?,
     }
-    #[cfg(not(unix))]
+    #[cfg(any(not(unix), target_os = "horizon"))]
     let _ = folder;
     Ok(())
 }

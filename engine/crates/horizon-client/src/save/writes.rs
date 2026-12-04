@@ -214,11 +214,15 @@ impl SaveDir {
 }
 
 impl Drop for SaveDir {
-    /// Finish queued writes before the world is let go.
+    /// Finish queued writes before the world is let go, then flush the regions written
+    /// without `sync-chunk-writes`.
     fn drop(&mut self) {
         if let Some(writer) = self.writer.get_mut().ok().and_then(Option::take) {
             drop(writer.send);
             let _ = writer.thread.join();
+        }
+        for cache in [&self.regions, &self.entity_regions, &self.poi_regions] {
+            sync_unsynced(cache);
         }
     }
 }

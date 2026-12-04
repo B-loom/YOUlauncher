@@ -47,8 +47,32 @@ pub struct CommandTree {
     pub(super) root: Value,
 }
 
-/// Extend mod commands with game-session tooling, never vanilla's parity tree.
-pub(super) fn with_session_tools(extra: &Value) -> Value {
+/// Extend mod commands with game-session tooling, never vanilla's parity tree: the profiler, and
+/// YOUlauncher's commands (`/spec` in an integrated world, the homes when the world has them), so
+/// the chat knows them (colours, completes and accepts them) as the server's dispatcher does.
+pub(super) fn with_session_tools(extra: &Value, integrated: bool) -> Value {
+    let mut root = with_profiler(extra);
+    let named = serde_json::json!({
+        "type":"literal", "executable":true,
+        "children": {"name": {"type":"argument", "executable":true, "parser":"brigadier:string", "properties":{"type":"word"}}}
+    });
+    if crate::command::vanilla::homes_commands_on() {
+        for name in ["sethome", "home", "delhome"] {
+            root["children"][name] = named.clone();
+        }
+        for name in ["homes", "homelist"] {
+            root["children"][name] = serde_json::json!({"type":"literal", "executable":true});
+        }
+    }
+    if integrated {
+        root["children"]["spec"] = serde_json::json!({"type":"literal", "executable":true});
+        // The chat's own `/twitch <channel>` (game/interface/twitch.rs): never sent to the server.
+        root["children"]["twitch"] = named.clone();
+    }
+    root
+}
+
+fn with_profiler(extra: &Value) -> Value {
     use crate::command::vanilla::{MODPROFILE_ACTIONS, MODPROFILE_PERMISSION};
     let children: serde_json::Map<_, _> = MODPROFILE_ACTIONS
         .into_iter()

@@ -241,7 +241,7 @@ impl Game<'_> {
         match (picture.is_some(), self.ui.options.calibration_window) {
             (true, None) => {
                 // Before entering fullscreen, which un-maximizes a window on Windows.
-                let was = WindowState::of(window.fullscreen().is_some(), window.is_maximized());
+                let was = WindowState::of(horizon_client::window::is_fullscreen(window), window.is_maximized());
                 if was != WindowState::Fullscreen {
                     let borderless = horizon_client::window::borderless_fullscreen(window);
                     horizon_client::window::enter_fullscreen(window, borderless);
@@ -251,7 +251,7 @@ impl Game<'_> {
             (false, Some(was)) => {
                 let (leave_fullscreen, maximize) = was.leaving();
                 if leave_fullscreen {
-                    window.set_fullscreen(None);
+                    horizon_client::window::leave_fullscreen(window);
                 }
                 if maximize {
                     window.set_maximized(true);
@@ -578,7 +578,7 @@ impl Game<'_> {
                 .fullscreen_resolution
                 .as_deref()
                 .and_then(horizon_client::window::VideoMode::read);
-            let leaving = !wanted && w.fullscreen().is_some();
+            let leaving = !wanted && horizon_client::window::is_fullscreen(&w);
             self.fullscreen
                 .apply(&w, wanted, exclusive, preferred, in_video_screen);
             if leaving {
@@ -722,7 +722,7 @@ impl Game<'_> {
         if self.options.split_guest {
             return;
         }
-        if let Some(now) = self.fullscreen.observe(w.fullscreen().is_some())
+        if let Some(now) = self.fullscreen.observe(horizon_client::window::is_fullscreen(w))
             && self.settings.fullscreen != now
         {
             self.settings.fullscreen = now;
@@ -745,7 +745,7 @@ impl Game<'_> {
                     let borderless = horizon_client::window::borderless_fullscreen(w);
                     horizon_client::window::enter_fullscreen(w, borderless);
                 } else {
-                    w.set_fullscreen(None);
+                    horizon_client::window::leave_fullscreen(w);
                     windowed_again(w);
                 }
             }

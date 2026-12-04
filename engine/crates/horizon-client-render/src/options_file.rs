@@ -89,7 +89,19 @@ const GRAPHICS_BACKEND: &[&str] = &["default", "opengl", "vulkan"];
 const GRAPHICS_PRESET: &[&str] = &["fast", "fancy", "fabulous", "custom"];
 /// Horizon's render distance cap (vanilla stops at 32): the server protocol's
 /// view distance tops out at 127 anyway.
+#[cfg(not(target_os = "horizon"))]
 pub const MAX_RENDER_DISTANCE: i32 = 128;
+/// On the Nintendo Switch, 12: its ~3 GiB heap holds the CPU's and the GPU's memory alike, and
+/// at 30 a world filled it within five minutes and the GPU device was lost (measured by
+/// Horizon NX, KoHaku743/horizon-nx, on a console).
+#[cfg(target_os = "horizon")]
+pub const MAX_RENDER_DISTANCE: i32 = 12;
+/// The simulation distance's cap: vanilla's 32, and on the Switch the render distance's, since the
+/// integrated server keeps and ticks every chunk within it in the same heap.
+#[cfg(not(target_os = "horizon"))]
+pub const MAX_SIMULATION_DISTANCE: i32 = 32;
+#[cfg(target_os = "horizon")]
+pub const MAX_SIMULATION_DISTANCE: i32 = 12;
 const INACTIVITY: &[&str] = &["minimized", "afk"];
 const CLOUDS: &[&str] = &["false", "fast", "true"];
 const MAIN_HAND: &[&str] = &["left", "right"];
@@ -163,7 +175,7 @@ static TABLE: LazyLock<Vec<Def>> = LazyLock::new(|| {
         def("renderClouds", O(Clouds), V::Int(2)),
         i("cloudRange", 2, 128, 128),
         i("renderDistance", 2, MAX_RENDER_DISTANCE, 12),
-        i("simulationDistance", 5, 32, 12),
+        i("simulationDistance", 5, MAX_SIMULATION_DISTANCE, 12),
         u("screenEffectScale", 1.0),
         def("soundDevice", O(AnyStr), V::Str(String::new())),
         b("vignette", true),

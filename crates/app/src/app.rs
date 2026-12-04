@@ -120,11 +120,16 @@ pub struct App {
     pub servers_page: pages::servers::State,
     pub worlds: pages::worlds::State,
     pub settings_page: pages::settings::State,
+    /// A newer YOUlauncher on GitHub, shown in a window until downloaded or put off.
+    pub update: Option<youlauncher_core::updates::Update>,
+    /// The update is downloading.
+    update_busy: bool,
 }
 
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, core: Arc<Core>, page: Page) -> App {
         theme::install(&cc.egui_ctx);
+        youlauncher_core::i18n::apply(&core.settings().language);
         let (tx, rx) = channel();
         let mut app = App {
             ctx: cc.egui_ctx.clone(),
@@ -156,6 +161,8 @@ impl App {
             servers_page: Default::default(),
             worlds: Default::default(),
             settings_page: Default::default(),
+            update: None,
+            update_busy: false,
             core,
         };
         app.reload_instances();
@@ -163,6 +170,7 @@ impl App {
         app.refresh_installed();
         app.load_manifest();
         app.load_news();
+        app.check_update();
         let pending = app.core.jobs.pending().len();
         if pending > 0 {
             app.notify(Level::Info, format!("{pending} installation(s) interrompue(s) : reprends-les dans Téléchargements."));
@@ -288,7 +296,7 @@ impl App {
         // The Rust engines play solo without an account; Java Edition always needs one.
         let account = self.accounts.active().cloned();
         if account.is_none() && !inst.is_native() {
-            self.notify(Level::Error, "Ajoute ou choisis un compte avant de jouer.");
+            self.notify(Level::Error, crate::i18n::t("Ajoute ou choisis un compte avant de jouer."));
             self.go(Page::Accounts);
             return;
         }
@@ -307,7 +315,7 @@ impl App {
             format!("Lancement de {name}"),
             Some(resume),
             move |core, job| async move {
-                job.set_stage("Session du compte…");
+                job.set_stage(crate::i18n::t("Session du compte…"));
                 let session = match &account {
                     Some(a) => accounts::session(&core, a).await?,
                     None => accounts::local_session("Joueur"),
@@ -397,7 +405,7 @@ impl App {
                         self.downloads_indicator(ui);
                         ui.add_space(6.0);
                         theme::badge(ui, &format!("v{}", youlauncher_core::VERSION), MUTED).on_hover_text(
-                            "Version de YOUlauncher. La vérification automatique des mises à jour arrivera avec le premier canal de publication.",
+                            crate::i18n::t("Version de YOUlauncher. Une nouvelle version est proposée au démarrage dès qu'elle sort sur GitHub."),
                         );
                     });
                 });
@@ -406,10 +414,10 @@ impl App {
 
     fn account_chip(&mut self, ui: &mut egui::Ui) {
         let account = self.accounts.active().cloned();
-        let label = account.as_ref().map(|a| a.name.clone()).unwrap_or_else(|| "Aucun compte".into());
+        let label = account.as_ref().map(|a| a.name.clone()).unwrap_or_else(|| crate::i18n::t("Aucun compte").into());
         let sub = account.as_ref().map(|a| match a.kind {
             AccountKind::Microsoft => "Microsoft",
-            AccountKind::Offline => "Hors ligne",
+            AccountKind::Offline => crate::i18n::t("Hors ligne"),
         });
         let galley = ui.painter().layout_no_wrap(label.clone(), theme::bold(14.0), TEXT);
         let width = galley.size().x.max(70.0) + 64.0;
@@ -466,7 +474,7 @@ impl App {
                     ui.horizontal(|ui| {
                         ui.label(theme::section("Notifications"));
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.small_button("Fermer").clicked() {
+                            if ui.small_button(crate::i18n::t("Fermer")).clicked() {
                                 close = true;
                             }
                             if !self.notices.is_empty() && ui.small_button("Effacer").clicked() {
@@ -476,7 +484,7 @@ impl App {
                     });
                     ui.separator();
                     if self.notices.is_empty() {
-                        ui.label(theme::muted("Rien de nouveau."));
+                        ui.label(theme::muted(crate::i18n::t("Rien de nouveau.")));
                     }
                     egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
                         for n in &self.notices {
@@ -546,7 +554,7 @@ impl App {
                     let color = if active { Color32::WHITE } else { theme::lerp_color(MUTED, TEXT, hover) };
                     icons::paint(ui.painter(), Rect::from_center_size(Pos2::new(rect.left() + 24.0, rect.center().y), Vec2::splat(18.0)), icon, if active { theme::ACCENT2 } else { color });
                     let font = if active { theme::bold(14.5) } else { egui::FontId::proportional(14.5) };
-                    ui.painter().text(Pos2::new(rect.left() + 46.0, rect.center().y), egui::Align2::LEFT_CENTER, label, font, color);
+                    ui.painter().text(Pos2::new(rect.left() + 46.0, rect.center().y), egui::Align2::LEFT_CENTER, crate::i18n::t(label), font, color);
                     if page == Page::Downloads {
                         let n = self.core.jobs.running().len();
                         if n > 0 {
@@ -602,6 +610,86 @@ impl App {
         });
     }
 
+    /// `fr` or `en`, as the interface's language is now.
+    pub fn tr<'a>(&self, fr: &'a str, en: &'a str) -> &'a str {
+        youlauncher_core::i18n::pick(fr, en)
+    }
+
+    /// Asks GitHub for a newer release, once at start; offline or failing, nothing is shown.
+    pub fn check_update(&mut self) {
+        let core = self.core.clone();
+        self.run(async move { youlauncher_core::updates::check(&core).await }, |app, r| {
+            if let Ok(Some(update)) = r {
+                app.update = Some(update);
+            }
+        });
+    }
+
+    /// "A new version is available": download it (the portable zip beside this copy, or the
+    /// installer), see its page, or later.
+    fn update_dialog(&mut self, ctx: &egui::Context) {
+        let Some(update) = self.update.clone() else { return };
+        let mut later = false;
+        let mut download = false;
+        egui::Modal::new(egui::Id::new("update")).show(ctx, |ui| {
+            ui.set_width(480.0);
+            ui.label(theme::section(self.tr("Nouvelle version disponible", "New version available")));
+            ui.add_space(6.0);
+            ui.label(format!("YOUlauncher {} → {}", youlauncher_core::VERSION, update.version));
+            if !update.notes.trim().is_empty() {
+                ui.add_space(6.0);
+                egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+                    ui.label(theme::small(update.notes.trim()));
+                });
+            }
+            ui.add_space(12.0);
+            if self.update_busy {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(self.tr("Téléchargement… (suivi dans Téléchargements)", crate::i18n::t("Downloading… (see Downloads)")));
+                });
+                return;
+            }
+            ui.horizontal(|ui| {
+                let label = if update.file.is_some() {
+                    self.tr("Télécharger et installer", "Download and install")
+                } else {
+                    self.tr("Ouvrir la page de téléchargement", "Open the download page")
+                };
+                if ui.add(egui::Button::new(RichText::new(label).color(Color32::WHITE).strong()).fill(ACCENT)).clicked() {
+                    download = true;
+                }
+                if ui.button(self.tr("Plus tard", "Later")).clicked() {
+                    later = true;
+                }
+            });
+        });
+        if later {
+            self.update = None;
+        }
+        if download {
+            if update.file.is_none() {
+                let _ = open::that_detached(&update.page);
+                self.update = None;
+                return;
+            }
+            self.update_busy = true;
+            let title = format!("YOUlauncher {}", update.version);
+            let ctx = ctx.clone();
+            self.job(title, None, move |core, job| async move { youlauncher_core::updates::download(&core, &job, &update).await }, move |app, r| {
+                app.update_busy = false;
+                match r.and_then(|program| youlauncher_core::updates::start(&program)) {
+                    // The new copy (or the installer) runs: this one closes.
+                    Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+                    Err(e) => {
+                        app.update = None;
+                        app.report(crate::i18n::t("Mise à jour"), &e);
+                    }
+                }
+            });
+        }
+    }
+
     fn confirm_dialog(&mut self, ctx: &egui::Context) {
         let Some(c) = &self.confirm else { return };
         let (title, text, button) = (c.title.clone(), c.text.clone(), c.button.clone());
@@ -616,7 +704,7 @@ impl App {
                 if ui.add(egui::Button::new(RichText::new(&button).color(Color32::WHITE)).fill(theme::DANGER)).clicked() {
                     decision = Some(true);
                 }
-                if ui.button("Annuler").clicked() {
+                if ui.button(crate::i18n::t("Annuler")).clicked() {
                     decision = Some(false);
                 }
             });
@@ -700,6 +788,7 @@ impl eframe::App for App {
         pages::play::dialogs(self, ctx);
         self.toasts(ctx);
         self.confirm_dialog(ctx);
+        self.update_dialog(ctx);
     }
 }
 

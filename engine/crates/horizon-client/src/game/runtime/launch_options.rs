@@ -180,15 +180,17 @@ impl Options {
     pub(super) fn from_launch(launch: LaunchArguments) -> Result<Option<Self>> {
         let installation_side = launch.installation_side();
         let LaunchArguments { context, rest } = launch;
-        let sibling = std::env::current_exe()?
-            .parent()
-            .ok_or("missing executable directory")?
-            .join("resources");
+        // Where the executable is not known (the Nintendo Switch: `current_exe` is unsupported on
+        // Horizon OS), resources come from `--resources` or the default folder.
+        let sibling = match std::env::current_exe() {
+            Ok(exe) => Some(exe.parent().ok_or("missing executable directory")?.join("resources")),
+            Err(_) if cfg!(target_os = "horizon") => None,
+            Err(e) => return Err(e.into()),
+        };
         let mut o = Self {
-            resources: if sibling.join("horizon-resources.json").exists() {
-                sibling
-            } else {
-                std::path::Path::new(".local/horizon-client").join(horizon_core::VANILLA_VERSION)
+            resources: match sibling.filter(|s| s.join("horizon-resources.json").exists()) {
+                Some(sibling) => sibling,
+                None => std::path::Path::new(".local/horizon-client").join(horizon_core::VANILLA_VERSION),
             },
             distance: 12,
             distance_override: None,

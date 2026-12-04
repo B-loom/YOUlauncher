@@ -8,6 +8,10 @@ description = "Scheduling hints for the game's threads and its allocator, and th
 
 [dependencies]
 horizon-guest-stack = { path = "../horizon-guest-stack" }
+
+# mimalloc maps its memory with the OS (mmap, VirtualAlloc): the Nintendo Switch (Horizon OS, the
+# YOUlauncher port in switch/) has no such call, so there the game uses newlib's heap (`Backing`).
+[target.'cfg(not(target_os = "horizon"))'.dependencies]
 mimalloc = { version = "0.1.52", default-features = false }
 libmimalloc-sys = { version = "0.1.49", default-features = false, features = ["extended"] }
 

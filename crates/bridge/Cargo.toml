@@ -1,0 +1,15 @@
+[package]
+name = "youlauncher-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Stands in for Java in an official Minecraft Launcher installation: starts YOUlauncher's Rust 26.3 engine with the session the official launcher hands to the game"
+
+[[bin]]
+name = "youlauncher-java-bridge"
+path = "src/main.rs"
+
+[dependencies]
+serde_json.workspace = true

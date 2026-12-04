@@ -46,7 +46,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc, Condvar, Mutex, OnceLock,
-        atomic::{AtomicU64, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
         mpsc,
     },
 };
@@ -1926,6 +1926,36 @@ struct RegionFiles {
     clock: u64,
     /// Each region's write stamp (`far_regions::writing`).
     written: HashMap<(i32, i32), u64>,
+    /// Regions written without `sync-chunk-writes`, flushed when the folder is let go
+    /// (`sync_unsynced`).
+    unsynced: HashSet<(i32, i32)>,
+}
+
+/// `sync-chunk-writes`: whether each region the writer changes is flushed to the disk at once.
+/// Vanilla's integrated server never does (`MinecraftServer.forceSynchronousWrites` is the
+/// dedicated server's property); a dedicated server does by default. Off, the system writes
+/// them to the disk in its own time, and the folder's changed regions are flushed once when its
+/// saves are let go: a flush per region at every autosave stops the server thread for seconds
+/// on a slow disk (a USB drive, a recording written to the same disk).
+static SYNC_CHUNK_WRITES: AtomicBool = AtomicBool::new(true);
+
+/// Sets `sync-chunk-writes` for this process's saves (the integrated server turns it off).
+pub fn set_sync_chunk_writes(on: bool) {
+    SYNC_CHUNK_WRITES.store(on, Ordering::Relaxed);
+}
+
+/// Flushes the regions written since their last flush, those still open.
+fn sync_unsynced(cache: &RegionCache) {
+    let Ok(mut files) = cache.lock() else { return };
+    let keys: Vec<_> = files.unsynced.drain().collect();
+    for key in keys {
+        if let Some((Some(region), _)) = files.regions.get(&key)
+            && let Ok(region) = region.lock()
+            && let Err(e) = region.sync()
+        {
+            log::warn!("YOUlauncher: could not flush region {key:?} to the disk: {e}");
+        }
+    }
 }
 impl RegionFiles {
     #[cfg(test)]
@@ -2038,7 +2068,11 @@ fn write_region_records(
             }
         }
         if changed {
-            region.sync()?;
+            if SYNC_CHUNK_WRITES.load(Ordering::Relaxed) {
+                region.sync()?;
+            } else if let Ok(mut files) = cache.lock() {
+                files.unsynced.insert((rx, rz));
+            }
         }
     }
     Ok(())
@@ -3117,9 +3151,10 @@ fn write_synced(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// The folder of `path` synced, so that a rename into it is on the disk (POSIX; Windows has
-/// no folder handle to sync, and its rename is journaled by NTFS).
+/// no folder handle to sync, and its rename is journaled by NTFS; libnx on Horizon OS, the
+/// Nintendo Switch, cannot open a folder as a file: `open` fails with ENOENT).
 fn sync_folder(path: &Path) -> std::io::Result<()> {
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "horizon")))]
     if let Some(dir) = path.parent() {
         // A bare file name's parent is "": the working directory.
         let dir = if dir.as_os_str().is_empty() {
@@ -3129,7 +3164,7 @@ fn sync_folder(path: &Path) -> std::io::Result<()> {
         };
         fs::File::open(dir)?.sync_all()?;
     }
-    #[cfg(not(unix))]
+    #[cfg(any(not(unix), target_os = "horizon"))]
     let _ = path;
     Ok(())
 }

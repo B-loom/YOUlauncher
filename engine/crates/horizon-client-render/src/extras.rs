@@ -13,6 +13,8 @@ const SKIN_LAYERS_KEY: &str = "threeDSkinLayers";
 /// The emote wheel's key, here and in the `key_key.emote` line #10092 wrote to `options.txt`.
 const EMOTE_KEY: &str = "emoteKey";
 const OLD_EMOTE_LINE: &str = "key_key.emote";
+/// YOUlauncher's zoom key.
+const ZOOM_KEY: &str = "youlauncherZoomKey";
 
 /// The minimap's sizes in GUI pixels, and its zooms in blocks per pixel.
 pub const MINIMAP_SIZES: [(u8, &str); 3] = [(64, "Small"), (96, "Medium"), (128, "Large")];
@@ -128,6 +130,8 @@ pub struct Extras {
     /// `Settings::keys`, bound in Controls with the vanilla ones; it is only kept in this file
     /// so that `options.txt` stays vanilla's (`Settings::load` hands it over, `save` takes it back).
     pub emote_key: String,
+    /// YOUlauncher's zoom key (`key.zoom`), kept here as the emote key is.
+    pub youlauncher_zoom_key: String,
     /// A new chat line slides in from the left while it fades in (`Chat::layout`).
     pub chat_animation: bool,
     /// The indicator bar at the left of a chat line (on by default, as vanilla).
@@ -204,6 +208,7 @@ impl Default for Extras {
             sort: false,
             sort_key: "key.keyboard.unknown".into(),
             emote_key: crate::keybinds::KeyBinds::default_of("key.emote").into(),
+            youlauncher_zoom_key: crate::keybinds::KeyBinds::default_of("key.zoom").into(),
             chat_animation: false,
             chat_indicator: true,
             no_ai: false,
@@ -360,6 +365,7 @@ impl Extras {
                 "sort" => e.sort = flag(e.sort),
                 "sortKey" if value.starts_with("key.") => e.sort_key = value.to_owned(),
                 EMOTE_KEY if value.starts_with("key.") => e.emote_key = value.to_owned(),
+                ZOOM_KEY if value.starts_with("key.") => e.youlauncher_zoom_key = value.to_owned(),
                 "chatAnimation" => e.chat_animation = flag(e.chat_animation),
                 "chatIndicator" => e.chat_indicator = flag(e.chat_indicator),
                 horizon_core::no_ai::KEY => e.no_ai = flag(e.no_ai),
@@ -447,6 +453,7 @@ impl Extras {
             bool_text(self.three_d_skin_layers),
         );
         text.push_str(&format!("{EMOTE_KEY}:{}\n", self.emote_key));
+        text.push_str(&format!("{ZOOM_KEY}:{}\n", self.youlauncher_zoom_key));
         self.pvp.serialize(&mut text);
         text
     }

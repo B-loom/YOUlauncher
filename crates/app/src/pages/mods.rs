@@ -33,7 +33,7 @@ pub struct State {
 }
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    header(ui, "Mods", "Mods Java pour Fabric et Quilt, depuis Modrinth. Ils tournent dans Minecraft: Java Edition (JVM) : aucun fichier .jar n'est converti.");
+    header(ui, "Mods", crate::i18n::t("Mods Java pour Fabric et Quilt, depuis Modrinth. Ils tournent dans Minecraft: Java Edition (JVM) : aucun fichier .jar n'est converti."));
     ui.horizontal(|ui| {
         ui.label("Instance");
         let mut selected = app.mods.instance.clone();
@@ -48,19 +48,19 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     let Some(inst) = app.mods.instance.as_ref().and_then(|id| app.instance(id)).cloned() else {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(theme::section("Aucune instance moddable"));
-            ui.label(theme::muted("Crée une instance Fabric, Quilt ou Rust natif (page Jouer › Nouvelle instance) pour gérer des mods."));
+            ui.label(theme::section(crate::i18n::t("Aucune instance moddable")));
+            ui.label(theme::muted(crate::i18n::t("Crée une instance Fabric, Quilt ou Rust natif (page Jouer › Nouvelle instance) pour gérer des mods.")));
         });
         return;
     };
     ui.add_space(8.0);
     ui.horizontal(|ui| {
-        for (tab, label) in [(Tab::Installed, "Installés"), (Tab::Search, "Rechercher sur Modrinth"), (Tab::Updates, "Mises à jour")] {
+        for (tab, label) in [(Tab::Installed, crate::i18n::t("Installés")), (Tab::Search, crate::i18n::t("Rechercher sur Modrinth")), (Tab::Updates, crate::i18n::t("Mises à jour"))] {
             ui.selectable_value(&mut app.mods.tab, tab, label);
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let horizon = inst.horizon_build().is_some();
-            if ui.button(if horizon { "Ouvrir horizon-mods" } else { "Ouvrir le dossier mods" }).clicked() {
+            if ui.button(if horizon { crate::i18n::t("Ouvrir horizon-mods") } else { crate::i18n::t("Ouvrir le dossier mods") }).clicked() {
                 let dir = if horizon { mods::horizon_mods_dir(&app.core.dirs, &inst) } else { inst.mods_dir(&app.core.dirs) };
                 let _ = youlauncher_core::paths::reveal(&dir);
             }
@@ -70,11 +70,11 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     if inst.horizon_build().is_some() && app.mods.tab != Tab::Installed {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(theme::section("Mods natifs du moteur Rust"));
+            ui.label(theme::section(crate::i18n::t("Mods natifs du moteur Rust")));
             ui.label(theme::muted(
-                "Le moteur Rust charge ses propres mods (.hmod, écrits en Rust) depuis le dossier horizon-mods de l'instance. Le catalogue en ligne des mods .hmod n'est plus accessible : dépose les .hmod dans ce dossier.",
+                crate::i18n::t("Le moteur Rust charge ses propres mods (.hmod, écrits en Rust) depuis le dossier horizon-mods de l'instance. Le catalogue en ligne des mods .hmod n'est plus accessible : dépose les .hmod dans ce dossier."),
             ));
-            ui.label(theme::small("Les mods Fabric/Quilt (.jar) ne fonctionnent pas dans le moteur Rust : leur auteur doit les porter à la main vers son API."));
+            ui.label(theme::small(crate::i18n::t("Les mods Fabric/Quilt (.jar) ne fonctionnent pas dans le moteur Rust : leur auteur doit les porter à la main vers son API.")));
         });
         return;
     }
@@ -97,12 +97,12 @@ fn installed(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance
     let list = app.mods.installed.as_ref().map(|(_, l)| l.clone()).unwrap_or_default();
     ui.horizontal(|ui| {
         ui.label(theme::small(format!("{} mod(s)", list.len())));
-        if ui.small_button("Actualiser").clicked() {
+        if ui.small_button(crate::i18n::t("Actualiser")).clicked() {
             reload(app, inst);
         }
     });
     if list.is_empty() {
-        ui.label(theme::muted("Aucun mod. Cherche-en dans l'onglet Rechercher, ou dépose des .jar dans le dossier mods."));
+        ui.label(theme::muted(crate::i18n::t("Aucun mod. Cherche-en dans l'onglet Rechercher, ou dépose des .jar dans le dossier mods.")));
         return;
     }
     let mut changed = false;
@@ -119,28 +119,28 @@ fn installed(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance
                             match &m.compatibility {
                                 Compatibility::Java => theme::badge(ui, &format!("Mod Java · {}", m.loader.label()), theme::SUCCESS),
                                 Compatibility::Incompatible(why) => theme::badge(ui, &format!("Incompatible — {why}"), theme::DANGER),
-                                Compatibility::NativeRust => theme::badge(ui, "Mod natif Rust", theme::SUCCESS),
+                                Compatibility::NativeRust => theme::badge(ui, crate::i18n::t("Mod natif Rust"), theme::SUCCESS),
                                 Compatibility::NeedsPort => theme::badge(ui, &format!("Mod Java {} · nécessite un portage", m.loader.label()), theme::WARNING)
-                                    .on_hover_text("Le moteur Rust ne charge pas les .jar. Seul l'auteur du mod peut le porter vers son API de mods."),
+                                    .on_hover_text(crate::i18n::t("Le moteur Rust ne charge pas les .jar. Seul l'auteur du mod peut le porter vers son API de mods.")),
                             };
                             if let Some(meta) = &m.meta {
                                 ui.label(theme::small(format!("v{}", meta.version_number)));
                             } else {
-                                ui.label(theme::small("installé à la main"));
+                                ui.label(theme::small(crate::i18n::t("installé à la main")));
                             }
                             ui.label(theme::small(youlauncher_core::util::human_size(m.size)));
                         });
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(RichText::new("Retirer").color(theme::DANGER)).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Retirer")).color(theme::DANGER)).clicked() {
                             match mods::remove(&app.core.dirs, inst, m) {
                                 Ok(()) => app.notify(Level::Success, format!("{} est dans la corbeille.", m.file_name)),
-                                Err(e) => app.report("Retrait du mod", &e),
+                                Err(e) => app.report(crate::i18n::t("Retrait du mod"), &e),
                             }
                             changed = true;
                         }
                         let mut on = m.enabled;
-                        let label = if on { "Activé" } else { "Désactivé" };
+                        let label = if on { crate::i18n::t("Activé") } else { crate::i18n::t("Désactivé") };
                         if ui.checkbox(&mut on, label).changed() {
                             if let Err(e) = mods::set_enabled(&app.core.dirs, inst, &m.file_name, on) {
                                 app.report("Mod", &e);
@@ -175,7 +175,7 @@ fn icon(app: &mut App, ui: &mut egui::Ui, url: Option<String>, size: f32) {
 fn search(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::Instance) {
     let mut go = false;
     ui.horizontal(|ui| {
-        let resp = ui.add(egui::TextEdit::singleline(&mut app.mods.query).hint_text("Rechercher un mod (ex. sodium, journeymap)").desired_width(340.0));
+        let resp = ui.add(egui::TextEdit::singleline(&mut app.mods.query).hint_text(crate::i18n::t("Rechercher un mod (ex. sodium, journeymap)")).desired_width(340.0));
         if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
             go = true;
         }
@@ -209,7 +209,7 @@ fn search(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::I
     if app.mods.searching {
         ui.horizontal(|ui| {
             ui.spinner();
-            ui.label(theme::muted("Recherche sur Modrinth…"));
+            ui.label(theme::muted(crate::i18n::t("Recherche sur Modrinth…")));
         });
     }
     let installed: HashSet<String> = mods::read_index(&app.core.dirs, inst).values().map(|m| m.project_id.clone()).collect();
@@ -219,7 +219,7 @@ fn search(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::I
         }
         Some(Ok(hits)) => {
             if hits.is_empty() {
-                ui.label(theme::muted("Aucun résultat compatible."));
+                ui.label(theme::muted(crate::i18n::t("Aucun résultat compatible.")));
             }
             for h in hits {
                 ui.push_id(&h.project_id, |ui| hit_row(app, ui, inst, &h, installed.contains(&h.project_id)));
@@ -250,11 +250,11 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if installed {
-                    theme::badge(ui, "Installé", theme::SUCCESS);
+                    theme::badge(ui, crate::i18n::t("Installé"), theme::SUCCESS);
                 } else if ui.button(RichText::new("Installer").strong()).clicked() {
                     install(app, inst, &h.project_id, &h.title);
                 }
-                if ui.small_button("Page").on_hover_text("Ouvrir la page Modrinth").clicked() {
+                if ui.small_button("Page").on_hover_text(crate::i18n::t("Ouvrir la page Modrinth")).clicked() {
                     let _ = open::that_detached(format!("https://modrinth.com/mod/{}", h.slug));
                 }
             });
@@ -286,7 +286,7 @@ fn install(app: &mut App, inst: &youlauncher_core::instance::Instance, project: 
 
 fn updates(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::Instance) {
     ui.horizontal(|ui| {
-        if ui.add_enabled(!app.mods.checking, egui::Button::new("Vérifier les mises à jour")).clicked() {
+        if ui.add_enabled(!app.mods.checking, egui::Button::new(crate::i18n::t("Vérifier les mises à jour"))).clicked() {
             app.mods.checking = true;
             let (core, inst2) = (app.core.clone(), inst.clone());
             app.run(async move { mods::check_updates(&core, &inst2).await }, |app, r| {
@@ -298,7 +298,7 @@ fn updates(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::
             ui.spinner();
         }
     });
-    ui.label(theme::small("Compare l'empreinte de chaque fichier avec Modrinth, pour Minecraft et le loader de cette instance."));
+    ui.label(theme::small(crate::i18n::t("Compare l'empreinte de chaque fichier avec Modrinth, pour Minecraft et le loader de cette instance.")));
     ui.add_space(6.0);
     match app.mods.updates.clone() {
         None => {}
@@ -306,7 +306,7 @@ fn updates(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::
             ui.label(RichText::new(e).color(theme::DANGER));
         }
         Some(Ok(list)) if list.is_empty() => {
-            ui.label(theme::muted("Tout est à jour."));
+            ui.label(theme::muted(crate::i18n::t("Tout est à jour.")));
         }
         Some(Ok(list)) => {
             if ui.button(RichText::new(format!("Tout mettre à jour ({})", list.len())).strong()).clicked() {
@@ -320,7 +320,7 @@ fn updates(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::
                         ui.label(RichText::new(&u.title).font(theme::bold(14.0)));
                         ui.label(theme::small(format!("{} → {}", u.current, u.latest.version_number)));
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.button("Mettre à jour").clicked() {
+                            if ui.button(crate::i18n::t("Mettre à jour")).clicked() {
                                 apply(app, inst, vec![u.clone()]);
                                 if let Some(Ok(l)) = app.mods.updates.as_mut() {
                                     l.retain(|x| x.file_name != u.file_name);

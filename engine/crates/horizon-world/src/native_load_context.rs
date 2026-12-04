@@ -526,7 +526,7 @@ fn sorted_names(
     Ok(result)
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "horizon")))]
 fn snapshot_files(
     root: &Path,
     mod_id: &str,
@@ -534,7 +534,7 @@ fn snapshot_files(
     snapshot_files_with_hook(root, mod_id, |_| {})
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "horizon")))]
 fn snapshot_files_with_hook(
     root: &Path,
     mod_id: &str,
@@ -624,7 +624,8 @@ fn snapshot_files(
     }))
 }
 
-#[cfg(not(any(unix, windows)))]
+// The Nintendo Switch (Horizon OS) has no `openat`: no native mod settings there.
+#[cfg(any(target_os = "horizon", not(any(unix, windows))))]
 fn snapshot_files(
     root: &Path,
     mod_id: &str,

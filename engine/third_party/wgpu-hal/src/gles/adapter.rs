@@ -1130,7 +1130,7 @@ impl crate::Adapter for super::Adapter {
             device: super::Device {
                 shared: Arc::clone(&self.shared),
                 main_vao,
-                #[cfg(all(native, feature = "renderdoc"))]
+                #[cfg(all(native, feature = "renderdoc", not(horizon_os)))]
                 render_doc: Default::default(),
                 counters: Default::default(),
             },

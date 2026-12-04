@@ -21,7 +21,8 @@ flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", 
 lz4_flex = { version = "0.14", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
 xxhash-rust = { version = "0.8.19", features = ["xxh32"] }
 
-[target.'cfg(unix)'.dependencies]
+# Not on the Nintendo Switch (Horizon OS), which has no `openat` (native mod settings stay off).
+[target.'cfg(all(unix, not(target_os = "horizon")))'.dependencies]
 rustix = { version = "1", features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]

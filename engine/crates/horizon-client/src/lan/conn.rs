@@ -776,6 +776,14 @@ pub const MEMORY_ADDRESS: std::net::SocketAddr = std::net::SocketAddr::V4(
     std::net::SocketAddrV4::new(std::net::Ipv4Addr::LOCALHOST, 0),
 );
 
+/// How long a connection may wait for the client: `timeout` on the network, no limit in memory.
+/// `Connection.configureInMemoryPipeline` adds no `ReadTimeoutHandler`, and
+/// `keepConnectionAlive` skips the singleplayer owner: an integrated server waits for its own
+/// player however slow the machine (a Nintendo Switch, an emulator, a debugger's pause).
+fn wait_limit(c: &Connection, timeout: Duration) -> Option<Duration> {
+    (!c.is_memory()).then_some(timeout)
+}
+
 /// `ServerConnectionListener.startMemoryChannel`: an integrated server's
 /// own player, over one end of an in-memory pipe.
 pub fn serve_local(
@@ -792,7 +800,7 @@ fn serve_connection(
     counted: Option<super::Counted>,
 ) -> Result<(), String> {
     let e = |e: horizon_protocol::Error| e.to_string();
-    c.reader.set_read_timeout(Some(LOGIN_TIMEOUT)).map_err(e)?;
+    c.reader.set_read_timeout(wait_limit(&c, LOGIN_TIMEOUT)).map_err(e)?;
     let (id, payload) = c.recv().map_err(e)?;
     // Proxy forwarding carries data after the host (for example Floodgate's).
     let forwarding = shared.config.forwarding_secret.is_some()
@@ -1464,7 +1472,7 @@ fn login_and_configure(
         }
         _ => return Err("unexpected packet during login".into()),
     }
-    c.reader.set_read_timeout(Some(READ_TIMEOUT)).map_err(e)?;
+    c.reader.set_read_timeout(wait_limit(c, READ_TIMEOUT)).map_err(e)?;
     // Configuration.
     let payload_transport = Transport::new(shared.payload_local.clone(), Side::Server);
     let mut config_io =
@@ -2298,8 +2306,9 @@ fn play(
         session.closed();
         return;
     }
+    let timeout = wait_limit(&c, READ_TIMEOUT).unwrap_or(Duration::MAX);
     let (socket, reader, writer) = c.detach();
-    io_pool::adopt(socket, (reader, writer), outbox, session, READ_TIMEOUT);
+    io_pool::adopt(socket, (reader, writer), outbox, session, timeout);
 }
 
 /// A player's play state on its network thread.

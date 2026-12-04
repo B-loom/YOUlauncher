@@ -2,6 +2,156 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage sémantique.
 
+## [Non publié]
+
+### Ajouté
+
+- **YOUlauncher Horizon pour Nintendo Switch** (`switch/`), première étape : homebrew `.nro` et
+  `.nsp` (ExeFS) pour Atmosphère, en Rust avec `std` (cible `aarch64-nintendo-switch-libnx`,
+  `libc` portée sur libnx et vérifiée à la compilation contre ses en-têtes), fenêtre OpenGL ES 3.2
+  (720p portable, 1080p docké), sticks, boutons et écran tactile. `switch\build.ps1` produit
+  `dist\YOUlauncher-Horizon.nro` et `.nsp`. Testé dans Ryujinx (std, rendu à 60 images/s,
+  tactile, puis sticks et boutons) ; vraie Switch pas encore testée.
+- Switch : le homebrew lance le moteur Horizon complet (rendu wgpu sur OpenGL ES, ressources
+  préparées sur le PC et copiées sur la carte SD, préréglage graphique « Full Performance » par
+  défaut). Vérifié dans l'émulateur Ryujinx : écran titre et options en français, création d'un
+  monde, monde affiché, déplacement, caméra, saut, inventaire et menu pause à la manette, boutons
+  au toucher, sauvegarde puis rechargement du monde. Très lent dans Ryujinx sur ce PC (0,5 à
+  1 image/s en jeu, monde prêt en 14 min) ; jamais lancé sur une vraie console. Clavier et souris
+  USB non testés (`switch/README.md`).
+- Switch : les allocations de Rust passent par un cache par thread devant le `malloc` de newlib,
+  qui n'a qu'un verrou : `malloc`+`free` sur 3 threads passe de 5,5 µs à 88 ns dans Ryujinx, et
+  le monde est prêt en 824 s au lieu de 1059 s.
+- Switch : `switch\test-console.ps1` teste le jeu sur une vraie console depuis le PC (nxlink,
+  journal renvoyé au PC, modes Monde, Benchmark et Titre), sans rien installer sur la console ;
+  sans PC, les mêmes options se lisent dans `sdmc:/switch/YOUlauncher/args.txt`. Le mode Monde
+  donne au jeu la limite de temps du script (`--timeout-seconds`) : la limite de 120 s du moteur
+  était plus courte que l'entrée dans un monde.
+- Switch : **le son**. cpal a maintenant un moteur pour la Switch (service audout de libnx, 48 kHz
+  stéréo), repris de Lciarallo/horizon-nx (GPL-3.0). Vérifié dans Ryujinx : la sortie s'ouvre
+  (« audio output Nintendo Switch (48000 Hz, 2 channels, i16) ») et les sons du monde sont
+  décodés.
+- Switch : le processeur passe en mode « chargement » de Nintendo (1785 MHz, GPU au minimum)
+  pendant les chargements, comme Horizon NX (KoHaku743/horizon-nx) : dès le démarrage, jusqu'au
+  premier geste dans les menus ou jusqu'au monde affiché, et de nouveau pendant le chargement d'un
+  monde. Un fichier vide `sdmc:/switch/YOUlauncher/no-boost` le désactive. Vérifié dans Ryujinx
+  (qui accepte le mode et le coupe à l'affichage du monde) ; le gain de temps reste à mesurer sur
+  console.
+- Switch : `switch\envoyer-ftp.ps1` copie les ressources et le `.nro` sur la carte SD par le Wi-Fi
+  (ftpd ou sphaira sur la console), sans renvoyer ce qui y est déjà. Vérifié contre un serveur FTP
+  de test sur le PC.
+- Switch : distances de rendu et de simulation limitées à 12 (mesure de Horizon NX : à 30, le GPU
+  est perdu).
+- Moteur : les sprites animés sont redimensionnés environ 12 fois plus vite (même résultat), idée
+  de OverkillLabs3/horizon-nx2.
+
+### Corrigé
+
+- Moteur 26.3 : en solo, le serveur intégré n'impose plus de délai à son propre joueur (liaison
+  en mémoire sans délai de lecture, pas de déconnexion faute de keep-alive), comme vanilla. Sur
+  une machine lente, l'entrée dans le monde finissait par « Connexion perdue : fin du flux ».
+- Switch : la sauvegarde des progrès et des statistiques d'un joueur ne finit plus en erreur
+  (« No such file or directory ») : le moteur ne synchronise plus le dossier après le renommage,
+  libnx ne sachant pas ouvrir un dossier. Les fichiers étaient écrits malgré l'erreur.
+
+## [1.0.0] — 2026-11-30
+
+### Ajouté
+
+- Moteur 26.3 : page **Streamer** (Options > Paramètres Horizon > Streamer) : **Chat Twitch dans
+  le jeu**. Les messages de la chaîne choisie arrivent dans le chat Minecraft
+  (`[Twitch] pseudo: message`, couleurs des pseudos de Twitch), visibles par toi seul, en solo
+  comme sur un serveur. La chaîne se choisit avec `/twitch <chaîne>` dans le chat (`/twitch off`
+  l'arrête), une commande du jeu jamais envoyée au serveur. Lecture anonyme du chat public de
+  Twitch : aucun compte, rien n'est jamais envoyé. Testé sur une chaîne en direct.
+- Moteur 26.3 : la touche **Zoom** a sa catégorie **YOUlauncher** dans Commandes > Touches.
+- Moteur 26.3 : les serveurs de **1.20.2 à 26.2** se rejoignent (traduction du protocole du moteur,
+  désactivée par défaut chez Horizon ; `HORIZON_OLDER_SERVERS=0` la coupe). Avant, un serveur ou
+  un proxy qui ne va que jusqu'à la 26.1.2 répondait « Client incompatible ». Testé : un proxy
+  Velocity 1.7.2-26.1.2 est rejoint en 26.1 (puis demande un compte Microsoft, mode en ligne).
+- Moteur 26.3 : Options > Paramètres Horizon > YOUlauncher > **Version des serveurs** (Auto, 26.3,
+  26.2, 26.1, 1.21.11 … 1.20.2, 1.8.9), comme ViaFabricPlus : la version dans laquelle tous les
+  serveurs sont rejoints, gardée dans `horizon-extras.txt`. En Auto, un refus qui nomme une version
+  (« Outdated server! I'm still on 1.21.8 ») est retenu pour ce serveur
+  (`youlauncher-server-versions.txt`) et la prochaine connexion l'utilise. Testé : le choix 1.21.8
+  est enregistré et la connexion part en 1.21.8.
+- Moteur 26.3 : Options > Paramètres Horizon > **YOUlauncher** > **Plein écran fenêtré** (activé
+  par défaut) : le plein écran remplit l'écran avec une fenêtre sans bordure (un pixel de plus que
+  l'écran) au lieu d'un plein écran du système, pour que l'écran ne devienne plus noir au passage
+  (carte graphique AMD intégrée, capture OBS). Le plein écran exclusif n'est pas touché.
+- Comptes : **Ton compte du launcher officiel** : « Ajouter au launcher officiel » crée dans le
+  launcher officiel de Minecraft une installation « YOUlauncher Rust 26.3 ». Le launcher officiel
+  te connecte avec ton compte Microsoft et la lance : le moteur Rust 26.3, sur ton instance de
+  YOUlauncher, avec ta vraie session (serveurs en ligne, ton skin). Son « Java » est
+  `youlauncher-java-bridge.exe` (`crates/bridge`), qui reçoit la session comme tout jeu et la passe
+  au moteur par un fichier effacé dès sa lecture. `launcher_profiles.json` est sauvegardé avant
+  (`launcher_profiles.json.youlauncher-backup`). Testé avec une session simulée ; à confirmer avec
+  un vrai compte.
+- Comptes : un profil hors ligne peut avoir **son skin** (« Choisir un skin… », PNG 64×64, bras
+  fins au choix), gardé dans `data\skins\`. Le jeu le montre sur ton joueur (F5, inventaire) ; les
+  autres joueurs ne voient un skin que s'il vient d'un compte Microsoft (serveurs de Mojang).
+- Version portable : au premier démarrage d'une nouvelle version, YOUlauncher reprend les données
+  de la version portable la plus récente posée dans le même dossier (réglages, comptes, instances
+  et mondes) ; l'ancienne version ne change pas.
+- Sans compte Microsoft, un profil hors ligne rejoint aussi les serveurs qui acceptent les joueurs
+  hors ligne et le LAN (avant : solo seulement).
+
+### Modifié
+
+- Moteur 26.3 : les homes du propriétaire du monde sont les mêmes quel que soit son pseudo
+  (profil hors ligne ou compte Microsoft) ; ceux d'avant, notés sous d'anciens pseudos, sont
+  repris au premier `/home`. Les progrès (succès, statistiques) suivent déjà le monde.
+
+### Corrigé
+
+- Moteur 26.3 : la page Options n'avait pas de bouton vers les Paramètres Horizon (le moteur est
+  compilé sans les extras d'Horizon, qui mettaient à sa place « Données de télémétrie », grisé) :
+  « Options YOUlauncher… » y est maintenant, d'où s'ouvrent les pages YOUlauncher et Streamer.
+- Moteur 26.3 : `/home`, `/sethome`, `/delhome`, `/homes`, `/homelist` et `/spec` apparaissaient
+  en rouge (« commande inconnue ») dans le chat, qui ne les connaissait pas.
+
+## [0.9.0] — 2026-11-30
+
+### Ajouté
+
+- Moteur 26.3 : `/home` sans nom liste tes homes (`/home nom` y téléporte) ; nouvelle commande
+  `/homelist` : chaque home avec sa dimension et ses coordonnées. L'option Homes est activée par
+  défaut à la création d'un monde.
+- Moteur 26.3 : `/spec` passe le propriétaire du monde en spectateur et le ramène à son mode
+  d'avant, même sans triches (pour montrer le monde en live). Les invités LAN ne peuvent pas.
+- Moteur 26.3 : touche **Zoom** (V par défaut, modifiable dans Commandes) : maintenue, la vue est
+  grossie 4 fois en douceur et la souris ralentie.
+- Moteur 26.3 : en solo sans compte Microsoft, le jeu prend le pseudo du profil hors ligne choisi
+  dans Comptes (avant, un pseudo aléatoire).
+- Captures et mondes : **Importer d'ailleurs…** copie dans l'instance un monde du launcher
+  officiel, d'une autre version de YOUlauncher (installée ou portable) ou d'une autre instance ;
+  l'original ne change pas.
+
+## [0.8.0] — 2026-11-30
+
+### Ajouté
+
+- Moteur 26.3 : option **Homes** dans Créer un monde (onglet Jeu). Un monde créé avec elle a
+  `/sethome [nom]`, `/home [nom]`, `/delhome [nom]` et `/homes` pour tous les joueurs, même sans
+  triches : 20 homes par joueur, dans toutes les dimensions, enregistrés dans
+  `youlauncher_homes.json` du monde. Testé en jeu : création du monde, enregistrement, liste,
+  téléportation, suppression, home inconnu.
+- Version portable : le moteur Rust 26.3 est déjà installé, et ses ressources préparées par la
+  version installée sur le même PC sont réutilisées (plus de préparation de 5 min sur une clé ou
+  un disque USB).
+
+### Corrigé
+
+- Moteur 26.3 : le jeu se figeait plusieurs secondes en solo (sauvegarde automatique, changement
+  de dimension), surtout sur un disque USB ou pendant un enregistrement OBS sur le même disque. Le
+  serveur intégré forçait l'écriture sur le disque de chaque fichier de région à chaque
+  sauvegarde ; comme le jeu officiel, il ne le fait plus pendant la partie, seulement à la
+  fermeture du monde. Mesuré sur un disque USB chargé : plus long tick du serveur 29,2 s → 0,75 s,
+  plus longue image 10,1 s → 0,32 s.
+- Page Jouer : un clic sur le texte d'un onglet de client ne changeait pas d'onglet.
+- `make-portable.ps1` ne supprime plus le dossier portable de `dist\` : ses mondes et instances
+  sont gardés, seuls les programmes sont remplacés.
+
 ## [0.7.0] — 2026-11-27
 
 ### Ajouté

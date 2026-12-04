@@ -12,11 +12,12 @@ struct Journal {
 }
 
 fn sync_dir(path: &Path) -> io::Result<()> {
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "horizon")))]
     fs::File::open(path)?.sync_all()?;
     // Windows does not offer directory fsync through std. File contents are flushed, and renames
     // use MOVEFILE_WRITE_THROUGH below. Recovery also covers ordinary process termination there.
-    #[cfg(not(unix))]
+    // libnx on Horizon OS (the Nintendo Switch) cannot open a directory as a file.
+    #[cfg(any(not(unix), target_os = "horizon"))]
     let _ = path;
     Ok(())
 }

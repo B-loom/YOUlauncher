@@ -389,7 +389,11 @@ impl Opt {
                 2.0,
                 crate::options_file::MAX_RENDER_DISTANCE as f32,
             ),
-            Opt::SimulationDistance => unit(s.simulation_distance as f32, 5.0, 32.0),
+            Opt::SimulationDistance => unit(
+                s.simulation_distance as f32,
+                5.0,
+                crate::options_file::MAX_SIMULATION_DISTANCE as f32,
+            ),
             Opt::Sensitivity => Kind::Slider(s.sensitivity),
             Opt::WheelSensitivity => wheel::kind(s.mouse_wheel_sensitivity),
             Opt::Volume(i) => Kind::Slider(if i == 0 {
@@ -491,7 +495,9 @@ impl Opt {
             Opt::ChatDelay => Some(60),
             Opt::Fov => Some(80),
             Opt::RenderDistance => Some((crate::options_file::MAX_RENDER_DISTANCE - 2) as u32),
-            Opt::SimulationDistance => Some(27),
+            Opt::SimulationDistance => {
+                Some((crate::options_file::MAX_SIMULATION_DISTANCE - 5) as u32)
+            }
             Opt::MaxFps => Some(25),
             Opt::CloudRange => Some(126),
             Opt::EntityDistance => Some(18),
@@ -972,7 +978,10 @@ impl Opt {
                 s.render_distance =
                     step(2.0, crate::options_file::MAX_RENDER_DISTANCE as f32) as i32
             }
-            Opt::SimulationDistance => s.simulation_distance = step(5.0, 32.0) as i32,
+            Opt::SimulationDistance => {
+                s.simulation_distance =
+                    step(5.0, crate::options_file::MAX_SIMULATION_DISTANCE as f32) as i32
+            }
             Opt::Sensitivity => s.sensitivity = v,
             Opt::WheelSensitivity => s.mouse_wheel_sensitivity = wheel::from_slider(v),
             Opt::Volume(0) => s.master_volume = v,

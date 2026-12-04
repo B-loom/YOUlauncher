@@ -17,11 +17,12 @@ use std::{fs, io, path::Path};
 
 /// The directory of `path` synced, so a rename into it is on the disk
 /// (POSIX; Windows has no directory handle to sync, and its write-through
-/// move is journaled by NTFS).
+/// move is journaled by NTFS; libnx on Horizon OS, the Nintendo Switch, cannot
+/// open a directory as a file).
 fn sync_dir(path: &Path) -> io::Result<()> {
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "horizon")))]
     fs::File::open(path)?.sync_all()?;
-    #[cfg(not(unix))]
+    #[cfg(any(not(unix), target_os = "horizon"))]
     let _ = path;
     Ok(())
 }

@@ -412,7 +412,7 @@ impl FullscreenState {
         self.set_preferred_mode(preferred);
         let mode_change = !in_video_screen && self.take_mode_change();
         match request {
-            Some(false) => window.set_fullscreen(None),
+            Some(false) => leave_fullscreen(window),
             Some(true) => enter_fullscreen(
                 window,
                 fullscreen_request(window, exclusive, preferred.as_ref()),
@@ -599,13 +599,71 @@ fn monitor_current_mode(
         .max_by_key(|m| (m.refresh_rate_millihertz(), m.bit_depth()))
 }
 
+/// YOUlauncher's "windowed fullscreen" option: borderless fullscreen becomes a window without
+/// borders over the whole monitor, one pixel taller than it. A window that covers a monitor
+/// exactly is taken by the graphics driver as a fullscreen one, whose switch blacks the screen
+/// out on some systems (AMD integrated graphics, a capture by OBS); one pixel more keeps it an
+/// ordinary window for the driver and the compositor. Exclusive fullscreen is left as it is.
+static WINDOWED_OPTION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+/// Whether the window is in windowed fullscreen now, and where it was before.
+static WINDOWED_NOW: std::sync::Mutex<Option<(Option<winit::dpi::PhysicalPosition<i32>>, winit::dpi::PhysicalSize<u32>)>> =
+    std::sync::Mutex::new(None);
+
+/// Turns the windowed fullscreen option on or off, from the next time the window enters
+/// fullscreen.
+pub fn set_windowed_fullscreen(on: bool) {
+    WINDOWED_OPTION.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn windowed_fullscreen() -> bool {
+    WINDOWED_OPTION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Whether the window is fullscreen: the window system's, or windowed fullscreen.
+pub fn is_fullscreen(window: &winit::window::Window) -> bool {
+    window.fullscreen().is_some() || WINDOWED_NOW.lock().is_ok_and(|w| w.is_some())
+}
+
+/// Leaves fullscreen, either kind: a windowed one gets its borders, place and size back.
+pub fn leave_fullscreen(window: &winit::window::Window) {
+    let before = WINDOWED_NOW.lock().ok().and_then(|mut w| w.take());
+    if let Some((position, size)) = before {
+        window.set_decorations(true);
+        let _ = window.request_inner_size(size);
+        if let Some(position) = position {
+            window.set_outer_position(position);
+        }
+    }
+    window.set_fullscreen(None);
+}
+
 /// `window.set_fullscreen(Some(fullscreen))`. On Windows a maximized window leaves its maximized
 /// state first: winit keeps a maximized window's client area inside the work area, so a
 /// borderless fullscreen kept the taskbar over its bottom and pushed its top off screen (#9984).
+/// With the windowed fullscreen option, a borderless fullscreen is a borderless window instead.
 pub fn enter_fullscreen(window: &winit::window::Window, fullscreen: winit::window::Fullscreen) {
     #[cfg(target_os = "windows")]
     if window.is_maximized() {
         window.set_maximized(false);
+    }
+    if let winit::window::Fullscreen::Borderless(monitor) = &fullscreen
+        && windowed_fullscreen()
+        && let Some(monitor) = monitor.clone().or_else(|| window.current_monitor()).or_else(|| window.primary_monitor())
+    {
+        let mut now = WINDOWED_NOW.lock().unwrap_or_else(|e| e.into_inner());
+        if now.is_none() {
+            *now = Some((window.outer_position().ok(), window.inner_size()));
+        }
+        drop(now);
+        window.set_fullscreen(None);
+        window.set_decorations(false);
+        window.set_outer_position(monitor.position());
+        let size = monitor.size();
+        let _ = window.request_inner_size(winit::dpi::PhysicalSize::new(size.width, size.height + 1));
+        return;
+    }
+    if WINDOWED_NOW.lock().is_ok_and(|w| w.is_some()) {
+        leave_fullscreen(window);
     }
     window.set_fullscreen(Some(fullscreen));
 }
@@ -622,9 +680,16 @@ pub fn borderless_fullscreen(window: &winit::window::Window) -> winit::window::F
 /// A window created fullscreen that the system also marked maximized enters it again
 /// unmaximized ([`enter_fullscreen`]); only Windows does that.
 pub fn settle_created_fullscreen(window: &winit::window::Window, fullscreen: bool) {
-    if cfg!(target_os = "windows") && fullscreen && window.is_maximized() {
+    // A window created windowed for windowed fullscreen (`created_fullscreen`) enters it now.
+    if fullscreen && (windowed_fullscreen() || (cfg!(target_os = "windows") && window.is_maximized())) {
         enter_fullscreen(window, borderless_fullscreen(window));
     }
+}
+
+/// The fullscreen a window is created with when `fullscreen` is asked: none with the windowed
+/// fullscreen option (`settle_created_fullscreen` enters it once the window exists).
+pub fn created_fullscreen(fullscreen: bool) -> Option<winit::window::Fullscreen> {
+    (fullscreen && !windowed_fullscreen()).then_some(winit::window::Fullscreen::Borderless(None))
 }
 
 /// `Window.applyFullscreen`: the fullscreen the window asks for. Exclusive fullscreen takes

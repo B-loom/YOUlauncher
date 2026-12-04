@@ -1,7 +1,7 @@
 {
   "project": "YOUlauncher",
-  "version": "0.7.0",
-  "updated": "2026-11-27",
+  "version": "1.0.0",
+  "updated": "2026-12-03",
   "summary": "Launcher Minecraft natif en Rust (interface egui, moteur Tokio). Lance Minecraft: Java Edition (JVM) et plusieurs moteurs Rust natifs, chacun dans une instance indépendante.",
   "repository": {
     "path": "D:\\Projet\\Minecraft\\YOUlauncher",
@@ -18,7 +18,8 @@
     "crates/rust189": "youlauncher-189.exe : prototype Minecraft 1.8.9 en Rust écrit par YOUlauncher",
     "engine/": "Horizon (Minecraft 26.3 en Rust, tiers, LGPL-3.0)",
     "engine-multi/": "Leafish (client Rust 1.7.10 à 1.19.2, tiers, MIT/Apache-2.0)",
-    "engine-server/": "serveur 1.19.2 sur Valence (tiers, MIT)"
+    "engine-server/": "serveur 1.19.2 sur Valence (tiers, MIT)",
+    "switch/": "YOUlauncher Horizon pour Nintendo Switch (homebrew Atmosphère) : workspace propre, cible targets/aarch64-nintendo-switch-libnx.json avec std compilée depuis la source"
   },
   "key_files": {
     "crates/core/src/instance.rs": "Instance, Engine (Java, Horizon, Rust189, RustMulti, RustCraft, Pomme), Category (dossier, libellé, versions), migrate_to_categories",
@@ -34,7 +35,19 @@
     "crates/core/src/pomme.rs": "intégration PommeMC : --game-dir de l'instance, --assets-dir partagé, --versions-dir propre à PommeMC, --no-update ; aucun compte transmis",
     "packaging/build-pomme.ps1": "compile PommeMC depuis son clone et l'installe dans target\\release\\pomme (-Update : fetch + merge origin/main + sous-module SteelMC)",
     "crates/core/examples/categories_check.rs": "migration réelle + liste par catégorie + lancement de chaque instance",
-    "crates/core/examples/pomme_setup.rs": "crée et lance une instance PommeMC comme le bouton JOUER"
+    "crates/core/examples/pomme_setup.rs": "crée et lance une instance PommeMC comme le bouton JOUER",
+    "switch/build.ps1": "prépare la source de std (copie de rust-src, libc remplacée par third_party/libc, Cargo.lock corrigé), compile avec -Zbuild-std, puis dist/YOUlauncher-Horizon.nro (NACP + icône) et .nsp (ExeFS : main + main.npdm)",
+    "switch/targets/aarch64-nintendo-switch-libnx.json": "cible Rust Switch avec std : os horizon, env newlib, famille unix, linker aarch64-none-elf-gcc de devkitA64, panic abort, pas de TLS natif (clés pthread)",
+    "switch/third_party/libc": "libc 0.2.191 + module newlib/switch (ABI devkitA64/libnx 64 bits) ; cfg all(target_os = \"horizon\", target_arch = \"aarch64\") dans newlib/mod.rs",
+    "switch/tools/libc_probe.py": "lit tailles, offsets et constantes dans les en-têtes de devkitA64/libnx (compilation C + nm -S)",
+    "switch/tools/libc-check": "503 assertions à la compilation : libc portée == valeurs de libc_probe.py (gen_libc_check.py)",
+    "switch/crates/nx-sys": "FFI libnx/EGL écrite à la main + fonctions C que std appelle et que libnx n'a pas (getrandom, sysconf, fchmodat) ; lie EGL, glapi, drm_nouveau, nx, stdc++",
+    "switch/crates/youlauncher-switch": "le homebrew : journal SD, auto-vérification de std, fenêtre EGL/GLES 3.2 (glow), manettes et tactile",
+    "switch/packaging/youlauncher-horizon.npdm.json": "NPDM application : titre 0x0500594F554C0000, cœurs 0-2, espace d'adressage 39 bits",
+    "switch/test-console.ps1": "Test sur une vraie Switch depuis le PC (rien d'installé sur la console) : nxlink envoie le .nro au netloader de hbmenu (Y), le journal revient au PC ; modes Monde/Benchmark/Titre ; résultats dans switch/target/console-tests/<date>/ (console.txt, summary.txt) ; le mode Monde passe --timeout-seconds (la limite par défaut du moteur, 120 s, est plus courte que l'entrée dans un monde)",
+    "switch/envoyer-ftp.ps1": "Copie les ressources préparées (%APPDATA%/YOUlauncher/horizon/resources/<build>, la plus récente) et dist/YOUlauncher-Horizon.nro vers sdmc:/switch/YOUlauncher/ par FTP (ftpd ou sphaira, port 5000) ; saute les fichiers de même taille, jamais horizon-data.bin, ne supprime rien",
+    "switch/crates/youlauncher-switch/src/switch/boost.rs": "Boost CPU (appletSetCpuBoostMode FastLoad) au démarrage et pendant le chargement d'un monde ; coupé au monde affiché (hook horizon-hooks playing), au premier geste dans les menus ou au retour aux menus ; application seulement ; fichier sdmc:/switch/YOUlauncher/no-boost pour le désactiver",
+    "switch/third_party/cpal-0.16.0": "cpal avec un hôte Nintendo Switch (src/host/horizon, audout de libnx via crates/nx-sys/src/audio.c), repris de Lciarallo/horizon-nx (GPL-3.0)"
   },
   "data": {
     "root": "%APPDATA%\\YOUlauncher (ou YOULAUNCHER_HOME, ou data\\ en mode portable)",
@@ -144,6 +157,7 @@
   },
   "known_issues": "voir BUGS_RUSTCRAFT.md",
   "todo": [
+    "Switch : continuer le portage de Horizon (switch/README.md, section switch de ce fichier)",
     "Tester avec un compte Microsoft connecté dans YOUlauncher",
     "Si la version portable est partagée avec RustCraft dedans : publier la branche youlauncher-fixes (licence RustCraft)",
     "Proposer les commits de youlauncher-fixes en pull request à RustCraft",
@@ -178,5 +192,154 @@
     },
     "tests": "build debug hors ligne : menus, serveur officiel 1.20.4 local (EULA acceptée par le joueur), pause, inventaire/crafting, solo SteelMC, son OpenAL — OK ; packs de ressources non testés ; release avec compte Microsoft à faire par le joueur"
   },
-  "known_issues_environment": "2026-11-27 : D: était plein. Supprimé (accord du joueur) : YOUlauncher/target/debug, RustCraft/target/debug, PommeMC/target/debug raté, serveurs de test, ressources extraites pour les tests, journaux et captures. Gardé : builds release (mises à jour), dossiers qui ne sont pas à l'agent (horizon-build, engine-multi, dist), sauvegarde de migration."
+  "known_issues_environment": "2026-11-27 : D: était plein. Supprimé (accord du joueur) : YOUlauncher/target/debug, RustCraft/target/debug, PommeMC/target/debug raté, serveurs de test, ressources extraites pour les tests, journaux et captures. Gardé : builds release (mises à jour), dossiers qui ne sont pas à l'agent (horizon-build, engine-multi, dist), sauvegarde de migration.",
+  "switch": {
+    "name": "YOUlauncher Horizon (Switch)",
+    "version": "0.1.0",
+    "title_id": "0500594F554C0000",
+    "goal": "Horizon (Minecraft 26.3 en Rust, engine/) en homebrew .nro/.nsp pour Switch sous Atmosphère, ressources lues depuis le .jar du joueur sur la SD (sdmc:/switch/YOUlauncher/assets/), aucun fichier de Mojang dans le paquet",
+    "steps": {
+      "a_hello_window_input": "fait le 2026-12-02 : .nro et .nsp ExeFS lancés dans Ryujinx Canary 1.3.287 ; std vérifiée (3 threads, mpsc, Mutex, sleep, HashMap/getrandom, fichiers SD) ; EGL 1.4 + OpenGL ES 3.2 Mesa 20.1.0 sur NV120 ; 1920x1080 docké ; ~60 images/s ; écran tactile vérifié (clic souris = toucher dans Ryujinx)",
+      "b_chunk_render": "fait le 2026-12-03 dans Ryujinx : le monde s'affiche (terrain, arbres, ciel, HUD, main, barre d'objets, conseils du tutoriel en français)",
+      "c_playable_world": "vérifié dans Ryujinx le 2026-12-03 : déplacement (stick gauche), caméra (stick droit), saut (A), inventaire (X) et retour (B), menu pause (+), boutons des menus au toucher ; « Sauvegarder et quitter » écrit level.dat, le joueur, ses progrès et ses statistiques sans erreur, et le monde rechargé replace le joueur où il était",
+      "d_gameplay": "partiel : casser/poser des blocs, combat, artisanat non essayés (environ 0,5 à 1 image/s dans Ryujinx sur ce PC)",
+      "e_memory_fps": "mémoire mesurée dans Ryujinx (youlauncher-switch.log) : en jeu environ 1,0 à 1,1 Gio utilisés, pic 1,27 Gio, tas newlib 1,4 à 1,7 Gio sur 6 Gio donnés au processus (le mode application d'une vraie Switch en donne environ 3,2) ; images/s sur console non mesurées",
+      "f_options_polish": "partiel : options en français vérifiées, préréglage « Full Performance » (distance 6) appliqué au premier lancement ; lisibilité 720p (mode portable) non vérifiée"
+    },
+    "toolchain": {
+      "devkitpro": "C:\\devkitPro : devkitA64 r30 (gcc 16.1), libnx 4.12.0, switch-mesa 20.1.0, deko3d 0.5.0, switch-tools 1.13.1 ; DEVKITPRO de l'environnement vaut /opt/devkitpro (MSYS2), build.ps1 utilise DEVKITPRO_WIN ou C:\\devkitPro",
+      "rust": "nightly-2026-08-21 (switch/rust-toolchain.toml) + rust-src ; flags -Zjson-target-spec -Zbuild-std=std,panic_abort ; __CARGO_TESTS_ONLY_SRC_ROOT = switch/target/std-src/library",
+      "cargo_nx": "non utilisé (voir décisions)",
+      "emulators": "Ryujinx Canary 1.3.287 (C:\\Users\\ellio\\Desktop\\dossiers\\ryujinx-canary-1.3.287-win_x64\\publish\\Ryujinx.exe, SD émulée %APPDATA%\\Ryujinx\\sdcard) ; Eden présent, non utilisé"
+    },
+    "decisions": [
+      {
+        "date": "2026-12-02",
+        "decision": "std sur Switch par une cible JSON os=horizon/env=newlib et une libc portée, plutôt que la cible officielle aarch64-nintendo-switch-freestanding (no_std) + cargo-nx.",
+        "why": "Horizon (2,4 M lignes) a besoin de std partout ; le support Horizon OS de std existe déjà (3DS) et devkitPro fournit pthread (libsysbase), fichiers SD (devoptab) et sockets (libnx)."
+      },
+      {
+        "date": "2026-12-02",
+        "decision": "Rendu par OpenGL ES 3.2 / EGL (switch-mesa, nouveau), pas deko3d.",
+        "why": "Horizon dessine avec wgpu, qui a un backend GLES/EGL (Android) mais aucun pour deko3d ; GLES garde le renderer et les mêmes sources que sur PC. Vérifié : GLES 3.2 Mesa 20.1 sur NV120 dans Ryujinx (Horizon utilise compute shaders et storage buffers, présents en GLES 3.1+). deko3d reste une piste si GL est trop lent."
+      },
+      {
+        "date": "2026-12-02",
+        "decision": "Paquets faits avec les outils de devkitPro (nacptool, elf2nro, elf2nso, npdmtool, build_pfs0) depuis build.ps1, pas cargo-nx.",
+        "why": "cargo-nx impose sa cible no_std et sa propre édition de liens ; son .nsp est le même conteneur ExeFS."
+      },
+      {
+        "date": "2026-12-02",
+        "decision": "Le .nsp produit est un ExeFS (atmosphere/contents/<titre>/exefs.nsp), pas un NSP installable par Tinfoil/DBI.",
+        "why": "Un NSP installable demande des NCA signées : hacbrewpack (non installé) et les clés de la console ; à faire avec l'accord du joueur."
+      },
+      {
+        "date": "2026-12-02",
+        "decision": "Fonctions C absentes de libnx que std appelle (getrandom, sysconf, fchmodat) écrites en Rust dans nx-sys, gardées par -Wl,-u.",
+        "why": "Garder la source de std intacte ; sur 3DS c'est le rôle des crates shim-3ds/pthread-3ds."
+      },
+      {
+        "date": "2026-12-03",
+        "decision": "Reprendre des portages voisins ce qui sert la Switch 1 sous GLES : son (Lciarallo, GPL-3.0, avec mention), boost CPU et limite de distance (Horizon NX), sprites (horizon-nx2) ; rien de DuduSync (sans licence) ; pas de Vulkan pour l'instant.",
+        "why": "Le joueur prévoit la GPL-3.0 pour son projet ; les correctifs vus sur vraie console (A/B) se testent sur sa console, pas dans Ryujinx."
+      }
+    ],
+    "known_issues": [
+      "Jamais lancé sur une vraie Switch : vitesse, mémoire disponible et lisibilité 720p à vérifier",
+      "Ryujinx n'affiche pas l'icône du .nro (« Could not retrieve a valid icon ») ; non vérifié dans hbmenu",
+      "L'exefs.nsp n'est pas testé sous Atmosphère : son NPDM porte l'identifiant 0500594F554C0000, peut-être refusé à la place d'un autre titre",
+      "Pas de déroulement de pile (panic = abort) : une panique est écrite dans le journal puis le programme s'arrête",
+      "Mods impossibles sur la Switch : pas de JIT (wasmtime), pas de bibliothèques dynamiques, pas de processus",
+      "Le texte « Saving world... » de la sauvegarde reste en anglais (saving.rs du moteur, comme sur PC)",
+      "Une modification de switch/third_party/libc n'atteint pas std (Cargo ne recompile pas std avec -Zbuild-std) : supprimer switch/target/aarch64-nintendo-switch-libnx",
+      "Sortie du processus : un thread écrit encore un fichier (std::fs::File::write -> _write_r) pendant la fin du processus -> accès à l'adresse 0 dans Ryujinx, après la sauvegarde ; correctif de Lciarallo (terminer tout le processus) à tester sur vraie console",
+      "1 sortie sur 3 dans Ryujinx bloquée pendant la sauvegarde : level.dat et le joueur écrits, aucun chunk ni entité (le thread horizon-region-writer n'a rien écrit), session.lock jamais libéré, processus à 3 % de CPU ; save.flush() attend sans doute le writer ; cause non trouvée (pas reproduit sous le stub GDB de Ryujinx)"
+    ],
+    "todo": [
+      "Essayer sur une vraie Switch : switch/test-console.ps1 (hbmenu en mode application, maintenir R sur un jeu, puis Y)",
+      "Casser/poser des blocs, combat, artisanat : à essayer (trop lent dans Ryujinx sur ce PC)",
+      "NSP installable (hacbrewpack + clés de la console du joueur)",
+      "Sur vraie console (session prévue) : correctifs de stabilité de Lciarallo réécrits (pushbuf libdrm_nouveau, threads détachés, sortie) et battement de cœur / journal de blocage",
+      "Mesurer le boost CPU sur console (fichier no-boost pour comparer)",
+      "Piste Vulkan (NVK, mesa-switch) comme Horizon NX : gros chantier à part",
+      "Trouver le blocage intermittent de la sauvegarde de sortie (save.flush / horizon-region-writer) : stub GDB de Ryujinx (enable_gdb_stub, port 55555 ; detach ferme l'émulation) ou journal de blocage sur console"
+    ],
+    "horizon_port": {
+      "date": "2026-12-02",
+      "build_root": "switch/ est la racine qui compile le jeu pour la Switch : youlauncher-switch dépend de horizon-client (default-features = false) ; Cargo.lock de switch/ part de celui du moteur ; [patch.crates-io] reprend ceux du moteur (wgpu-hal, naga, libmimalloc-sys) plus les crates de switch/third_party",
+      "check": "powershell -File switch/build.ps1 -Check -DebugBuild (cargo check --keep-going de tout le graphe), -Package <crate> pour une seule",
+      "third_party": "switch/third_party/README.md : libc, winit (plate-forme switch), rustix, mio, socket2 0.5, os_pipe, fs4, fs-set-times, arboard, cap-std et cap-fs-ext (API sur std::fs), cpal 0.16.0 (hôte Switch audout, GPL-3.0 pour cet hôte)",
+      "engine_changes": [
+        "horizon-threads : Backing = switch_heap::SwitchHeap sur Horizon OS (tas de newlib, blocs de 520 octets au plus gardés par thread par nx-sys/src/tcache.c ; pas de mimalloc)",
+        "horizon-guest-stack : piles invitées 6 Mo + 1 Mo sur Horizon OS (128 + 8 ailleurs ; libnx alloue toute la pile)",
+        "horizon-hdr, horizon-client, -lib, -render : pas de Vulkan sur Horizon OS (wgpu GLES)",
+        "engine/third_party/wgpu-hal : EGL statique, fenêtre AndroidNdk = NWindow, BACK_BUFFER, pas de Wayland sur Horizon OS",
+        "horizon-client : entry::prepare_command (pas de current_exe/args sur la Switch) ; pas de holder ni de runtime-process sur Horizon OS ; rustix (rlimit) hors Horizon OS",
+        "horizon-client-render : thread_cpu sans rustix sur Horizon OS",
+        "horizon-world : instantané des réglages de mods natifs refusé sur Horizon OS (pas d'openat)",
+        "horizon-mod-surface : pas de setrlimit sur Horizon OS",
+        "horizon-client save.rs, horizon-world fs_sync.rs, horizon-server-files durable.rs, horizon-server prune/transaction.rs : pas de synchronisation de dossier sur Horizon OS",
+        "horizon-client lan/conn.rs, lan/hub.rs : liaison mémoire du solo sans délai, comme vanilla",
+        "horizon-client-render level_loading.rs : arrondi sans f32::ceil (FCVTPS inconnu de Ryujinx)",
+        "horizon-hooks : playing (Hooks::playing, engine::playing), appelé par report_activity quand le monde s'affiche ou plus ; rien sans hook (PC)",
+        "horizon-client-render options_file : MAX_RENDER_DISTANCE 12 et MAX_SIMULATION_DISTANCE 12 sur Horizon OS (128 et 32 ailleurs)",
+        "horizon-client-render sprites : resized_pixels par colonnes précalculées et lignes copiées (même résultat, ~12x plus rapide sur PC)"
+      ],
+      "game_entry": "crates/youlauncher-switch/src/switch/game.rs : reprend horizon-mod-host::main_with sans chargement de mods (Runtime::default), arguments --resources/--game-dir/--name, HORIZON_HOME, options.txt de départ (fr_fr, distance 6, 30 FPS)",
+      "resources": "La préparation des ressources de Horizon lance les exporteurs Java de Mojang dans une JVM : impossible sur la Switch. Elles se préparent sur le PC (YOUlauncher : %APPDATA%\\YOUlauncher\\horizon\\resources\\<build>, 769 Mo) et se copient dans sdmc:/switch/YOUlauncher/resources. Copiées dans la SD de Ryujinx le 2026-12-02.",
+      "input": "Pas de gilrs sur la Switch : winit (plate-forme switch, gamepad.rs) traduit Joy-Con et Pro Controller en clavier/souris (en jeu : sticks = ZQSD/caméra, ZR/ZL = clic gauche/droit, A saut, X inventaire, L/R barre d'objets ; menus : stick = curseur, A = clic)",
+      "status": "2026-12-03 : dans Ryujinx Canary 1.3.287, le .nro va de l'écran titre au monde et s'y joue : monde créé, sauvegardé, rechargé ; manette (clavier du PC sur le Pro Controller de Ryujinx) et tactile vérifiés. Le build actuel (cache malloc pour Rust seulement) : interface prête en 51 s, ressources prêtes en 339 s, puis données de génération en 795 s et monde jouable en 824 s après le démarrage du serveur intégré ; environ 0,5 image/s en jeu juste après le chargement (1 image/s mesurée 40 min après le chargement avec le build sans cache). Jamais lancé sur une vraie Switch. Build du 2026-12-03 (son + boost) : 3 essais --world 'Nouveau monde' --world-frames 60 dans Ryujinx : son ouvert (audout), boost activé puis coupé à l'affichage du monde, 60 images dans le monde ; 2 sur 3 sauvegardent et écrivent le rapport (frames 115 et 116, error null), puis le processus plante en sortant (_write_r, déjà connu).",
+      "startup_fixes": [
+        "current_exe() non pris en charge par std sur Horizon OS : launch_options.rs et mod_content.rs ont un repli (moteur)",
+        "chemins : sdmc:/… est relatif pour Rust ; le jeu reçoit /switch/YOUlauncher/… après chdir(sdmc:/)",
+        "File::lock/try_lock non pris en charge : la copie de std les accorde sur la Switch (build.ps1)",
+        "« out of TLS keys » (std sans TLS natif, libsysbase limitée) : nx-sys enveloppe pthread_key_*/getspecific/setspecific (--wrap) avec une table par thread",
+        "available_parallelism : 3 sur la Switch (copie de std) ; HORIZON_WORKER_THREADS=3 aussi",
+        "liaison : assembleur aarch64 de ring sur Horizon OS (third_party/ring), pread/pwrite dans nx-sys, libnx répétée en fin de ligne",
+        "rename() de libnx refuse de remplacer un fichier existant (EEXIST) : sauvegardes (world_clocks.dat…) et horizon-data.bin échouaient ; nx-sys enveloppe rename (supprime la cible puis renomme)",
+        "liaison mémoire client ↔ serveur intégré : Horizon y mettait des délais (10 s, 30 s) et déconnectait le propriétaire muet ; vanilla 26.3 n'en a pas (configureInMemoryPipeline sans ReadTimeoutHandler, keepConnectionAlive saute isSingleplayerOwner, vérifié dans le bytecode) : moteur aligné (lan/conn.rs, lan/hub.rs)",
+        "Ryujinx lit à TLS+0x1F8 (+0x1A8) un pointeur vers le nom du thread (structure du SDK de Nintendo) ; s'il ne pointe pas en mémoire mappée, son gestionnaire d'accès invalide se rappelle jusqu'au dépassement de pile (0xc00000fd au démarrage). Un cache __thread placé avant le tampon de chemins de libnx (__nx_dev_path_buf) y mettait des octets de chemin : le cache est un symbole TLS « common », rangé en dernier (vérifié par readelf, 3 démarrages sur 3)",
+        "cache malloc devant tous les malloc (--wrap) : Ryujinx s'arrêtait à l'entrée dans le monde (InvalidMemoryRegionException va=0xFFFFFFFFFFFFFFFF dans GPFifoClass.Semaphored, un essai) ; le cache ne sert plus qu'à Rust (horizon-threads switch_heap.rs -> nx_rust_malloc/nx_rust_free), Mesa et libnx gardent le malloc de newlib : monde affiché et joué avec ce build",
+        "synchronisation d'un dossier après un renommage (File::open(dossier).sync_all()) : libnx ne sait pas ouvrir un dossier (ENOENT), chaque sauvegarde des progrès et statistiques finissait en erreur, fichier déjà écrit ; rien sur Horizon OS (save.rs, fs_sync.rs, durable.rs, prune/transaction.rs)"
+      ],
+      "build_profile": "release : opt-level 3, sans LTO, 16 unités, incrémental (comme le profil fast de Horizon) ; une compilation complète prend environ 1 h 30 sur 8 threads",
+      "diagnostics": "sdmc:/switch/YOUlauncher/console.log reçoit stdout/stderr du jeu ; youlauncher-switch.log le journal du homebrew ; home/logs/latest.log celui de Horizon",
+      "emulator_notes": [
+        "Ryujinx : très lent ici (ressources chargées en 19 min, ~2 à 13 images/s dans les menus) ; ses avertissements GetThreadName (structure de thread de libnx, pas celle du SDK) écrivaient des Go de journal : avertissements coupés le temps des tests (Config.json sauvegardé, remis à la fin)",
+        "Ryujinx (ARMeilleure) ne connaît pas FCVTPS en forme vectorielle scalaire : l'unique occurrence (level_loading.rs) est réécrite sans changer le résultat",
+        "Eden se ferme seul ~12 s après la première image, sans journal (plantage de l'émulateur)",
+        "Ryujinx : les entrées du joueur 1 sont mises sur le clavier du PC (Pro Controller) pour les tests, la DualSense configurée n'étant pas branchée ; Config.json remis à la fin"
+      ],
+      "performance": {
+        "allocator": "nx-sys/src/tcache.c : cache par thread devant le malloc de newlib (un seul verrou, et un verrou disputé de libnx appelle le noyau), pour les allocations de Rust seulement (horizon-threads/src/switch_heap.rs). Mesuré dans Ryujinx (selfcheck.rs) : malloc+free 429 -> 86 ns, sur 3 threads 5469 -> 88 ns",
+        "mutex": "pthread_mutex_lock enveloppé : 16 essais avant de dormir (mesure avec 64 essais : mutex disputé par 3 threads 2 µs -> 0,3 µs)",
+        "presets": "premier lancement : préréglage graphique Horizon « Full Performance » (distance 6, simulation 5, rendu 75 %) ; Performance/Balanced/Quality/Ultra dans les options du jeu",
+        "memory_log": "youlauncher-switch.log note toutes les 30 s le tas utilisé (mallinfo) et la mémoire du processus",
+        "emulator_speed": "Ryujinx sur ce PC (Ryzen 3 PRO 5350GE, 1,6 Go de RAM libre) : en jeu 0,5 à 1 image/s, menu pause 4 à 8 images/s ; vitesse sur console non mesurée",
+        "load_times": "Ryujinx sur ce PC, monde existant, avant (sans cache ni attente active des verrous) -> après : interface 208 s -> 51 s ; ressources 433 s -> 339 s ; données de génération 1021 s -> 795 s ; monde prêt 1059 s -> 824 s (ces deux-là après le démarrage du serveur intégré)",
+        "memory_measured": "en jeu : 1,0 à 1,1 Gio utilisés, pic 1,27 Gio, tas newlib 1,4 à 1,7 Gio (mallinfo) ; le processus a 6 Gio dans Ryujinx, une vraie Switch en mode application environ 3,2"
+      },
+      "console_testing": {
+        "script": "switch/test-console.ps1 (PC seulement) : nxlink [-a ip] -s -- dist/YOUlauncher-Horizon.nro <options du jeu>",
+        "nxlink": "log.rs : si __nxlink_host != 0, nxlinkConnectToHost(true, true) après socketInitialize ; chaque ligne du journal part aussi sur la socket (write sur fd 2, erreurs ignorées)",
+        "launch_options": "game.rs : les arguments du .nro (sans le chemin du .nro ni _NXLINK_) vont au jeu ; sans argument, sdmc:/switch/YOUlauncher/args.txt (une option par ligne)",
+        "reports": "à la sortie du processus (atexit), le journal reprend --smoke-report et le dernier rapport de benchmarks/",
+        "frame_counter": "frames.rs : eglSwapBuffers enveloppé (-Wl,--wrap, build.rs) ; images/s dans la ligne mémoire toutes les 30 s ; 0 pendant le chargement (démarrage synchrone avec --world-frames : aucune image présentée)",
+        "not_verified": "la connexion nxlink elle-même (pas de console ici) ; le script vérifié avec un faux nxlink.exe qui rejoue un journal",
+        "ftp": "switch/envoyer-ftp.ps1 vérifié contre un petit serveur FTP en Python sur le PC (1er envoi 5 fichiers, 2e envoi 5 sautés, contenus identiques) ; pas contre ftpd",
+        "safety": "emuMMC : Wi-Fi nécessaire ; vérifier le blocage des serveurs Nintendo (DNS MITM d'Atmosphère, 90DNS Tester) ; jamais sur la sysMMC"
+      },
+      "sound": "cpal 0.16.0 avec un hôte Switch (switch/third_party/cpal-0.16.0/src/host/horizon) : audout de libnx, i16 stéréo 48 kHz, 4 tampons de 1024 images, un thread « Audio output » (pile 256 Kio) ; C dans crates/nx-sys/src/audio.c (nx_audio_open/frames/write, gardés par -u). Moteur : horizon-client feature audio. Vérifié dans Ryujinx : « audio output Nintendo Switch (48000 Hz, 2 channels, i16) », sons du monde décodés. Repris de Lciarallo/horizon-nx (GPL-3.0).",
+      "cpu_boost": "boost.rs : appletSetCpuBoostMode(1 = FastLoad : CPU 1785 MHz, GPU au minimum), profil de Nintendo, pas d'overclock ; politique de Horizon NX (KoHaku743, LGPL-3.0). Vérifié dans Ryujinx : accepté (rc 0) au démarrage, coupé quand le monde s'affiche (« boost: off after 1362.4 s, the world is shown (result 0x0) »). Ryujinx n'émule pas les fréquences : gain à mesurer sur console (Horizon NX : ressources 174 s -> 88 s).",
+      "neighbour_projects": {
+        "Lciarallo/horizon-nx": "GPL-3.0, même pile (GLES/switch-mesa) ; repris : hôte cpal audout ; à faire sur vraie console : garde du pushbuf libdrm_nouveau, récupération des threads détachés, sortie de tout le processus, battement de cœur",
+        "KoHaku743/horizon-nx": "LGPL-3.0, Vulkan NVK ; repris : politique du boost CPU, limite de distance 12",
+        "OverkillLabs3/horizon-nx2": "LGPL-3.0, correctif Switch 2 de Horizon NX ; repris : redimensionnement des sprites (réécrit)",
+        "MakrSas/horizon-switch": "MIT, Vulkan NVK ; rien repris (piste Vulkan, gros chantier)",
+        "DuduSync/horizon-ports": "sans licence : rien repris",
+        "Djihads80/horizon-nx-launcher": "lanceur sur console pour Horizon NX ; rien repris"
+      },
+      "licence": "Le .nro/.nsp contient du code GPL-3.0 (hôte cpal et audio.c de Lciarallo) : à distribuer sous GPL-3.0 avec les sources. Le workspace switch/Cargo.toml dit encore license = \"MIT\" (non changé, à décider)"
+    }
+  }
 }

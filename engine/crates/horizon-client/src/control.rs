@@ -427,10 +427,9 @@ impl Drop for Server {
 /// `player-import` carries a whole player, a few hundred kilobytes at most).
 const MAX_LINE: u64 = 16 << 20;
 
+/// Reads and answers through the one connection (`get_mut`), without a copy of it: libnx (the
+/// Nintendo Switch) cannot duplicate a socket.
 fn serve(stream: Stream, sender: &mpsc::Sender<Request>) {
-    let Ok(mut writer) = stream.try_clone() else {
-        return;
-    };
     let mut reader = BufReader::new(stream);
     loop {
         let mut bytes = Vec::new();
@@ -442,7 +441,7 @@ fn serve(stream: Stream, sender: &mpsc::Sender<Request>) {
             Ok(_) => {}
         }
         if bytes.len() as u64 > MAX_LINE {
-            let _ = writeln!(writer, r#"{{"error":"the request is longer than 16 MiB"}}"#);
+            let _ = writeln!(reader.get_mut(), r#"{{"error":"the request is longer than 16 MiB"}}"#);
             return;
         }
         let Ok(line) = String::from_utf8(bytes) else {
@@ -460,7 +459,7 @@ fn serve(stream: Stream, sender: &mpsc::Sender<Request>) {
         let text = response
             .recv()
             .unwrap_or_else(|_| r#"{"error":"game exited"}"#.to_owned());
-        if writeln!(writer, "{text}").is_err() {
+        if writeln!(reader.get_mut(), "{text}").is_err() {
             return;
         }
     }

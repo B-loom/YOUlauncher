@@ -342,7 +342,7 @@ pub struct Adapter {
 pub struct Device {
     shared: Arc<AdapterShared>,
     main_vao: glow::VertexArray,
-    #[cfg(all(native, feature = "renderdoc"))]
+    #[cfg(all(native, feature = "renderdoc", not(horizon_os)))]
     render_doc: crate::auxil::renderdoc::RenderDoc,
     counters: Arc<wgt::HalCounters>,
 }

@@ -92,13 +92,31 @@ impl SpriteAnimation {
         let pick = |i: u32, extent: u32, along: u32| {
             u64::from(i) * side / u64::from(extent) * u64::from(along) / side
         };
-        let mut out = Vec::with_capacity(width as usize * height as usize * 4);
-        for y in 0..height {
-            let row = pick(y, height, fh) * u64::from(fw);
-            for x in 0..width {
-                let offset = ((row + pick(x, width, fw)) * 4) as usize;
-                out.extend_from_slice(&source[offset..offset + 4]);
+        // The same nearest picks, with each output column's worked out once instead of on every
+        // row (three 64-bit divisions a pixel were a quarter of the render thread's time on the
+        // Switch, as OverkillLabs3/horizon-nx2 measured), and a row that picks the same source
+        // row as the one before copied whole.
+        let columns: Vec<usize> = (0..width)
+            .map(|x| pick(x, width, fw) as usize * 4)
+            .collect();
+        let row_bytes = width as usize * 4;
+        let mut out = vec![0u8; row_bytes * height as usize];
+        let mut previous: Option<(u64, usize)> = None;
+        for y in 0..height as usize {
+            let row = pick(y as u32, height, fh) * u64::from(fw);
+            let at = y * row_bytes;
+            if let Some((same, from)) = previous
+                && same == row
+            {
+                out.copy_within(from..from + row_bytes, at);
+                continue;
             }
+            let base = row as usize * 4;
+            for (x, column) in columns.iter().enumerate() {
+                let offset = base + column;
+                out[at + x * 4..at + x * 4 + 4].copy_from_slice(&source[offset..offset + 4]);
+            }
+            previous = Some((row, at));
         }
         out
     }
@@ -2198,6 +2216,42 @@ mod png_size_tests {
                 squared.resized_pixels(1, width, height),
                 "{width}x{height}"
             );
+        }
+    }
+
+    /// The resample picks what the plain per-pixel loop it replaced picked, whether a row is
+    /// worked out or copied: square and not-yet-square frames, shrunk, grown and stretched.
+    #[test]
+    fn resized_pixels_picks_as_the_per_pixel_loop() {
+        fn per_pixel(source: &[u8], [fw, fh]: [u32; 2], width: u32, height: u32) -> Vec<u8> {
+            let side = u64::from(fw.max(fh));
+            let pick = |i: u32, extent: u32, along: u32| {
+                u64::from(i) * side / u64::from(extent) * u64::from(along) / side
+            };
+            let mut out = Vec::new();
+            for y in 0..height {
+                let row = pick(y, height, fh) * u64::from(fw);
+                for x in 0..width {
+                    let offset = ((row + pick(x, width, fw)) * 4) as usize;
+                    out.extend_from_slice(&source[offset..offset + 4]);
+                }
+            }
+            out
+        }
+        for shape in [[4, 4], [4, 2], [3, 7], [16, 16]] {
+            let frame = pattern(shape[0], shape[1]);
+            let mut animation =
+                super::test_frames(0, vec![frame.clone(), frame.clone()], r#"{"frametime":1}"#);
+            if shape[0] != shape[1] {
+                animation.shape = Some(shape);
+            }
+            for (width, height) in [(4, 4), (8, 8), (3, 5), (16, 2), (1, 1), (32, 9)] {
+                assert_eq!(
+                    animation.resized_pixels(1, width, height),
+                    per_pixel(&frame, shape, width, height),
+                    "{shape:?} to {width}x{height}"
+                );
+            }
         }
     }
 

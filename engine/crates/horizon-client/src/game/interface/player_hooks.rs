@@ -23,6 +23,12 @@ pub(crate) fn register() {
     if let Err(e) = super::cosmetics::register() {
         log::error!("Cosmetics: their hooks came too late: {e}");
     }
+    if let Err(e) = super::youlauncher_page::register() {
+        log::error!("YOUlauncher: the YOUlauncher page came too late: {e}");
+    }
+    if let Err(e) = super::twitch::register() {
+        log::error!("YOUlauncher: the Streamer page came too late: {e}");
+    }
 }
 
 /// The models of the world a window shows: its own first, then the other players and mannequins.

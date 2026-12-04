@@ -157,6 +157,93 @@ pub fn delete(world: &World) -> Result<()> {
     util::to_trash(&world.path)
 }
 
+/// A world outside this instance: in another instance, another YOUlauncher (the installed one,
+/// or another portable copy beside this one) or the official launcher.
+#[derive(Debug, Clone)]
+pub struct Found {
+    /// Where it is, for the list: "Launcher officiel", "YOUlauncher installé · Horizon-26.3"…
+    pub source: String,
+    pub world: World,
+}
+
+/// The worlds `import_folder` can copy into `inst`, by source.
+pub fn elsewhere(dirs: &Dirs, inst: &Instance) -> Vec<Found> {
+    let own = saves_dir(dirs, inst);
+    let mut roots: Vec<(String, PathBuf)> = vec![("Ce YOUlauncher".into(), dirs.root.clone())];
+    if dirs.portable {
+        if let Some(installed) = crate::paths::installed_root().filter(|r| *r != dirs.root) {
+            roots.push(("YOUlauncher installé".into(), installed));
+        }
+        // Other portable copies in the folder this one sits in (older versions, say).
+        let here = dirs.root.parent().map(Path::to_path_buf);
+        if let Some(parent) = here.as_deref().and_then(Path::parent) {
+            for e in std::fs::read_dir(parent).into_iter().flatten().flatten() {
+                let p = e.path();
+                if Some(&p) != here.as_ref() && p.join("portable.txt").is_file() && p.join("data").is_dir() {
+                    roots.push((format!("YOUlauncher {}", e.file_name().to_string_lossy()), p.join("data")));
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for (label, root) in roots {
+        let mut found = Vec::new();
+        find_saves(&root.join("instances"), 4, &mut found);
+        for saves in found.into_iter().filter(|s| *s != own) {
+            // instances/<kind>/<instance>/minecraft/saves: the instance's folder name.
+            let instance = saves.parent().and_then(Path::parent).and_then(Path::file_name).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            push_worlds(&mut out, &format!("{label} · {instance}"), &saves);
+        }
+    }
+    if let Some(official) = dirs::data_dir().map(|d| d.join(".minecraft").join("saves")) {
+        push_worlds(&mut out, "Launcher officiel", &official);
+    }
+    out
+}
+
+fn find_saves(dir: &Path, depth: u32, out: &mut Vec<PathBuf>) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let p = e.path();
+        if !p.is_dir() {
+            continue;
+        }
+        if e.file_name() == "saves" {
+            out.push(p);
+        } else if depth > 0 {
+            find_saves(&p, depth - 1, out);
+        }
+    }
+}
+
+fn push_worlds(out: &mut Vec<Found>, source: &str, saves: &Path) {
+    let Ok(rd) = std::fs::read_dir(saves) else { return };
+    let mut worlds: Vec<World> = rd.flatten().filter(|e| e.path().join("level.dat").is_file()).map(|e| read_world(&e.path())).collect();
+    worlds.sort_by(|a, b| b.modified.cmp(&a.modified));
+    out.extend(worlds.into_iter().map(|world| Found { source: source.to_string(), world }));
+}
+
+/// Copies a world folder into the instance, under a new folder when the name is taken: neither
+/// the original nor an existing world is touched. Returns the new world folder.
+pub fn import_folder(dirs: &Dirs, inst: &Instance, world: &Path) -> Result<PathBuf> {
+    if !world.join("level.dat").is_file() {
+        bail!("Ce dossier n'est pas un monde Minecraft (level.dat absent)");
+    }
+    if world.join("session.lock").exists() && is_locked(&world.join("session.lock")) {
+        bail!("Ce monde est ouvert dans un jeu : ferme-le d'abord.");
+    }
+    let saves = saves_dir(dirs, inst);
+    std::fs::create_dir_all(&saves)?;
+    let base = world.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Monde".into());
+    let dest = util::unique_dir(&saves, &base);
+    if let Err(e) = util::copy_dir(world, &dest) {
+        std::fs::remove_dir_all(&dest).ok();
+        return Err(e);
+    }
+    // A copied lock would say the new world is open.
+    std::fs::remove_file(dest.join("session.lock")).ok();
+    Ok(dest)
+}
+
 fn is_locked(lock: &Path) -> bool {
     // A running game holds session.lock open with an exclusive lock on Windows.
     std::fs::OpenOptions::new().write(true).open(lock).is_err()

@@ -37,7 +37,8 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            language: "fr".into(),
+            // The system's language (crate::i18n).
+            language: "auto".into(),
             animations: true,
             notifications: true,
             minimize_on_launch: false,

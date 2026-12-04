@@ -25,10 +25,13 @@ pub struct State {
     tab: Tab,
     cache: Option<(String, Vec<World>, Vec<Backup>, Vec<Screenshot>)>,
     loading: bool,
+    /// "Importer d'ailleurs": open, and the worlds found elsewhere once read (`worlds::elsewhere`).
+    elsewhere_open: bool,
+    elsewhere: Option<Vec<worlds::Found>>,
 }
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    header(ui, "Captures et mondes", "Mondes, sauvegardes et captures d'écran de chaque instance.");
+    header(ui, crate::i18n::t("Captures et mondes"), crate::i18n::t("Mondes, sauvegardes et captures d'écran de chaque instance."));
     ui.horizontal(|ui| {
         ui.label("Instance");
         let mut selected = app.worlds.instance.clone();
@@ -37,12 +40,12 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             app.worlds.instance = selected;
             app.worlds.cache = None;
         }
-        if ui.button("Actualiser").clicked() {
+        if ui.button(crate::i18n::t("Actualiser")).clicked() {
             app.worlds.cache = None;
         }
     });
     let Some(inst) = app.worlds.instance.as_ref().and_then(|id| app.instance(id)).cloned() else {
-        ui.label(theme::muted("Crée d'abord une instance."));
+        ui.label(theme::muted(crate::i18n::t("Crée d'abord une instance.")));
         return;
     };
     if app.worlds.cache.as_ref().is_none_or(|c| c.0 != inst.id) && !app.worlds.loading {
@@ -104,22 +107,105 @@ fn op(app: &mut App, inst: &Instance, title: String, done: String, f: impl FnOnc
     );
 }
 
-fn worlds_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[World]) {
-    ui.horizontal(|ui| {
-        if ui.button("Importer un monde (.zip)…").clicked() {
-            if let Some(path) = rfd::FileDialog::new().add_filter("Archive ZIP", &["zip"]).pick_file() {
-                let dirs = app.core.dirs.clone();
-                let inst2 = inst.clone();
-                op(app, inst, "Importation du monde".into(), "Monde importé.".into(), move || worlds::import_zip(&dirs, &inst2, &path).map(|_| ()));
+/// The worlds found outside this instance, each with a button that copies it in.
+fn elsewhere_dialog(app: &mut App, ctx: &egui::Context, inst: &Instance) {
+    let mut chosen: Option<worlds::Found> = None;
+    let mut close = false;
+    egui::Modal::new(egui::Id::new("worlds-elsewhere")).show(ctx, |ui| {
+        ui.set_width(620.0);
+        ui.label(theme::section(&format!("Importer un monde dans {}", inst.name)));
+        ui.label(theme::small(crate::i18n::t("Le monde est copié dans cette instance : l'original n'est ni déplacé ni modifié. Un monde d'une autre version de Minecraft est converti par le jeu à sa première ouverture : garde l'original comme sauvegarde.")));
+        ui.add_space(8.0);
+        match &app.worlds.elsewhere {
+            None => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(crate::i18n::t("Recherche des mondes…"));
+                });
+            }
+            Some(list) if list.is_empty() => {
+                ui.label(theme::muted(crate::i18n::t("Aucun autre monde trouvé (launcher officiel, autres versions de YOUlauncher, autres instances).")));
+            }
+            Some(list) => {
+                egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+                    let mut source = "";
+                    for (i, f) in list.iter().enumerate() {
+                        if f.source != source {
+                            source = &f.source;
+                            ui.add_space(6.0);
+                            ui.label(RichText::new(source).strong());
+                        }
+                        ui.push_id(i, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.label(&f.world.name);
+                                if let Some(v) = &f.world.version {
+                                    theme::badge(ui, &format!("Minecraft {v}"), ACCENT2);
+                                }
+                                ui.label(theme::small(format!("{} · {}", theme::ago(f.world.modified), human_size(f.world.size))));
+                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                    if ui.button("Importer").clicked() {
+                                        chosen = Some(f.clone());
+                                    }
+                                });
+                            });
+                        });
+                    }
+                });
             }
         }
-        if ui.button("Ouvrir le dossier saves").clicked() {
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(crate::i18n::t("Choisir un dossier de monde…")).clicked() {
+                if let Some(path) = rfd::FileDialog::new().pick_folder() {
+                    let world = World { folder: String::new(), name: path.display().to_string(), version: None, game_mode: None, hardcore: false, modified: 0, size: 0, path };
+                    chosen = Some(worlds::Found { source: String::new(), world });
+                }
+            }
+            if ui.button(crate::i18n::t("Fermer")).clicked() {
+                close = true;
+            }
+        });
+    });
+    if let Some(f) = chosen {
+        let (dirs, inst2, name) = (app.core.dirs.clone(), inst.clone(), f.world.name.clone());
+        op(app, inst, format!("Importation de {name}"), format!("« {name} » importé dans {}.", inst.name), move || {
+            worlds::import_folder(&dirs, &inst2, &f.world.path).map(|_| ())
+        });
+        close = true;
+    }
+    if close {
+        app.worlds.elsewhere_open = false;
+    }
+}
+
+fn worlds_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[World]) {
+    ui.horizontal(|ui| {
+        if ui.button(crate::i18n::t("Importer un monde (.zip)…")).clicked() {
+            if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::t("Archive ZIP"), &["zip"]).pick_file() {
+                let dirs = app.core.dirs.clone();
+                let inst2 = inst.clone();
+                op(app, inst, crate::i18n::t("Importation du monde").into(), crate::i18n::t("Monde importé.").into(), move || worlds::import_zip(&dirs, &inst2, &path).map(|_| ()));
+            }
+        }
+        if ui.button(crate::i18n::t("Importer d'ailleurs…")).on_hover_text(crate::i18n::t("Un monde du launcher officiel, d'une autre version de YOUlauncher ou d'une autre instance : il est copié, l'original ne change pas.")).clicked() {
+            app.worlds.elsewhere_open = true;
+            app.worlds.elsewhere = None;
+            let (core, inst2) = (app.core.clone(), inst.clone());
+            app.run(
+                async move { tokio::task::spawn_blocking(move || worlds::elsewhere(&core.dirs, &inst2)).await },
+                |app, r| app.worlds.elsewhere = Some(r.unwrap_or_default()),
+            );
+        }
+        if ui.button(crate::i18n::t("Ouvrir le dossier saves")).clicked() {
             let _ = youlauncher_core::paths::reveal(&worlds::saves_dir(&app.core.dirs, inst));
         }
     });
+    if app.worlds.elsewhere_open {
+        elsewhere_dialog(app, ui.ctx(), inst);
+    }
     ui.add_space(6.0);
     if list.is_empty() {
-        ui.label(theme::muted("Aucun monde dans cette instance."));
+        ui.label(theme::muted(crate::i18n::t("Aucun monde dans cette instance.")));
     }
     for w in list {
         ui.push_id(&w.folder, |ui| {
@@ -147,30 +233,30 @@ fn worlds_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[World])
                         });
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(RichText::new("Supprimer").color(theme::DANGER)).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER)).clicked() {
                             let world = w.clone();
                             let inst2 = inst.clone();
                             app.ask(
                                 format!("Supprimer le monde « {} » ?", w.name),
-                                "Le monde part dans la corbeille de Windows. Pense à le sauvegarder avant.",
-                                "Mettre à la corbeille",
+                                crate::i18n::t("Le monde part dans la corbeille de Windows. Pense à le sauvegarder avant."),
+                                crate::i18n::t("Mettre à la corbeille"),
                                 move |app| {
                                     let name = world.name.clone();
-                                    op(app, &inst2, "Suppression du monde".into(), format!("« {name} » est dans la corbeille."), move || worlds::delete(&world));
+                                    op(app, &inst2, crate::i18n::t("Suppression du monde").into(), format!("« {name} » est dans la corbeille."), move || worlds::delete(&world));
                                 },
                             );
                         }
-                        if ui.button("Exporter…").clicked() {
-                            if let Some(path) = rfd::FileDialog::new().set_file_name(format!("{}.zip", w.folder)).add_filter("Archive ZIP", &["zip"]).save_file() {
+                        if ui.button(crate::i18n::t("Exporter…")).clicked() {
+                            if let Some(path) = rfd::FileDialog::new().set_file_name(format!("{}.zip", w.folder)).add_filter(crate::i18n::t("Archive ZIP"), &["zip"]).save_file() {
                                 let world = w.clone();
-                                op(app, inst, "Exportation du monde".into(), "Monde exporté.".into(), move || worlds::export(&world, &path));
+                                op(app, inst, crate::i18n::t("Exportation du monde").into(), crate::i18n::t("Monde exporté.").into(), move || worlds::export(&world, &path));
                             }
                         }
-                        if ui.button("Dupliquer").clicked() {
+                        if ui.button(crate::i18n::t("Dupliquer")).clicked() {
                             let (dirs, inst2, world) = (app.core.dirs.clone(), inst.clone(), w.clone());
-                            op(app, inst, "Duplication du monde".into(), "Monde dupliqué.".into(), move || worlds::duplicate(&dirs, &inst2, &world).map(|_| ()));
+                            op(app, inst, crate::i18n::t("Duplication du monde").into(), crate::i18n::t("Monde dupliqué.").into(), move || worlds::duplicate(&dirs, &inst2, &world).map(|_| ()));
                         }
-                        if ui.button(RichText::new("Sauvegarder").strong()).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Sauvegarder")).strong()).clicked() {
                             let (dirs, inst2, world) = (app.core.dirs.clone(), inst.clone(), w.clone());
                             op(app, inst, format!("Sauvegarde de {}", w.name), format!("« {} » sauvegardé.", w.name), move || worlds::backup(&dirs, &inst2, &world).map(|_| ()));
                         }
@@ -184,14 +270,14 @@ fn worlds_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[World])
 
 fn backups_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[Backup]) {
     ui.horizontal(|ui| {
-        ui.label(theme::small("Sauvegardes rangées hors de l'instance : une réparation ou une mise à jour du launcher n'y touche pas."));
-        if ui.button("Ouvrir le dossier").clicked() {
+        ui.label(theme::small(crate::i18n::t("Sauvegardes rangées hors de l'instance : une réparation ou une mise à jour du launcher n'y touche pas.")));
+        if ui.button(crate::i18n::t("Ouvrir le dossier")).clicked() {
             let _ = youlauncher_core::paths::reveal(&worlds::backups_dir(&app.core.dirs, inst));
         }
     });
     ui.add_space(6.0);
     if list.is_empty() {
-        ui.label(theme::muted("Aucune sauvegarde. Utilise « Sauvegarder » sur un monde."));
+        ui.label(theme::muted(crate::i18n::t("Aucune sauvegarde. Utilise « Sauvegarder » sur un monde.")));
     }
     for b in list {
         ui.push_id(&b.name, |ui| {
@@ -203,16 +289,16 @@ fn backups_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[Backup
                         ui.label(theme::small(format!("{} · {}", theme::ago(b.modified), human_size(b.size))));
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(RichText::new("Supprimer").color(theme::DANGER)).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER)).clicked() {
                             let path = b.path.clone();
                             let inst2 = inst.clone();
-                            app.ask("Supprimer cette sauvegarde ?", "L'archive part dans la corbeille.", "Mettre à la corbeille", move |app| {
-                                op(app, &inst2, "Suppression de la sauvegarde".into(), "Sauvegarde supprimée.".into(), move || youlauncher_core::util::to_trash(&path));
+                            app.ask(crate::i18n::t("Supprimer cette sauvegarde ?"), crate::i18n::t("L'archive part dans la corbeille."), crate::i18n::t("Mettre à la corbeille"), move |app| {
+                                op(app, &inst2, crate::i18n::t("Suppression de la sauvegarde").into(), crate::i18n::t("Sauvegarde supprimée.").into(), move || youlauncher_core::util::to_trash(&path));
                             });
                         }
-                        if ui.button(RichText::new("Restaurer").strong()).on_hover_text("Restauré dans un nouveau dossier si le monde existe déjà : rien n'est écrasé.").clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Restaurer")).strong()).on_hover_text(crate::i18n::t("Restauré dans un nouveau dossier si le monde existe déjà : rien n'est écrasé.")).clicked() {
                             let (dirs, inst2, path) = (app.core.dirs.clone(), inst.clone(), b.path.clone());
-                            op(app, inst, "Restauration".into(), "Monde restauré.".into(), move || worlds::import_zip(&dirs, &inst2, &path).map(|_| ()));
+                            op(app, inst, "Restauration".into(), crate::i18n::t("Monde restauré.").into(), move || worlds::import_zip(&dirs, &inst2, &path).map(|_| ()));
                         }
                     });
                 });
@@ -224,7 +310,7 @@ fn backups_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[Backup
 
 fn shots_tab(app: &mut App, ui: &mut egui::Ui, list: &[Screenshot]) {
     if list.is_empty() {
-        ui.label(theme::muted("Aucune capture. Appuie sur F2 en jeu."));
+        ui.label(theme::muted(crate::i18n::t("Aucune capture. Appuie sur F2 en jeu.")));
         return;
     }
     let width = ui.available_width();
@@ -255,20 +341,20 @@ fn shots_tab(app: &mut App, ui: &mut egui::Ui, list: &[Screenshot]) {
                     ui.painter().rect_stroke(img, 10.0, egui::Stroke::new(2.0_f32, ACCENT), egui::StrokeKind::Inside);
                 }
                 ui.painter().text(img.left_bottom() + Vec2::new(2.0, 6.0), egui::Align2::LEFT_TOP, &s.name, egui::FontId::proportional(12.0), MUTED);
-                let resp = resp.on_hover_text("Clic : ouvrir · clic droit : options");
+                let resp = resp.on_hover_text(crate::i18n::t("Clic : ouvrir · clic droit : options"));
                 if resp.clicked() {
                     let _ = open::that_detached(&s.path);
                 }
                 resp.context_menu(|ui| {
-                    if ui.button("Ouvrir").clicked() {
+                    if ui.button(crate::i18n::t("Ouvrir")).clicked() {
                         let _ = open::that_detached(&s.path);
                         ui.close_menu();
                     }
-                    if ui.button("Copier le chemin").clicked() {
+                    if ui.button(crate::i18n::t("Copier le chemin")).clicked() {
                         ui.ctx().copy_text(s.path.display().to_string());
                         ui.close_menu();
                     }
-                    if ui.button(RichText::new("Mettre à la corbeille").color(theme::DANGER)).clicked() {
+                    if ui.button(RichText::new(crate::i18n::t("Mettre à la corbeille")).color(theme::DANGER)).clicked() {
                         match worlds::delete_screenshot(s) {
                             Ok(()) => app.worlds.cache = None,
                             Err(e) => app.report("Capture", &e),

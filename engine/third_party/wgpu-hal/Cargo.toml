@@ -322,13 +322,22 @@ features = ["hashbrown"]
 optional = true
 default-features = false
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies.khronos-egl]
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "horizon")))'.dependencies.khronos-egl]
 version = "6"
 features = ["dynamic"]
 optional = true
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies.libloading]
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "horizon")))'.dependencies.libloading]
 version = "0.8"
+optional = true
+
+# YOUlauncher: the Nintendo Switch links switch-mesa's libEGL statically (no dlopen there).
+[target.'cfg(target_os = "horizon")'.dependencies.khronos-egl]
+version = "6"
+features = [
+    "static",
+    "no-pkg-config",
+]
 optional = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies.renderdoc-sys]
@@ -475,7 +484,7 @@ version = "0.2.183"
 optional = true
 default-features = false
 
-[target."cfg(unix)".dependencies.wayland-sys]
+[target.'cfg(all(unix, not(target_os = "horizon")))'.dependencies.wayland-sys]
 version = "0.31.3"
 features = [
     "client",

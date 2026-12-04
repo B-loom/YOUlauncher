@@ -21,15 +21,15 @@ pub struct State {
 }
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    header(ui, "Modpacks", "Un modpack installé devient une instance indépendante : ses mods, ses réglages, ses mondes et sa mémoire.");
+    header(ui, "Modpacks", crate::i18n::t("Un modpack installé devient une instance indépendante : ses mods, ses réglages, ses mondes et sa mémoire."));
     ui.columns(2, |cols| {
         theme::card().show(&mut cols[0], |ui| {
             ui.set_width(ui.available_width());
             ui.label(theme::section("Importer"));
-            ui.label(theme::muted("Un fichier .mrpack (format Modrinth). Les fichiers sont téléchargés depuis les sources autorisées par le format et vérifiés."));
+            ui.label(theme::muted(crate::i18n::t("Un fichier .mrpack (format Modrinth). Les fichiers sont téléchargés depuis les sources autorisées par le format et vérifiés.")));
             ui.add_space(8.0);
-            if theme::primary_button(ui, "Importer un .mrpack…", Vec2::new(220.0, 38.0), true).clicked() {
-                if let Some(path) = rfd::FileDialog::new().add_filter("Modpack Modrinth", &["mrpack"]).pick_file() {
+            if theme::primary_button(ui, crate::i18n::t("Importer un .mrpack…"), Vec2::new(220.0, 38.0), true).clicked() {
+                if let Some(path) = rfd::FileDialog::new().add_filter(crate::i18n::t("Modpack Modrinth"), &["mrpack"]).pick_file() {
                     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                     app.job(
                         format!("Modpack {name}"),
@@ -40,24 +40,24 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 }
             }
             ui.add_space(6.0);
-            ui.label(theme::small("Créer un modpack : crée une instance Fabric ou Quilt (page Jouer), ajoute ses mods, puis exporte-la ici."));
+            ui.label(theme::small(crate::i18n::t("Créer un modpack : crée une instance Fabric ou Quilt (page Jouer), ajoute ses mods, puis exporte-la ici.")));
         });
         theme::card().show(&mut cols[1], |ui| {
             ui.set_width(ui.available_width());
-            ui.label(theme::section("Exporter une instance"));
+            ui.label(theme::section(crate::i18n::t("Exporter une instance")));
             instance_picker(ui, "export-instance", &app.instances, &mut app.modpacks.export_instance, |_| true);
             ui.horizontal(|ui| {
-                ui.label("Version du pack");
+                ui.label(crate::i18n::t("Version du pack"));
                 if app.modpacks.export_version.is_empty() {
                     app.modpacks.export_version = "1.0.0".into();
                 }
                 ui.add(egui::TextEdit::singleline(&mut app.modpacks.export_version).desired_width(100.0));
             });
             let inst = app.modpacks.export_instance.as_ref().and_then(|id| app.instance(id)).cloned();
-            if ui.add_enabled(inst.is_some(), egui::Button::new("Exporter en .mrpack…")).clicked() {
+            if ui.add_enabled(inst.is_some(), egui::Button::new(crate::i18n::t("Exporter en .mrpack…"))).clicked() {
                 if let Some(inst) = inst {
                     let file = format!("{}-{}.mrpack", youlauncher_core::util::slug(&inst.name), app.modpacks.export_version);
-                    if let Some(path) = rfd::FileDialog::new().set_file_name(file).add_filter("Modpack Modrinth", &["mrpack"]).save_file() {
+                    if let Some(path) = rfd::FileDialog::new().set_file_name(file).add_filter(crate::i18n::t("Modpack Modrinth"), &["mrpack"]).save_file() {
                         let version = app.modpacks.export_version.clone();
                         let name = inst.name.clone();
                         app.job(
@@ -75,15 +75,15 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                     }
                 }
             }
-            ui.label(theme::small("Mods Modrinth : liens de téléchargement. Autres mods, config, resource packs, shaders : inclus."));
+            ui.label(theme::small(crate::i18n::t("Mods Modrinth : liens de téléchargement. Autres mods, config, resource packs, shaders : inclus.")));
         });
     });
     ui.add_space(16.0);
-    ui.label(theme::section("Modpacks Modrinth (Fabric et Quilt)"));
+    ui.label(theme::section(crate::i18n::t("Modpacks Modrinth (Fabric et Quilt)")));
     ui.add_space(4.0);
     let mut go = !app.modpacks.searched && !app.modpacks.searching;
     ui.horizontal(|ui| {
-        let resp = ui.add(egui::TextEdit::singleline(&mut app.modpacks.query).hint_text("Rechercher un modpack").desired_width(320.0));
+        let resp = ui.add(egui::TextEdit::singleline(&mut app.modpacks.query).hint_text(crate::i18n::t("Rechercher un modpack")).desired_width(320.0));
         if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
             go = true;
         }
@@ -109,7 +109,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     if app.modpacks.searching {
         ui.spinner();
     }
-    ui.label(theme::small("CurseForge : non intégré, son API exige une clé privée par application que ses conditions interdisent de distribuer dans un client open source."));
+    ui.label(theme::small(crate::i18n::t("CurseForge : non intégré, son API exige une clé privée par application que ses conditions interdisent de distribuer dans un client open source.")));
     ui.add_space(6.0);
     match app.modpacks.results.clone() {
         Some(Err(e)) => {

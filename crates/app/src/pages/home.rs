@@ -79,27 +79,27 @@ fn hero(app: &mut App, ui: &mut egui::Ui) {
     let name = app.accounts.active().map(|a| a.name.clone());
     ui.label(RichText::new(match &name {
         Some(n) => format!("Bon retour, {n}"),
-        None => "Bienvenue sur YOUlauncher".into(),
+        None => crate::i18n::t("Bienvenue sur YOUlauncher").into(),
     })
     .font(theme::bold(30.0))
     .color(Color32::WHITE));
     let inst = last_instance(app);
     match &inst {
         Some(i) => ui.label(RichText::new(format!("{}  ·  Minecraft {}  ·  {}", i.name, i.shown_version(), i.loader_label())).size(15.0).color(Color32::from_white_alpha(200))),
-        None => ui.label(RichText::new("Crée une instance pour commencer à jouer.").size(15.0).color(Color32::from_white_alpha(200))),
+        None => ui.label(RichText::new(crate::i18n::t("Crée une instance pour commencer à jouer.")).size(15.0).color(Color32::from_white_alpha(200))),
     };
     ui.add_space(18.0);
     match inst {
         Some(i) => {
             let running = app.core.running_games().iter().any(|g| g.instance_id == i.id);
             let busy = app.core.jobs.is_busy(&Resume::Instance { id: i.id.clone() });
-            let label = if running { "EN JEU" } else if busy { "PRÉPARATION…" } else { "JOUER" };
+            let label = if running { crate::i18n::t("EN JEU") } else if busy { crate::i18n::t("PRÉPARATION…") } else { "JOUER" };
             if theme::primary_button(&mut ui, label, Vec2::new(230.0, 58.0), !running && !busy).clicked() {
                 app.launch(i, None);
             }
         }
         None => {
-            if theme::primary_button(&mut ui, "CRÉER UNE INSTANCE", Vec2::new(260.0, 58.0), true).clicked() {
+            if theme::primary_button(&mut ui, crate::i18n::t("CRÉER UNE INSTANCE"), Vec2::new(260.0, 58.0), true).clicked() {
                 play::open_new(app, None);
             }
         }
@@ -122,9 +122,9 @@ fn stats(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         let (value, sub, color) = match app.accounts.active() {
             Some(a) => (a.name.clone(), a.kind_label().to_string(), if a.kind == youlauncher_core::accounts::AccountKind::Microsoft { theme::SUCCESS } else { theme::WARNING }),
-            None => ("Aucun compte".into(), "Ajoute un compte pour jouer".into(), theme::DANGER),
+            None => (crate::i18n::t("Aucun compte").into(), crate::i18n::t("Ajoute un compte pour jouer").into(), theme::DANGER),
         };
-        if stat_card(ui, w, "COMPTE ACTIF", &value, &sub, color).clicked() {
+        if stat_card(ui, w, crate::i18n::t("COMPTE ACTIF"), &value, &sub, color).clicked() {
             app.go(Page::Accounts);
         }
         let running = app.core.jobs.running();
@@ -134,16 +134,16 @@ fn stats(app: &mut App, ui: &mut egui::Ui) {
             let f = running.iter().map(|j| j.fraction()).sum::<f32>() / running.len() as f32;
             (format!("{} en cours · {:.0} %", running.len(), f * 100.0), running[0].stage())
         };
-        if stat_card(ui, w, "TÉLÉCHARGEMENTS", &value, &sub, ACCENT2).clicked() {
+        if stat_card(ui, w, crate::i18n::t("TÉLÉCHARGEMENTS"), &value, &sub, ACCENT2).clicked() {
             app.go(Page::Downloads);
         }
         let last = last_instance(app);
         let (value, sub) = match (app.core.running_games().first(), &last) {
             (Some(g), _) => (format!("{} en jeu", g.instance_name), format!("depuis {}", theme::duration(g.started.elapsed().as_secs()))),
             (None, Some(i)) => (format!("Minecraft {}", i.shown_version()), format!("{} · joué {}", i.name, theme::ago(i.last_played.unwrap_or(0)))),
-            (None, None) => ("—".into(), "Aucune partie pour l'instant".into()),
+            (None, None) => ("—".into(), crate::i18n::t("Aucune partie pour l'instant").into()),
         };
-        if stat_card(ui, w, "DERNIÈRE VERSION JOUÉE", &value, &sub, ACCENT).clicked() {
+        if stat_card(ui, w, crate::i18n::t("DERNIÈRE VERSION JOUÉE"), &value, &sub, ACCENT).clicked() {
             app.go(Page::Play);
         }
     });
@@ -151,16 +151,16 @@ fn stats(app: &mut App, ui: &mut egui::Ui) {
 
 fn quick_access(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
-        ui.label(theme::section("Accès rapide"));
+        ui.label(theme::section(crate::i18n::t("Accès rapide")));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui.link("Toutes les instances").clicked() {
+            if ui.link(crate::i18n::t("Toutes les instances")).clicked() {
                 app.go(Page::Play);
             }
         });
     });
     ui.add_space(6.0);
     if app.instances.is_empty() {
-        ui.label(theme::muted("Tes instances apparaîtront ici."));
+        ui.label(theme::muted(crate::i18n::t("Tes instances apparaîtront ici.")));
         return;
     }
     let width = ui.available_width();
@@ -178,9 +178,9 @@ fn quick_access(app: &mut App, ui: &mut egui::Ui) {
 
 fn favorite_servers(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
-        ui.label(theme::section("Serveurs favoris"));
+        ui.label(theme::section(crate::i18n::t("Serveurs favoris")));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui.link("Gérer").clicked() {
+            if ui.link(crate::i18n::t("Gérer")).clicked() {
                 app.go(Page::Servers);
             }
         });
@@ -188,7 +188,7 @@ fn favorite_servers(app: &mut App, ui: &mut egui::Ui) {
     ui.add_space(6.0);
     let favorites: Vec<_> = app.servers.list.iter().filter(|s| s.favorite).cloned().collect();
     if favorites.is_empty() {
-        ui.label(theme::muted("Marque un serveur d'une étoile dans la page Serveurs."));
+        ui.label(theme::muted(crate::i18n::t("Marque un serveur d'une étoile dans la page Serveurs.")));
         return;
     }
     for s in favorites {
@@ -203,15 +203,15 @@ fn favorite_servers(app: &mut App, ui: &mut egui::Ui) {
                         theme::SUCCESS,
                         format!("{}/{} joueurs{}", st.online, st.max, st.latency_ms.map(|l| format!(" · {l} ms")).unwrap_or_default()),
                     ),
-                    Some(ServerState::Offline(_)) => (theme::DANGER, "Hors ligne".into()),
-                    _ => (MUTED, "Vérification…".into()),
+                    Some(ServerState::Offline(_)) => (theme::DANGER, crate::i18n::t("Hors ligne").into()),
+                    _ => (MUTED, crate::i18n::t("Vérification…").into()),
                 };
                 theme::dot(ui, color);
                 ui.label(RichText::new(&s.name).font(theme::bold(14.0)));
                 ui.label(theme::small(text));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let inst = s.instance.as_ref().and_then(|id| app.instance(id).cloned());
-                    if ui.add_enabled(inst.is_some(), egui::Button::new("Rejoindre")).on_disabled_hover_text("Choisis une instance pour ce serveur dans la page Serveurs").clicked() {
+                    if ui.add_enabled(inst.is_some(), egui::Button::new("Rejoindre")).on_disabled_hover_text(crate::i18n::t("Choisis une instance pour ce serveur dans la page Serveurs")).clicked() {
                         if let Some(i) = inst {
                             app.launch(i, Some((s.address.clone(), s.port)));
                         }
@@ -224,18 +224,18 @@ fn favorite_servers(app: &mut App, ui: &mut egui::Ui) {
 }
 
 fn news(app: &mut App, ui: &mut egui::Ui) {
-    ui.label(theme::section("Actualités Minecraft"));
+    ui.label(theme::section(crate::i18n::t("Actualités Minecraft")));
     ui.add_space(6.0);
     match app.news.clone() {
         None => {
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label(theme::muted("Chargement…"));
+                ui.label(theme::muted(crate::i18n::t("Chargement…")));
             });
         }
         Some(Err(e)) => {
             ui.label(theme::muted(e));
-            if ui.button("Réessayer").clicked() {
+            if ui.button(crate::i18n::t("Réessayer")).clicked() {
                 app.news = None;
                 app.load_news();
             }

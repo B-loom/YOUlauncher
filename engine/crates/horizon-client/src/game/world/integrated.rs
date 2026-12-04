@@ -545,6 +545,8 @@ impl Game<'_> {
         self.world_biomes_base = self.world_biomes.clone();
         let (res, pack, settings) = (self.res.clone(), self.pack.clone(), self.settings.clone());
         horizon_client::parallel::set_setting(settings.horizon.parallel_tick);
+        // Vanilla's integrated server writes chunks without flushing each region to the disk.
+        horizon_client::save::set_sync_chunk_writes(false);
         let flags = Arc::new(Flags::default());
         flags
             .render_distance

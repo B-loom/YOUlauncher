@@ -3,3 +3,6 @@
 *.part
 *.tmp
 
+
+# The Nintendo Switch port: its own project, published separately.
+/switch/

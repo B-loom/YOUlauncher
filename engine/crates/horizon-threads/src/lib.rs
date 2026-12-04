@@ -19,6 +19,8 @@ pub mod profile;
 #[cfg(target_os = "linux")]
 pub mod sampler;
 pub mod sizing;
+#[cfg(target_os = "horizon")]
+pub mod switch_heap;
 pub mod stack_dump;
 /// Alt+Space and a bare Alt never open the window's system menu, as in GLFW.
 #[cfg(target_os = "windows")]
@@ -575,7 +577,7 @@ pub fn catch_stop_signals() {}
 #[cfg(all(target_os = "linux", not(feature = "test-allocation-count")))]
 pub type Allocator = heap_sample::SamplingAllocator;
 #[cfg(all(not(target_os = "linux"), not(feature = "test-allocation-count")))]
-pub type Allocator = mimalloc::MiMalloc;
+pub type Allocator = Backing;
 /// The game's mimalloc allocator.
 #[cfg(not(feature = "test-allocation-count"))]
 pub const ALLOCATOR: Allocator = Allocator {};
@@ -607,8 +609,20 @@ pub fn heap_tag(name: &'static str) -> Option<heap_census::Tag> {
     HEAP_CENSUS.then(|| heap_census::tag(name))
 }
 
+/// The heap under every allocator of this crate: mimalloc, except on the Nintendo
+/// Switch (Horizon OS), where mimalloc cannot map memory and newlib's heap
+/// (libnx gives it the process's memory at start) takes its place, small blocks
+/// cached per thread ([`switch_heap::SwitchHeap`]).
+#[cfg(not(target_os = "horizon"))]
+pub type Backing = mimalloc::MiMalloc;
+#[cfg(target_os = "horizon")]
+pub type Backing = switch_heap::SwitchHeap;
+/// The value of [`Backing`].
+pub const BACKING: Backing = Backing {};
+
 /// `mi_option_purge_delay` in mimalloc.h (index 15 in v2 and v3); the bindings
 /// don't name it.
+#[cfg(not(target_os = "horizon"))]
 const PURGE_DELAY: libmimalloc_sys::mi_option_t = 15;
 /// `mi_option_allow_thp` in mimalloc.h (index 43 in v3); unnamed in the bindings too.
 #[cfg(target_os = "linux")]
@@ -626,6 +640,7 @@ const ALLOW_THP: libmimalloc_sys::mi_option_t = 43;
 /// game held 200 MiB more that way, at the same load time and frame rate.
 pub fn configure_allocator() {
     // SAFETY: sets one integer option, which mimalloc reads at each purge.
+    #[cfg(not(target_os = "horizon"))]
     unsafe {
         libmimalloc_sys::mi_option_set(PURGE_DELAY, 0);
     }
@@ -640,7 +655,15 @@ pub fn configure_allocator() {
 }
 
 /// The bytes the allocator has committed now and at its peak (mimalloc's
+/// process info), for `horizon-ctl memory`. Not tracked on the Switch: (0, 0).
+#[cfg(target_os = "horizon")]
+pub fn allocator_commit() -> (usize, usize) {
+    (0, 0)
+}
+
+/// The bytes the allocator has committed now and at its peak (mimalloc's
 /// process info), for `horizon-ctl memory`.
+#[cfg(not(target_os = "horizon"))]
 pub fn allocator_commit() -> (usize, usize) {
     let mut info = [0usize; 8];
     let [
@@ -716,6 +739,7 @@ pub fn release_free_memory() {
         .unwrap_or_else(|e| e.into_inner())
         .push(std::thread::current().name().unwrap_or_default().to_owned());
     // SAFETY: frees only pages no allocation uses (this thread's heap, shared arenas).
+    #[cfg(not(target_os = "horizon"))]
     unsafe {
         libmimalloc_sys::mi_collect(true);
     }

@@ -26,7 +26,7 @@ pub fn instance_picker(ui: &mut egui::Ui, id: &str, instances: &[Instance], sele
         .as_ref()
         .and_then(|s| choices.iter().find(|i| &i.id == s))
         .map(|i| format!("{}  ·  {} {}", i.name, i.shown_version(), i.loader_label()))
-        .unwrap_or_else(|| "Aucune instance compatible".into());
+        .unwrap_or_else(|| crate::i18n::t("Aucune instance compatible").into());
     egui::ComboBox::from_id_salt(id).width(340.0).selected_text(text).show_ui(ui, |ui| {
         for i in &choices {
             ui.selectable_value(selected, Some(i.id.clone()), format!("{}  ·  {} {}", i.name, i.shown_version(), i.loader_label()));

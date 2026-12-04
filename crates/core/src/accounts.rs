@@ -26,6 +26,9 @@ pub struct Account {
     pub kind: AccountKind,
     #[serde(default)]
     pub skin_url: Option<String>,
+    /// An offline profile's own skin (`skins\<uuid>.png`, `set_skin`) has slim arms.
+    #[serde(default)]
+    pub skin_slim: bool,
     /// When the stored Minecraft token expires (Unix seconds).
     #[serde(default)]
     pub token_expires_at: i64,
@@ -101,6 +104,7 @@ pub fn add_offline(core: &Core, name: &str) -> Result<Account> {
         name: name.to_string(),
         kind: AccountKind::Offline,
         skin_url: None,
+        skin_slim: false,
         token_expires_at: 0,
         added_at: util::now_unix(),
     };
@@ -108,6 +112,66 @@ pub fn add_offline(core: &Core, name: &str) -> Result<Account> {
     all.upsert(account.clone());
     all.save(core)?;
     Ok(account)
+}
+
+/// Where an offline profile's own skin is kept: in the data folder, so a portable copy (and the
+/// next version, which takes its data over) has it too.
+pub fn skin_path(core: &Core, uuid: &str) -> std::path::PathBuf {
+    core.dirs.root.join("skins").join(format!("{uuid}.png"))
+}
+
+/// A PNG's width and height, from its IHDR chunk.
+fn png_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    if bytes.len() < 24 || &bytes[..8] != b"\x89PNG\r\n\x1a\n" || &bytes[12..16] != b"IHDR" {
+        return None;
+    }
+    let int = |at: usize| u32::from_be_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]);
+    Some((int(16), int(20)))
+}
+
+/// Gives the offline profile `uuid` the skin in `png` (a Minecraft skin: 64x64, or the old 64x32)
+/// with classic or slim arms. The game shows it on this player only: other players see a skin
+/// only from Mojang's servers, through a Microsoft account.
+pub fn set_skin(core: &Core, uuid: &str, png: &std::path::Path, slim: bool) -> Result<()> {
+    let bytes = std::fs::read(png).with_context(|| format!("Lecture de {}", png.display()))?;
+    match png_size(&bytes) {
+        Some((64, 64 | 32)) => {}
+        Some((w, h)) => bail!("Ce n'est pas un skin Minecraft : l'image fait {w}×{h}, il faut 64×64 (ou 64×32)."),
+        None => bail!("Ce fichier n'est pas une image PNG."),
+    }
+    let mut all = Accounts::load(core);
+    let account = all.list.iter_mut().find(|a| a.uuid == uuid && a.kind == AccountKind::Offline).context("Profil hors ligne introuvable")?;
+    account.skin_slim = slim;
+    let dest = skin_path(core, uuid);
+    std::fs::create_dir_all(dest.parent().context("dossier des skins")?)?;
+    std::fs::write(&dest, &bytes)?;
+    all.save(core)
+}
+
+/// Classic or slim arms for the profile's skin.
+pub fn set_skin_slim(core: &Core, uuid: &str, slim: bool) -> Result<()> {
+    let mut all = Accounts::load(core);
+    if let Some(a) = all.list.iter_mut().find(|a| a.uuid == uuid) {
+        a.skin_slim = slim;
+    }
+    all.save(core)
+}
+
+/// Back to the default skin.
+pub fn remove_skin(core: &Core, uuid: &str) -> Result<()> {
+    match std::fs::remove_file(skin_path(core, uuid)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
+        _ => Ok(()),
+    }
+}
+
+/// The offline profile named `name`'s own skin, when it has one: its file and whether its arms
+/// are slim.
+pub fn offline_skin(core: &Core, name: &str) -> Option<(std::path::PathBuf, bool)> {
+    let all = Accounts::load(core);
+    let account = all.list.iter().find(|a| a.kind == AccountKind::Offline && a.name == name)?;
+    let path = skin_path(core, &account.uuid);
+    path.is_file().then_some((path, account.skin_slim))
 }
 
 pub fn set_active(core: &Core, uuid: &str) -> Result<()> {
@@ -177,6 +241,7 @@ async fn complete(core: &Core, tokens: &microsoft::MsTokens) -> Result<Account> 
         name: profile.name,
         kind: AccountKind::Microsoft,
         skin_url: profile.skin_url,
+        skin_slim: false,
         token_expires_at: util::now_unix() + login.expires_in,
         added_at: util::now_unix(),
     };

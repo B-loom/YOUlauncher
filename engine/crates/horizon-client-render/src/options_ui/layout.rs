@@ -148,8 +148,9 @@ impl OptionsUi {
                     ("horizon.pages.open.mods", Some(Page::Mods)),
                     ("options.credits_and_attribution", Some(Page::Credits)),
                 ];
-                // horizon-extras: without it, vanilla's last row instead of Horizon Settings and
-                // Mods: Telemetry Data (greyed: nothing is sent) and Credits & Attribution.
+                // horizon-extras: without it, no Mods, and Horizon Settings in Telemetry Data's slot
+                // (YOUlauncher: its pages live there: YOUlauncher, Streamer), then Credits &
+                // Attribution.
                 let plain;
                 let entries: &[_] = if horizon_extras() {
                     &entries
@@ -157,7 +158,7 @@ impl OptionsUi {
                     plain = [
                         &entries[..entries.len() - 3],
                         &[
-                            ("options.telemetry", None),
+                            ("horizon.pages.open.horizon_settings", Some(Page::Horizon)),
                             ("options.credits_and_attribution", Some(Page::Credits)),
                         ],
                     ]
