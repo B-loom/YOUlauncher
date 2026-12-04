@@ -103,6 +103,12 @@ player, LAN and the servers that accept offline players. Its skin is only seen b
 - **Language**: follows Windows (French or English), or chosen in Settings. The English interface
   is still being finished: a few sentences are still in French.
 
+> [!WARNING]
+> **The other clients are betas: expect A LOT of bugs and crashes.** PommeMC, RustCraft, Leafish
+> and YOUlauncher 1.8.9 (the tabs next to Rust 26.3 on the Play page) have not been improved or
+> really tested yet. **Play with the Rust 26.3 engine (Horizon) first**: it is the version
+> YOUlauncher is built around and the one that is tested.
+
 ### Credits
 
 YOUlauncher stands on the work of these projects. Thank you to their authors.
@@ -225,6 +231,13 @@ LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu 
   depuis le launcher officiel ou une autre version), captures, sauvegardes.
 - **Langue** : suit celle de Windows (français ou anglais), ou se choisit dans Paramètres.
   L'interface anglaise est encore en cours : quelques phrases restent en français.
+
+> [!WARNING]
+> **Les autres clients sont des bêtas : attends-toi à ÉNORMÉMENT de bugs et de crashs.** PommeMC,
+> RustCraft, Leafish et YOUlauncher 1.8.9 (les onglets à côté de Rust 26.3 dans la page Jouer)
+> n'ont pas encore été améliorés ni vraiment testés. **Joue surtout avec le moteur Rust 26.3
+> (Horizon)** : c'est la version autour de laquelle YOUlauncher est construit, et celle qui est
+> testée.
 
 ### Crédits
 
