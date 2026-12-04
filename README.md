@@ -31,11 +31,17 @@ Electron, no web page, no Python.
 
 ### Progress
 
-| Platform | Progress | |
-| --- | --- | --- |
-| 🖥️ **Windows (PC)** | <img src="assets/readme/progress-windows.svg" width="320" alt="100 %"> | ✅ Available now — this repository |
-| 🎮 **Nintendo Switch** | <img src="assets/readme/progress-switch.svg" width="320" alt="60 %"> | 🚧 Separate project — the full engine already runs in an emulator (display, controls, sound); testing on a real console is next |
-| 📱 **Android** | <img src="assets/readme/progress-android.svg" width="320" alt="0 %"> | 🔜 Not started yet — coming soon |
+**🖥️ Windows (PC)** — ✅ available now, in this repository
+
+<img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
+
+**🎮 Nintendo Switch** — 🚧 separate project: the full engine already runs in an emulator (display, controls, sound); testing on a real console is next
+
+<img src="assets/readme/progress-switch.svg" width="460" alt="Nintendo Switch: 60 %">
+
+**📱 Android** — 🔜 not started yet, coming soon
+
+<img src="assets/readme/progress-android.svg" width="460" alt="Android: 0 %">
 
 ### Download
 
@@ -146,11 +152,17 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 ### Avancement
 
-| Plateforme | Avancement | |
-| --- | --- | --- |
-| 🖥️ **Windows (PC)** | <img src="assets/readme/progress-windows.svg" width="320" alt="100 %"> | ✅ Disponible — ce dépôt |
-| 🎮 **Nintendo Switch** | <img src="assets/readme/progress-switch.svg" width="320" alt="60 %"> | 🚧 Projet à part — le moteur complet tourne déjà dans un émulateur (image, commandes, son) ; prochaine étape : les tests sur une vraie console |
-| 📱 **Android** | <img src="assets/readme/progress-android.svg" width="320" alt="0 %"> | 🔜 Pas encore commencé — bientôt |
+**🖥️ Windows (PC)** — ✅ disponible maintenant, dans ce dépôt
+
+<img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
+
+**🎮 Nintendo Switch** — 🚧 projet à part : le moteur complet tourne déjà dans un émulateur (image, commandes, son) ; prochaine étape, les tests sur une vraie console
+
+<img src="assets/readme/progress-switch.svg" width="460" alt="Nintendo Switch : 60 %">
+
+**📱 Android** — 🔜 pas encore commencé, bientôt
+
+<img src="assets/readme/progress-android.svg" width="460" alt="Android : 0 %">
 
 ### Télécharger
 
