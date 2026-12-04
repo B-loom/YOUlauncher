@@ -33,9 +33,9 @@ Electron, no web page, no Python.
 
 | Platform | Progress | |
 | --- | --- | --- |
-| 🖥️ **Windows (PC)** | `██████████` **100 %** | ✅ Available now — this repository |
-| 🎮 **Nintendo Switch** | `██████░░░░` **60 %** | 🚧 Separate project — the full engine already runs in an emulator (display, controls, sound); testing on a real console is next |
-| 📱 **Android** | `░░░░░░░░░░` **0 %** | 🔜 Not started yet — coming soon |
+| 🖥️ **Windows (PC)** | <img src="assets/readme/progress-windows.svg" width="320" alt="100 %"> | ✅ Available now — this repository |
+| 🎮 **Nintendo Switch** | <img src="assets/readme/progress-switch.svg" width="320" alt="60 %"> | 🚧 Separate project — the full engine already runs in an emulator (display, controls, sound); testing on a real console is next |
+| 📱 **Android** | <img src="assets/readme/progress-android.svg" width="320" alt="0 %"> | 🔜 Not started yet — coming soon |
 
 ### Download
 
@@ -148,9 +148,9 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 | Plateforme | Avancement | |
 | --- | --- | --- |
-| 🖥️ **Windows (PC)** | `██████████` **100 %** | ✅ Disponible — ce dépôt |
-| 🎮 **Nintendo Switch** | `██████░░░░` **60 %** | 🚧 Projet à part — le moteur complet tourne déjà dans un émulateur (image, commandes, son) ; prochaine étape : les tests sur une vraie console |
-| 📱 **Android** | `░░░░░░░░░░` **0 %** | 🔜 Pas encore commencé — bientôt |
+| 🖥️ **Windows (PC)** | <img src="assets/readme/progress-windows.svg" width="320" alt="100 %"> | ✅ Disponible — ce dépôt |
+| 🎮 **Nintendo Switch** | <img src="assets/readme/progress-switch.svg" width="320" alt="60 %"> | 🚧 Projet à part — le moteur complet tourne déjà dans un émulateur (image, commandes, son) ; prochaine étape : les tests sur une vraie console |
+| 📱 **Android** | <img src="assets/readme/progress-android.svg" width="320" alt="0 %"> | 🔜 Pas encore commencé — bientôt |
 
 ### Télécharger
 
