@@ -84,7 +84,20 @@ pub async fn check(core: &Core) -> Result<Option<Update>> {
         }
     };
     let file = release.assets.iter().find(|a| wanted(a)).map(|a| (a.name.clone(), a.browser_download_url.clone(), a.size));
-    Ok(Some(Update { version, page: release.html_url, notes: release.body, file }))
+    Ok(Some(Update { version, page: release.html_url, notes: plain_text(&release.body), file }))
+}
+
+/// GitHub's Markdown as plain text for the window: no `**`, backticks or heading marks.
+fn plain_text(markdown: &str) -> String {
+    markdown
+        .replace("\r\n", "\n")
+        .lines()
+        .map(|line| {
+            let line = line.trim_start_matches('#').trim_start();
+            line.replace("**", "").replace('`', "")
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Downloads the update. Portable: unpacked beside this copy, returns the new `YOUlauncher.exe`.

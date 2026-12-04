@@ -32,7 +32,7 @@ Write-Host "Prêts : $zip et $setup"
 if ($NoPublish) { return }
 
 # 3. The release notes: this version's section of the CHANGELOG.
-$changelog = Get-Content "$root\CHANGELOG.md" -Raw
+$changelog = Get-Content "$root\CHANGELOG.md" -Raw -Encoding UTF8
 $section = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value.Trim()
 $notes = Join-Path $env:TEMP "youlauncher-notes-$version.md"
 @"
