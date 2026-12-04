@@ -64,7 +64,7 @@ header.top .wrap { display: flex; align-items: center; gap: 14px; height: 64px; 
 .brand b { color: var(--cyan); font-weight: normal; }
 nav.cats { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
 nav.cats::-webkit-scrollbar { display: none; }
-nav.cats a { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 6px 7px; font-size: 15px; border: 2px solid transparent; }
+nav.cats a { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 6px 6px; font-size: 15px; border: 2px solid transparent; }
 nav.cats a:hover, nav.cats a.on { color: #fff; border-color: var(--line); background: rgba(139, 92, 246, 0.15); }
 .lang { flex-shrink: 0; }
 
@@ -150,6 +150,14 @@ table.t th { font-family: "Press Start 2P", monospace; font-size: 10px; color: v
 .scroll-x { overflow-x: auto; }
 
 /* Changelog */
+/* Screenshots */
+.shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.shots figure { margin: 0; padding: 8px; }
+.shots figure.wide { grid-column: 1 / -1; justify-self: center; max-width: 70%; }
+.shots a { display: block; }
+.shots img { display: block; width: 100%; height: auto; border: 2px solid #000; }
+.shots figcaption { color: var(--muted); font-size: 15px; padding: 8px 4px 2px; }
+@media (max-width: 760px) { .shots { grid-template-columns: 1fr; } .shots figure.wide { max-width: none; } }
 .versions { display: flex; flex-direction: column; gap: 12px; }
 details.ver { background: var(--panel); border: 3px solid #000; box-shadow: inset 0 0 0 2px var(--line); }
 details.ver summary { cursor: pointer; list-style: none; padding: 14px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -187,9 +195,10 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
     <nav class="cats" aria-label="Sections">
       <a href="#versions"><span class="fr">Versions</span><span class="en">Versions</span></a>
       <a href="#features"><span class="fr">Fonctionnalités</span><span class="en">Features</span></a>
+      <a href="#screenshots"><span class="fr">Captures</span><span class="en">Screenshots</span></a>
       <a href="#download"><span class="fr">Télécharger</span><span class="en">Download</span></a>
-      <a href="#premium"><span class="fr">Compte premium</span><span class="en">Premium account</span></a>
-      <a href="#story"><span class="fr">Création</span><span class="en">How it was made</span></a>
+      <a href="#premium">Premium</a>
+      <a href="#story"><span class="fr">Création</span><span class="en">Story</span></a>
       <a href="#credits"><span class="fr">Crédits</span><span class="en">Credits</span></a>
       <a href="#licences"><span class="fr">Licences</span><span class="en">Licences</span></a>
       <a href="#changelog">Changelog</a>
@@ -260,6 +269,19 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       <div class="panel feat"><svg class="px" data-px="clock"></svg><div><h3><span class="fr">Mises à jour</span><span class="en">Updates</span></h3><p><span class="fr">Une fenêtre propose chaque nouvelle version au démarrage. La langue suit celle de Windows.</span><span class="en">A window offers each new version at startup. The language follows Windows.</span></p></div></div>
     </div>
     <div class="note warn"><span class="fr">⚠️ <b>Les autres clients sont des bêtas : attends-toi à ÉNORMÉMENT de bugs et de crashs.</b> PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 n'ont pas encore été améliorés ni vraiment testés. <b>Joue surtout avec le moteur Rust 26.3 (Horizon)</b> : c'est la version autour de laquelle YOUlauncher est construit, et celle qui est testée.</span><span class="en">⚠️ <b>The other clients are betas: expect A LOT of bugs and crashes.</b> PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 have not been improved or really tested yet. <b>Play with the Rust 26.3 engine (Horizon) first</b>: it is the version YOUlauncher is built around and the one that is tested.</span></div>
+  </section>
+
+  <!-- Screenshots -->
+  <section id="screenshots" class="wrap">
+    <h2><svg class="px" data-px="spyglass"></svg><span class="fr">Captures d'écran</span><span class="en">Screenshots</span></h2>
+    <p class="lead"><span class="fr">Capturées sur Windows, avec YOUlauncher 1.0.0 et le moteur Horizon Rust 26.3.</span><span class="en">Captured on Windows, with YOUlauncher 1.0.0 and the Horizon Rust 26.3 engine.</span></p>
+    <div class="shots">
+      <figure class="panel"><a href="img/screenshots/launcher-home.png" target="_blank" rel="noopener"><img src="img/screenshots/launcher-home.png" loading="lazy" alt="The launcher home page"></a><figcaption><span class="fr">L'accueil du launcher</span><span class="en">The launcher home page</span></figcaption></figure>
+      <figure class="panel"><a href="img/screenshots/launcher-play.png" target="_blank" rel="noopener"><img src="img/screenshots/launcher-play.png" loading="lazy" alt="The Play page and the Horizon instance"></a><figcaption><span class="fr">La page Jouer et l'instance Horizon</span><span class="en">The Play page and the Horizon instance</span></figcaption></figure>
+      <figure class="panel"><a href="img/screenshots/game-title.webp" target="_blank" rel="noopener"><img src="img/screenshots/game-title.webp" loading="lazy" alt="The Rust 26.3 engine title screen"></a><figcaption><span class="fr">L'écran titre du moteur Rust 26.3</span><span class="en">The Rust 26.3 engine title screen</span></figcaption></figure>
+      <figure class="panel"><a href="img/screenshots/game-world.webp" target="_blank" rel="noopener"><img src="img/screenshots/game-world.webp" loading="lazy" alt="A world in Rust 26.3, 118 fps"></a><figcaption><span class="fr">Un monde en Rust 26.3, 118 images/s</span><span class="en">A world in Rust 26.3, 118 fps</span></figcaption></figure>
+      <figure class="panel wide"><a href="img/screenshots/game-multiplayer.webp" target="_blank" rel="noopener"><img src="img/screenshots/game-multiplayer.webp" loading="lazy" alt="The multiplayer server list"></a><figcaption><span class="fr">La liste des serveurs multijoueur</span><span class="en">The multiplayer server list</span></figcaption></figure>
+    </div>
   </section>
 
   <!-- Download -->

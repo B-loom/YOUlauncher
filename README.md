@@ -45,6 +45,24 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-android.svg" width="460" alt="Android: 0 %">
 
+### Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/launcher-home.png" alt="Launcher home page"></td>
+<td width="50%"><img src="assets/screenshots/launcher-play.png" alt="Play page with the Horizon instance"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/game-title.webp" alt="Title screen of the Rust 26.3 engine"></td>
+<td width="50%"><img src="assets/screenshots/game-world.webp" alt="A world in the Rust 26.3 engine, 118 fps"></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="assets/screenshots/game-multiplayer.webp" width="70%" alt="Multiplayer server list"></td>
+</tr>
+</table>
+
+<sub>Captured on Windows, with YOUlauncher 1.0.0 and the Horizon Rust 26.3 engine.</sub>
+
 ### Download
 
 1. Open the **[Releases](../../releases)** page.
@@ -171,6 +189,24 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
 <img src="assets/readme/progress-android.svg" width="460" alt="Android : 0 %">
+
+### Captures d'écran
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/launcher-home.png" alt="Accueil du launcher"></td>
+<td width="50%"><img src="assets/screenshots/launcher-play.png" alt="Page Jouer avec l'instance Horizon"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/game-title.webp" alt="Écran titre du moteur Rust 26.3"></td>
+<td width="50%"><img src="assets/screenshots/game-world.webp" alt="Un monde dans le moteur Rust 26.3, 118 images/s"></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="assets/screenshots/game-multiplayer.webp" width="70%" alt="Liste des serveurs multijoueur"></td>
+</tr>
+</table>
+
+<sub>Capturées sur Windows, avec YOUlauncher 1.0.0 et le moteur Horizon Rust 26.3.</sub>
 
 ### Télécharger
 
