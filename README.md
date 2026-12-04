@@ -138,6 +138,11 @@ player, LAN and the servers that accept offline players. Its skin is only seen b
 - **Many more features**.
 - PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **may be removed**.
 
+> [!CAUTION]
+> **Use YOUlauncher at your own risk.** The author is **not responsible** for bans (on servers or
+> anywhere else), crashes, lost worlds or data, or any other problem caused by YOUlauncher or the
+> clients it launches. The software is provided "as is", without any warranty (see the licences).
+
 ### Credits
 
 YOUlauncher stands on the work of these projects. Thank you to their authors.
@@ -295,6 +300,12 @@ LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu 
 - Les **bugs trouvés corrigés**.
 - **Beaucoup plus de fonctionnalités**.
 - PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **risquent d'être supprimés**.
+
+> [!CAUTION]
+> **Tu utilises YOUlauncher à tes propres risques.** L'auteur n'est **pas responsable** des bans
+> (sur des serveurs ou ailleurs), des crashs, des mondes ou données perdus, ni de tout autre problème
+> causé par YOUlauncher ou par les clients qu'il lance. Le logiciel est fourni « tel quel », sans
+> aucune garantie (voir les licences).
 
 ### Crédits
 
