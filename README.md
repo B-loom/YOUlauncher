@@ -129,6 +129,14 @@ player, LAN and the servers that accept offline players. Its skin is only seen b
 > and YOUlauncher 1.8.9 (the tabs next to Rust 26.3 on the Play page) have not been improved or
 > really tested yet. **Play with the Rust 26.3 engine (Horizon) first**: it is the version
 > YOUlauncher is built around and the one that is tested.
+> **These clients may be removed in YOUlauncher 1.0.2.**
+
+### Coming in 1.0.2
+
+- A **redesigned launcher interface** and a **new logo**.
+- **Bug fixes** for the bugs found so far.
+- **Many more features**.
+- PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **may be removed**.
 
 ### Credits
 
@@ -279,7 +287,14 @@ LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu 
 > RustCraft, Leafish et YOUlauncher 1.8.9 (les onglets à côté de Rust 26.3 dans la page Jouer)
 > n'ont pas encore été améliorés ni vraiment testés. **Joue surtout avec le moteur Rust 26.3
 > (Horizon)** : c'est la version autour de laquelle YOUlauncher est construit, et celle qui est
-> testée.
+> testée. **Ces clients risquent d'être supprimés dans YOUlauncher 1.0.2.**
+
+### À venir dans la 1.0.2
+
+- Une **interface du launcher refaite** et un **nouveau logo**.
+- Les **bugs trouvés corrigés**.
+- **Beaucoup plus de fonctionnalités**.
+- PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **risquent d'être supprimés**.
 
 ### Crédits
 
