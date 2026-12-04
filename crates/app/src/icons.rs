@@ -9,9 +9,7 @@ use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke, Vec2};
 pub enum Icon {
     Home,
     Play,
-    Versions,
     Mods,
-    Modpacks,
     Account,
     Servers,
     Worlds,
@@ -43,20 +41,10 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
             line(&[p(10.0, 20.0), p(10.0, 14.0), p(14.0, 14.0), p(14.0, 20.0)]),
         ],
         Icon::Play => vec![Shape::convex_polygon(vec![p(7.0, 4.5), p(19.5, 12.0), p(7.0, 19.5)], color, Stroke::NONE)],
-        Icon::Versions => vec![
-            closed(vec![p(12.0, 3.0), p(21.0, 7.5), p(12.0, 12.0), p(3.0, 7.5)]),
-            line(&[p(3.0, 12.0), p(12.0, 16.5), p(21.0, 12.0)]),
-            line(&[p(3.0, 16.5), p(12.0, 21.0), p(21.0, 16.5)]),
-        ],
         Icon::Mods => vec![
             closed(vec![p(12.0, 2.5), p(20.5, 7.0), p(20.5, 17.0), p(12.0, 21.5), p(3.5, 17.0), p(3.5, 7.0)]),
             line(&[p(3.5, 7.0), p(12.0, 11.5), p(20.5, 7.0)]),
             line(&[p(12.0, 11.5), p(12.0, 21.5)]),
-        ],
-        Icon::Modpacks => vec![
-            closed(vec![p(3.0, 8.0), p(21.0, 8.0), p(21.0, 20.0), p(3.0, 20.0)]),
-            line(&[p(5.0, 8.0), p(7.0, 4.0), p(17.0, 4.0), p(19.0, 8.0)]),
-            line(&[p(9.5, 12.5), p(14.5, 12.5)]),
         ],
         Icon::Account => vec![
             Shape::circle_stroke(p(12.0, 8.0), r(4.0), stroke),

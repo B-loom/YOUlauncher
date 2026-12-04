@@ -5,11 +5,9 @@ pub mod downloads;
 pub mod home;
 pub mod horizon;
 pub mod mods;
-pub mod modpacks;
 pub mod play;
 pub mod servers;
 pub mod settings;
-pub mod versions;
 pub mod worlds;
 
 use eframe::egui;

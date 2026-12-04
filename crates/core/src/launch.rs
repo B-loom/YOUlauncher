@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use anyhow::{Context, Result};
+use anyhow::{bail, Context, Result};
 
 use crate::accounts::Session;
 use crate::download::Verify;
@@ -112,6 +112,14 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         core.games.lock().expect("games lock").push(game.clone());
         return Ok(game);
     }
+    bail!("{}", JAVA_EDITION_REMOVED);
+}
+
+/// Why Minecraft: Java Edition no longer starts from YOUlauncher.
+pub const JAVA_EDITION_REMOVED: &str = "YOUlauncher ne lance plus Minecraft: Java Edition. Joue aux versions officielles avec le launcher officiel de Mojang et ton compte Microsoft.";
+
+#[allow(dead_code)]
+async fn launch_java(core: &Arc<Core>, job: &Job, inst: &Instance, session: Session, opts: Options) -> Result<Arc<RunningGame>> {
     let prepared = install::prepare(core, job, inst, Verify::Size).await?;
     job.check()?;
     job.set_stage("Démarrage du jeu…");

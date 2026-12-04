@@ -1,4 +1,4 @@
-//! The Horizon engine section (Versions page): installed builds, their preparation state,
+//! The Horizon engine section (Settings page): installed builds, their preparation state,
 //! importing a build compiled from Horizon's sources, and the builds published on GitHub.
 
 use eframe::egui::{self, Align, Layout, RichText};

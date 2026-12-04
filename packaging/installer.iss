@@ -5,7 +5,7 @@
 ; Uninstalling removes the programs only: instances, worlds and settings stay.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\dist\YOUlauncher-portable-" + AppVersion

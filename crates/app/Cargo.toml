@@ -20,5 +20,4 @@ open.workspace = true
 # glow (OpenGL) renders well on integrated Intel GPUs and starts fast; egui repaints only when
 # something changes, so the launcher idles at ~0 % CPU.
 eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
-egui_extras = { version = "0.31", default-features = false }
 rfd = "0.15"

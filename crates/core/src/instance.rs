@@ -42,10 +42,11 @@ pub enum Engine {
 /// `instances/`. Clients are never mixed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Category {
-    /// Minecraft: Java Edition, vanilla or with Fabric / Quilt.
-    #[default]
+    /// Minecraft: Java Edition, vanilla or with Fabric / Quilt. No longer offered (1.0.1): its
+    /// instances are not listed, and they do not start.
     Official,
-    /// Horizon, Minecraft 26.3 in Rust.
+    /// Horizon, Minecraft 26.3 in Rust. The tab shown first.
+    #[default]
     Horizon,
     /// PommeMC.
     Pomme,
@@ -309,7 +310,8 @@ mod category_tests {
         assert!(backup.join("Vanilla/instance.json").is_file());
 
         let all = list(&dirs);
-        assert_eq!(all.len(), 3);
+        // The Java Edition instance is kept on disk but no longer listed (1.0.1).
+        assert_eq!(all.len(), 2);
         let vanilla = load(&dirs, "Vanilla").unwrap();
         assert_eq!(vanilla.dir(&dirs), dirs.instances().join("officiel/Vanilla"));
         assert_eq!(std::fs::read_to_string(vanilla.game_dir(&dirs).join("saves/world/level.dat")).unwrap(), "Vanilla");
@@ -374,10 +376,13 @@ pub fn load(dirs: &Dirs, id: &str) -> Result<Instance> {
     bail!("Instance introuvable : {id}")
 }
 
-/// Every instance of every category, most recently played first.
+/// Every instance YOUlauncher still runs, most recently played first. Minecraft: Java Edition
+/// instances (`Category::Official`) are left out: YOUlauncher no longer offers Java Edition. Their
+/// folders are kept as they are.
 pub fn list(dirs: &Dirs) -> Vec<Instance> {
     let mut all: Vec<Instance> = Category::ALL
         .into_iter()
+        .filter(|category| *category != Category::Official)
         .flat_map(|category| {
             let entries = std::fs::read_dir(category.dir(dirs)).into_iter().flatten().flatten();
             entries.filter_map(move |e| read_at(&e.path(), category).ok())

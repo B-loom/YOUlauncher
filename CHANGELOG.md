@@ -54,6 +54,25 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
   (« No such file or directory ») : le moteur ne synchronise plus le dossier après le renommage,
   libnx ne sachant pas ouvrir un dossier. Les fichiers étaient écrits malgré l'erreur.
 
+## [1.0.1] — 2026-12-04
+
+### Retiré
+
+- **Minecraft: Java Edition** n'est plus proposé : plus d'onglet Officiel, plus de pages
+  Versions et Modpacks, plus de téléchargement des versions officielles (Vanilla, Fabric, Quilt).
+  Sans compte Microsoft, YOUlauncher les téléchargeait et les lançait avec un profil hors ligne,
+  ce qu'il ne doit pas faire. Les instances Java Edition déjà créées ne sont plus listées et ne
+  démarrent plus ; leurs dossiers sont gardés tels quels. Pour les versions officielles, utilise le
+  launcher officiel de Mojang avec ton compte.
+- La version 1.0.0 est retirée des téléchargements.
+
+### Modifié
+
+- Paramètres : la section du moteur Rust (builds installés, importer un moteur, builds publiés)
+  est maintenant ici, la page Versions ayant disparu.
+- Mises à jour : les notes de version sont publiées en anglais puis en français ; la fenêtre de
+  mise à jour n'affiche que la langue du launcher.
+
 ## [1.0.0] — 2026-11-30
 
 ### Ajouté

@@ -63,7 +63,8 @@ fn category_ready(app: &App, category: Category) -> Option<String> {
 /// One tab per client, with its number of instances.
 fn category_tabs(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal_wrapped(|ui| {
-        for category in Category::ALL {
+        // No Officiel tab: YOUlauncher no longer offers Minecraft: Java Edition (1.0.1).
+        for category in Category::ALL.into_iter().filter(|c| *c != Category::Official) {
             let count = app.instances.iter().filter(|i| i.category() == category).count();
             let selected = app.play.category == category;
             let frame = egui::Frame::NONE
@@ -422,14 +423,11 @@ pub fn open_new_in(app: &mut App, category: Category) {
     app.play.new = Some(NewInstance::in_category(category, &official, &builds));
 }
 
-/// The new-instance dialog for an official version (Versions page, or no version).
+/// The new-instance dialog of the Rust 26.3 engine (Horizon): Minecraft: Java Edition is no longer
+/// offered (1.0.1), so there is no official-version dialog any more.
 pub fn open_new(app: &mut App, minecraft: Option<&str>) {
-    app.play.category = Category::Official;
-    let default = minecraft
-        .map(str::to_string)
-        .or_else(|| app.manifest.as_ref().map(|m| m.latest.release.clone()))
-        .unwrap_or_default();
-    app.play.new = Some(NewInstance::with(&default));
+    app.play.category = Category::Horizon;
+    open_new_in(app, Category::Horizon);
     if app.page != Page::Play && minecraft.is_none() {
         app.go(Page::Play);
     }

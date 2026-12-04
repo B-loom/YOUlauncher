@@ -4,7 +4,7 @@
 
 **A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust.**
 
-![Version](https://img.shields.io/badge/version-1.0.0-8b5cf6)
+![Version](https://img.shields.io/badge/version-1.0.1-8b5cf6)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
 ![Windows](https://img.shields.io/badge/Windows-available-0078d4?logo=windows)
 ![Switch](https://img.shields.io/badge/Switch-coming%20soon-e60012?logo=nintendoswitch)
@@ -23,11 +23,11 @@
 ## 🇬🇧 English
 
 YOUlauncher plays **Minecraft 26.3 rewritten in Rust**: the game runs natively, **without the Java
-virtual machine**. It also launches every official Minecraft: Java Edition version, Fabric and Quilt
-mods, and other Rust Minecraft clients. Native interface (egui), asynchronous core (Tokio): no
+virtual machine**. It also launches other Rust Minecraft clients (in beta). Official Minecraft: Java
+Edition versions are not offered: play them with Mojang's official launcher and your account. Native interface (egui), asynchronous core (Tokio): no
 Electron, no web page, no Python.
 
-> **YOUlauncher 1.0.0** — first public version. The launcher will keep getting better: more
+> **YOUlauncher 1.0.1** — Minecraft: Java Edition versions removed (1.0.0 is withdrawn). The launcher will keep getting better: more
 > settings, a full English interface, more Rust versions. **The Nintendo Switch and Android versions
 > are coming very soon.**
 
@@ -70,7 +70,7 @@ Electron, no web page, no Python.
 ### Download
 
 1. Open the **[Releases](../../releases)** page.
-2. Take **`YOUlauncher-setup-1.0.0.exe`** (installer) or **`YOUlauncher-portable-1.0.0.zip`**
+2. Take **`YOUlauncher-setup-1.0.1.exe`** (installer) or **`YOUlauncher-portable-1.0.1.zip`**
    (portable: everything stays in its folder, a USB stick works too).
 3. Windows 10 or 11, 64-bit.
 
@@ -118,7 +118,6 @@ player, LAN and the servers that accept offline players. Its skin is only seen b
   you see it, in single player and on servers.
 - **Zoom** (V, YOUlauncher category in Controls), **windowed fullscreen** (no more black screen),
   **your own skin** on an offline profile.
-- **Every Minecraft: Java Edition version**, Fabric and Quilt mods (Modrinth), `.mrpack` modpacks.
 - **Other Rust clients**: Leafish (servers 1.7.10 to 1.19.2), PommeMC, RustCraft.
 - **Verified downloads**, automatic Java, independent instances, servers, worlds (import from the
   official launcher or another version), screenshots, backups.
@@ -172,11 +171,12 @@ by Mojang or Microsoft, and ships no game file: they come from Mojang or from yo
 ## 🇫🇷 Français
 
 YOUlauncher fait jouer à **Minecraft 26.3 réécrit en Rust** : le jeu tourne nativement, **sans la
-machine virtuelle Java**. Il lance aussi toutes les versions officielles de Minecraft: Java Edition,
-les mods Fabric et Quilt, et d'autres clients Minecraft en Rust. Interface native (egui), cœur
+machine virtuelle Java**. Il lance aussi d'autres clients Minecraft en Rust (en bêta). Les versions
+officielles de Minecraft: Java Edition ne sont pas proposées : joue-y avec le launcher officiel de
+Mojang et ton compte. Interface native (egui), cœur
 asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
-> **YOUlauncher 1.0.0** — première version publique. Le launcher va continuer de s'améliorer : plus
+> **YOUlauncher 1.0.1** — versions de Minecraft: Java Edition retirées (la 1.0.0 est retirée). Le launcher va continuer de s'améliorer : plus
 > de réglages, une interface anglaise complète, d'autres versions en Rust. **Les versions Nintendo
 > Switch et Android arrivent très bientôt.**
 
@@ -219,7 +219,7 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 ### Télécharger
 
 1. Ouvre la page **[Releases](../../releases)**.
-2. Prends **`YOUlauncher-setup-1.0.0.exe`** (installateur) ou **`YOUlauncher-portable-1.0.0.zip`**
+2. Prends **`YOUlauncher-setup-1.0.1.exe`** (installateur) ou **`YOUlauncher-portable-1.0.1.zip`**
    (portable : tout reste dans son dossier, ça marche aussi sur une clé USB).
 3. Windows 10 ou 11, 64 bits.
 
@@ -268,8 +268,6 @@ LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu 
   toi seul le vois, en solo comme sur un serveur.
 - **Zoom** (V, catégorie YOUlauncher dans Contrôles), **plein écran fenêtré** (fini l'écran noir),
   **ton propre skin** sur un profil hors ligne.
-- **Toutes les versions de Minecraft: Java Edition**, mods Fabric et Quilt (Modrinth), modpacks
-  `.mrpack`.
 - **D'autres clients en Rust** : Leafish (serveurs 1.7.10 à 1.19.2), PommeMC, RustCraft.
 - **Téléchargements vérifiés**, Java automatique, instances indépendantes, serveurs, mondes (import
   depuis le launcher officiel ou une autre version), captures, sauvegardes.

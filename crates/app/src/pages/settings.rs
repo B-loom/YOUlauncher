@@ -19,6 +19,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     let before = s.clone();
 
     group(ui, crate::i18n::t("Jeu"), |ui| game(ui, &mut s));
+    // The Rust engine's builds (formerly on the Versions page, removed with Java Edition in 1.0.1).
+    crate::pages::horizon::section(app, ui);
+    ui.add_space(12.0);
     group(ui, "Java", |ui| java_section(app, ui));
     group(ui, crate::i18n::t("Téléchargements"), |ui| {
         ui.add(egui::Slider::new(&mut s.parallel_downloads, 1..=32).text(crate::i18n::t("téléchargements en parallèle")));

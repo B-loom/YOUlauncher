@@ -52,6 +52,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
   or directory"): the engine no longer syncs the folder after the rename, since libnx cannot open
   a folder. The files were written despite the error.
 
+## [1.0.1] — 2026-12-04
+
+### Removed
+
+- **Minecraft: Java Edition** is no longer offered: no more Official tab, no more Versions and
+  Modpacks pages, no more downloading of official versions (Vanilla, Fabric, Quilt). Without a
+  Microsoft account, YOUlauncher downloaded and launched them with an offline profile, which it
+  must not do. Java Edition instances already created are no longer listed and no longer start;
+  their folders are kept as they are. For official versions, use Mojang's official launcher with
+  your account.
+- Version 1.0.0 is withdrawn from downloads.
+
+### Changed
+
+- Settings: the Rust engine section (installed builds, import an engine, published builds) is now
+  here, since the Versions page is gone.
+- Updates: release notes are published in English, then French; the update window only shows the
+  launcher's language.
+
 ## [1.0.0] — 2026-11-30
 
 ### Added

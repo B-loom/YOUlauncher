@@ -28,9 +28,7 @@ pub type Action = Box<dyn FnOnce(&mut App) + Send>;
 pub enum Page {
     Home,
     Play,
-    Versions,
     Mods,
-    Modpacks,
     Accounts,
     Servers,
     Worlds,
@@ -38,12 +36,12 @@ pub enum Page {
     Settings,
 }
 
-pub const NAV: [(Page, &str, Icon); 10] = [
+/// No Versions or Modpacks page any more: Minecraft: Java Edition is not offered by YOUlauncher
+/// (1.0.1), its versions being playable here without a Microsoft account.
+pub const NAV: [(Page, &str, Icon); 8] = [
     (Page::Home, "Accueil", Icon::Home),
     (Page::Play, "Jouer", Icon::Play),
-    (Page::Versions, "Versions", Icon::Versions),
     (Page::Mods, "Mods", Icon::Mods),
-    (Page::Modpacks, "Modpacks", Icon::Modpacks),
     (Page::Accounts, "Comptes", Icon::Account),
     (Page::Servers, "Serveurs", Icon::Servers),
     (Page::Worlds, "Captures et mondes", Icon::Worlds),
@@ -55,7 +53,7 @@ impl Page {
     /// The page named on the command line (`--page mods`), by its French label or a short id.
     pub fn from_arg(name: &str) -> Option<Page> {
         let n = name.to_lowercase();
-        let ids = ["accueil", "jouer", "versions", "mods", "modpacks", "comptes", "serveurs", "mondes", "telechargements", "parametres"];
+        let ids = ["accueil", "jouer", "mods", "comptes", "serveurs", "mondes", "telechargements", "parametres"];
         ids.iter().position(|id| *id == n).map(|i| NAV[i].0).or_else(|| NAV.iter().find(|(_, label, _)| label.to_lowercase() == n).map(|(p, _, _)| *p))
     }
 }
@@ -112,10 +110,8 @@ pub struct App {
     pub last_game: Option<Arc<RunningGame>>,
 
     pub play: pages::play::State,
-    pub versions: pages::versions::State,
     pub horizon: pages::horizon::State,
     pub mods: pages::mods::State,
-    pub modpacks: pages::modpacks::State,
     pub accounts_page: pages::accounts::State,
     pub servers_page: pages::servers::State,
     pub worlds: pages::worlds::State,
@@ -153,10 +149,8 @@ impl App {
             news: None,
             last_game: None,
             play: Default::default(),
-            versions: Default::default(),
             horizon: Default::default(),
             mods: Default::default(),
-            modpacks: Default::default(),
             accounts_page: Default::default(),
             servers_page: Default::default(),
             worlds: Default::default(),
@@ -773,9 +767,7 @@ impl eframe::App for App {
                     match self.page {
                         Page::Home => pages::home::show(self, ui),
                         Page::Play => pages::play::show(self, ui),
-                        Page::Versions => pages::versions::show(self, ui),
                         Page::Mods => pages::mods::show(self, ui),
-                        Page::Modpacks => pages::modpacks::show(self, ui),
                         Page::Accounts => pages::accounts::show(self, ui),
                         Page::Servers => pages::servers::show(self, ui),
                         Page::Worlds => pages::worlds::show(self, ui),
