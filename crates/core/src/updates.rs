@@ -84,7 +84,18 @@ pub async fn check(core: &Core) -> Result<Option<Update>> {
         }
     };
     let file = release.assets.iter().find(|a| wanted(a)).map(|a| (a.name.clone(), a.browser_download_url.clone(), a.size));
-    Ok(Some(Update { version, page: release.html_url, notes: plain_text(&release.body), file }))
+    Ok(Some(Update { version, page: release.html_url, notes: plain_text(in_language(&release.body)), file }))
+}
+
+/// The notes are English first, then French after a `## 🇫🇷` heading (`packaging/release.ps1`):
+/// only the half in the launcher's language. Notes without that heading are kept whole.
+fn in_language(body: &str) -> &str {
+    let Some(at) = body.find("## 🇫🇷") else { return body };
+    if crate::i18n::english() {
+        body[..at].trim_end().trim_end_matches("---").trim_end()
+    } else {
+        &body[at..]
+    }
 }
 
 /// GitHub's Markdown as plain text for the window: no `**`, backticks or heading marks.
@@ -141,7 +152,17 @@ pub fn start(program: &std::path::Path) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::is_newer;
+    use super::{in_language, is_newer};
+
+    #[test]
+    fn notes_keep_one_language() {
+        let body = "## 🇬🇧 English\n\nAdded\n\n---\n\n## 🇫🇷 Français\n\nAjouté\n";
+        crate::i18n::apply("en");
+        assert_eq!(in_language(body), "## 🇬🇧 English\n\nAdded");
+        crate::i18n::apply("fr");
+        assert_eq!(in_language(body), "## 🇫🇷 Français\n\nAjouté\n");
+        assert_eq!(in_language("only one"), "only one");
+    }
 
     #[test]
     fn versions_compare_by_number() {

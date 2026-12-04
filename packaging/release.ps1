@@ -31,15 +31,34 @@ $setup = "$root\dist\YOUlauncher-setup-$version.exe"
 Write-Host "Prêts : $zip et $setup"
 if ($NoPublish) { return }
 
-# 3. The release notes: this version's section of the CHANGELOG.
-$changelog = Get-Content "$root\CHANGELOG.md" -Raw -Encoding UTF8
-$section = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value.Trim()
+# 3. The release notes, always English first, then French: this version's section of
+#    CHANGELOG.en.md, then of CHANGELOG.md. Both are required: no release without them.
+function Get-Section($file) {
+    if (-not (Test-Path $file)) { throw "Fichier absent : $file" }
+    $text = Get-Content $file -Raw -Encoding UTF8
+    $found = [regex]::Match($text, "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value.Trim()
+    if (-not $found) { throw "Pas de section [$version] dans $file : écris-la avant de publier (anglais ET français)." }
+    $found
+}
+$english = Get-Section "$root\CHANGELOG.en.md"
+$french = Get-Section "$root\CHANGELOG.md"
 $notes = Join-Path $env:TEMP "youlauncher-notes-$version.md"
 @"
+## 🇬🇧 English
+
 **Windows** — installer ``YOUlauncher-setup-$version.exe`` or portable ``YOUlauncher-portable-$version.zip``.
 YOUlauncher already installed? It offers this version itself at its next start.
 
-$section
+$english
+
+---
+
+## 🇫🇷 Français
+
+**Windows** — installateur ``YOUlauncher-setup-$version.exe`` ou version portable ``YOUlauncher-portable-$version.zip``.
+YOUlauncher déjà installé ? Il propose lui-même cette version à son prochain démarrage.
+
+$french
 "@ | Set-Content $notes -Encoding utf8
 gh release create "v$version" $setup $zip --repo $repo --title "YOUlauncher $version" --notes-file $notes
 if ($LASTEXITCODE -ne 0) { throw "La release n'a pas pu être publiée" }
