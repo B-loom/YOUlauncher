@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOUlauncher — Minecraft en Rust</title>
+<meta name="description" content="YOUlauncher : un launcher Minecraft et un moteur Minecraft écrits en Rust. Windows disponible, Nintendo Switch et Android bientôt.">
+<link rel="icon" type="image/png" href="img/youlauncher-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --space: #07051a;
+  --space2: #0f0b2e;
+  --panel: rgba(18, 14, 48, 0.78);
+  --panel-solid: #15103a;
+  --line: #3b2f7a;
+  --text: #ece9ff;
+  --muted: #a9a3d6;
+  --violet: #8b5cf6;
+  --violet2: #6d28d9;
+  --blue: #3b82f6;
+  --cyan: #22d3ee;
+  --grass: #5fae3c;
+  --dirt: #8a5a32;
+  --gold: #f5c542;
+  --stone: #8b8b8b;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--space);
+  color: var(--text);
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+/* The galaxy: stars drawn on a canvas, nebulas behind it. */
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.nebula { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 15% 20%, rgba(109, 40, 217, 0.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 35%, rgba(34, 211, 238, 0.18), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 95%, rgba(59, 130, 246, 0.22), transparent 70%),
+    linear-gradient(180deg, #07051a 0%, #0d0930 55%, #061428 100%); }
+
+/* Language switch: one of the two texts is shown. */
+body.en .fr, body.fr .en { display: none !important; }
+
+h1, h2, h3, .pixel { font-family: "Press Start 2P", monospace; letter-spacing: 0.5px; }
+a { color: var(--cyan); }
+.wrap { width: min(1100px, 100% - 32px); margin: 0 auto; }
+
+/* Top bar */
+header.top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+  background: rgba(7, 5, 26, 0.72); border-bottom: 3px solid #000; box-shadow: 0 3px 0 var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 14px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; flex-shrink: 0; }
+.brand img { width: 34px; height: 34px; image-rendering: pixelated; }
+.brand span { font-family: "Press Start 2P", monospace; font-size: 13px; }
+.brand b { color: var(--cyan); font-weight: normal; }
+nav.cats { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+nav.cats::-webkit-scrollbar { display: none; }
+nav.cats a { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 6px 7px; font-size: 15px; border: 2px solid transparent; }
+nav.cats a:hover, nav.cats a.on { color: #fff; border-color: var(--line); background: rgba(139, 92, 246, 0.15); }
+.lang { flex-shrink: 0; }
+
+/* Minecraft buttons: grey stone with a bevel, green when it's the main action. */
+.mc-btn { display: inline-flex; align-items: center; gap: 10px; font-family: "Press Start 2P", monospace; font-size: 12px;
+  color: #fff; text-decoration: none; padding: 14px 18px; cursor: pointer; text-shadow: 2px 2px 0 #3f3f3f;
+  background: #7a7a7a; border: 3px solid #000;
+  box-shadow: inset 3px 3px 0 #b5b5b5, inset -3px -3px 0 #4a4a4a; image-rendering: pixelated; }
+.mc-btn:hover { background: #8a93c8; box-shadow: inset 3px 3px 0 #c9cff5, inset -3px -3px 0 #4f5a99; }
+.mc-btn.go { background: #3f8a2a; box-shadow: inset 3px 3px 0 #79c45a, inset -3px -3px 0 #275a1a; }
+.mc-btn.go:hover { background: #4fa335; }
+.mc-btn.small { font-size: 10px; padding: 9px 11px; }
+.mc-btn small { font-family: "Pixelify Sans", sans-serif; font-size: 14px; text-shadow: none; opacity: 0.9; }
+
+/* Sections */
+section { padding: 72px 0 24px; scroll-margin-top: 64px; }
+section h2 { font-size: clamp(16px, 3vw, 24px); margin: 0 0 8px; display: flex; align-items: center; gap: 14px;
+  text-shadow: 3px 3px 0 #000, 0 0 18px rgba(139, 92, 246, 0.6); }
+section h2 .px { width: 32px; height: 32px; flex-shrink: 0; }
+.lead { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+.panel { background: var(--panel); border: 3px solid #000; box-shadow: inset 0 0 0 2px var(--line), 0 0 28px rgba(109, 40, 217, 0.18); padding: 22px; }
+.grid { display: grid; gap: 18px; }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+/* Hero */
+.hero { padding: 80px 0 40px; text-align: center; position: relative; }
+.hero .logo { width: 96px; height: 96px; image-rendering: pixelated; filter: drop-shadow(0 0 24px rgba(139, 92, 246, 0.8)); animation: float 5s ease-in-out infinite; }
+.hero h1 { font-size: clamp(26px, 6.5vw, 58px); margin: 22px 0 6px; line-height: 1.25;
+  background: linear-gradient(90deg, #c4b5fd, #8b5cf6 35%, #3b82f6 65%, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(4px 4px 0 #000); }
+.hero .tag { font-family: "Press Start 2P", monospace; font-size: clamp(10px, 1.8vw, 14px); color: var(--gold); text-shadow: 2px 2px 0 #3d2c00; margin: 0 0 22px; }
+.hero p.intro { max-width: 720px; margin: 0 auto 30px; font-size: 20px; color: #d9d4ff; }
+.hero .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.ver-badge { display: inline-block; margin-top: 22px; font-size: 15px; color: var(--muted); }
+.ver-badge b { color: var(--cyan); }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* Floating Minecraft-like blocks */
+.cube { position: absolute; width: 46px; height: 46px; transform-style: preserve-3d; animation: spin 14s linear infinite; opacity: 0.85; pointer-events: none; }
+.cube i { position: absolute; inset: 0; image-rendering: pixelated; background-size: cover; border: 2px solid rgba(0,0,0,0.5); }
+.cube i:nth-child(1) { transform: translateZ(23px); } .cube i:nth-child(2) { transform: rotateY(180deg) translateZ(23px); }
+.cube i:nth-child(3) { transform: rotateY(90deg) translateZ(23px); } .cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(23px); }
+.cube i:nth-child(5) { transform: rotateX(90deg) translateZ(23px); } .cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(23px); }
+@keyframes spin { from { transform: rotateX(-25deg) rotateY(0); } to { transform: rotateX(-25deg) rotateY(360deg); } }
+@media (max-width: 760px) { .cube { display: none; } }
+
+/* Platforms */
+.plat h3 { font-size: 13px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+.plat .state { display: inline-block; font-size: 15px; padding: 2px 10px; border: 2px solid #000; margin-bottom: 12px; }
+.state.ok { background: #1f5c2b; color: #b6f5c4; } .state.wip { background: #5c4a12; color: #ffe08a; } .state.soon { background: #2c2a4a; color: #c9c4ff; }
+.plat img.bar { width: 100%; height: auto; display: block; margin: 6px 0 12px; }
+.plat p { margin: 0; color: var(--muted); }
+
+/* Features */
+.feat { display: flex; gap: 14px; align-items: flex-start; }
+.feat .px { width: 40px; height: 40px; flex-shrink: 0; }
+.feat h3 { font-size: 11px; margin: 4px 0 8px; line-height: 1.5; }
+.feat p { margin: 0; color: var(--muted); font-size: 16px; }
+code { font-family: Consolas, monospace; background: rgba(0, 0, 0, 0.45); padding: 1px 6px; border: 1px solid var(--line); font-size: 0.9em; color: #e9d5ff; }
+
+/* Steps */
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+ol.steps li { counter-increment: s; position: relative; padding: 6px 0 14px 54px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 36px; height: 36px; display: grid; place-items: center;
+  font-family: "Press Start 2P", monospace; font-size: 13px; background: var(--violet2); border: 3px solid #000; box-shadow: inset 2px 2px 0 #a78bfa, inset -2px -2px 0 #3b1690; }
+.note { border-left: 4px solid var(--gold); padding: 10px 14px; background: rgba(245, 197, 66, 0.08); color: #f3e7c0; margin-top: 16px; }
+
+/* Timeline */
+.timeline { position: relative; margin: 0; padding: 0 0 0 30px; list-style: none; }
+.timeline::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 4px; background: linear-gradient(var(--violet), var(--cyan)); }
+.timeline li { position: relative; padding: 0 0 22px 14px; }
+.timeline li::before { content: ""; position: absolute; left: -27px; top: 6px; width: 16px; height: 16px; background: var(--grass); border: 3px solid #000; box-shadow: inset 0 -5px 0 var(--dirt); }
+.timeline b { color: #fff; } .timeline span.d { color: var(--cyan); font-size: 15px; margin-left: 6px; }
+.timeline p { margin: 2px 0 0; color: var(--muted); }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; font-size: 16px; }
+table.t th, table.t td { text-align: left; padding: 10px 12px; border-bottom: 2px solid rgba(59, 47, 122, 0.7); vertical-align: top; }
+table.t th { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--cyan); }
+.lic { display: inline-block; font-size: 14px; padding: 1px 8px; border: 2px solid #000; background: #2a215e; color: #ddd6fe; white-space: nowrap; }
+.scroll-x { overflow-x: auto; }
+
+/* Changelog */
+.versions { display: flex; flex-direction: column; gap: 12px; }
+details.ver { background: var(--panel); border: 3px solid #000; box-shadow: inset 0 0 0 2px var(--line); }
+details.ver summary { cursor: pointer; list-style: none; padding: 14px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+details.ver summary::-webkit-details-marker { display: none; }
+details.ver summary .v { font-family: "Press Start 2P", monospace; font-size: 13px; color: #fff; }
+details.ver summary .d { color: var(--muted); font-size: 15px; }
+details.ver summary .latest { font-size: 13px; padding: 1px 8px; background: #1f5c2b; color: #b6f5c4; border: 2px solid #000; }
+details.ver summary::after { content: "+"; margin-left: auto; font-family: "Press Start 2P", monospace; color: var(--cyan); }
+details.ver[open] summary::after { content: "−"; }
+details.ver .body { padding: 0 18px 16px; border-top: 2px solid rgba(59, 47, 122, 0.7); }
+details.ver h4 { font-family: "Press Start 2P", monospace; font-size: 10px; color: var(--gold); margin: 16px 0 6px; }
+details.ver ul { margin: 0; padding-left: 20px; } details.ver li { margin: 4px 0; color: #ddd8ff; font-size: 16px; }
+
+footer { margin-top: 70px; padding: 30px 0 40px; border-top: 3px solid #000; box-shadow: 0 -3px 0 var(--line); color: var(--muted); font-size: 15px; text-align: center; }
+footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae3c 0 16px, #4e9a2f 16px 32px); border-bottom: 10px solid var(--dirt); margin-bottom: 26px; }
+
+@media (max-width: 1180px) { .brand span { display: none; } }
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  header.top .wrap { gap: 8px; }
+  .brand span { display: none; }
+  section { padding-top: 56px; }
+  .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto; } }
+</style>
+</head>
+<body class="fr">
+<div class="nebula"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/youlauncher-64.png" alt=""><span>YOU<b>launcher</b></span></a>
+    <nav class="cats" aria-label="Sections">
+      <a href="#versions"><span class="fr">Versions</span><span class="en">Versions</span></a>
+      <a href="#features"><span class="fr">Fonctionnalités</span><span class="en">Features</span></a>
+      <a href="#download"><span class="fr">Télécharger</span><span class="en">Download</span></a>
+      <a href="#premium"><span class="fr">Compte premium</span><span class="en">Premium account</span></a>
+      <a href="#story"><span class="fr">Création</span><span class="en">How it was made</span></a>
+      <a href="#credits"><span class="fr">Crédits</span><span class="en">Credits</span></a>
+      <a href="#licences"><span class="fr">Licences</span><span class="en">Licences</span></a>
+      <a href="#changelog">Changelog</a>
+    </nav>
+    <button class="mc-btn small lang" id="lang" type="button">EN</button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <div class="hero wrap">
+    <div class="cube" style="left:2%;top:90px" data-tex="grass"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cube" style="right:3%;top:160px;animation-duration:18s" data-tex="diamond"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="cube" style="left:8%;top:330px;animation-duration:22s;width:34px;height:34px" data-tex="amethyst"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <img class="logo" src="img/youlauncher-256.png" alt="YOUlauncher">
+    <h1>YOUlauncher</h1>
+    <p class="tag"><span class="fr">Minecraft en Rust natif · sans Java</span><span class="en">Minecraft in native Rust · no Java</span></p>
+    <p class="intro">
+      <span class="fr">Un launcher Minecraft écrit en Rust, avec son propre moteur : Minecraft 26.3 réécrit en Rust tourne directement sur ton PC, sans machine virtuelle Java. Il lance aussi toutes les versions officielles, les mods Fabric et Quilt, et d'autres clients Minecraft en Rust.</span>
+      <span class="en">A Minecraft launcher written in Rust, with its own engine: Minecraft 26.3 rewritten in Rust runs straight on your PC, without the Java virtual machine. It also launches every official version, Fabric and Quilt mods, and other Rust Minecraft clients.</span>
+    </p>
+    <div class="btns">
+      <a class="mc-btn go" id="dl-main" href="https://github.com/B-loom/YOUlauncher/releases/latest">⬇ <span class="fr">Télécharger pour Windows</span><span class="en">Download for Windows</span></a>
+      <a class="mc-btn" href="https://github.com/B-loom/YOUlauncher">★ GitHub</a>
+    </div>
+    <div class="ver-badge"><span class="fr">Dernière version :</span><span class="en">Latest version:</span> <b id="latest-version">1.0.0</b></div>
+  </div>
+
+  <!-- Versions / platforms -->
+  <section id="versions" class="wrap">
+    <h2><svg class="px" data-px="pc"></svg><span class="fr">Les versions</span><span class="en">Platforms</span></h2>
+    <p class="lead"><span class="fr">YOUlauncher est disponible sur Windows. Les versions Nintendo Switch et Android arrivent très bientôt.</span><span class="en">YOUlauncher is available on Windows. The Nintendo Switch and Android versions are coming very soon.</span></p>
+    <div class="grid g3">
+      <div class="panel plat">
+        <h3>🖥️ Windows (PC)</h3>
+        <span class="state ok"><span class="fr">✅ Disponible</span><span class="en">✅ Available</span></span>
+        <img class="bar" src="img/progress-windows.svg" alt="100 %">
+        <p><span class="fr">Version complète : le launcher, le moteur Rust 26.3, toutes les versions Java Edition. Windows 10 ou 11, 64 bits. Installateur ou version portable.</span><span class="en">Full version: the launcher, the Rust 26.3 engine, every Java Edition version. Windows 10 or 11, 64-bit. Installer or portable version.</span></p>
+      </div>
+      <div class="panel plat">
+        <h3>🎮 Nintendo Switch</h3>
+        <span class="state wip"><span class="fr">🚧 En cours</span><span class="en">🚧 In progress</span></span>
+        <img class="bar" src="img/progress-switch.svg" alt="60 %">
+        <p><span class="fr">Un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3. Il tourne déjà en entier dans un émulateur : image, commandes, son. Prochaine étape : les tests sur une vraie console.</span><span class="en">A homebrew (Atmosphère) running the Rust 26.3 engine. It already runs fully in an emulator: display, controls, sound. Next step: testing on a real console.</span></p>
+      </div>
+      <div class="panel plat">
+        <h3>📱 Android</h3>
+        <span class="state soon"><span class="fr">🔜 Bientôt</span><span class="en">🔜 Soon</span></span>
+        <img class="bar" src="img/progress-android.svg" alt="0 %">
+        <p><span class="fr">Pas encore commencé. Le moteur étant écrit en Rust, il pourra un jour tourner sur téléphone : ce sera la prochaine plateforme.</span><span class="en">Not started yet. The engine being written in Rust, it can run on phones one day: it will be the next platform.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="wrap">
+    <h2><svg class="px" data-px="diamond"></svg><span class="fr">Fonctionnalités</span><span class="en">Features</span></h2>
+    <p class="lead"><span class="fr">Ce que fait YOUlauncher 1.0.0.</span><span class="en">What YOUlauncher 1.0.0 does.</span></p>
+    <div class="grid g3">
+      <div class="panel feat"><svg class="px" data-px="grass"></svg><div><h3><span class="fr">Minecraft 26.3 en Rust</span><span class="en">Minecraft 26.3 in Rust</span></h3><p><span class="fr">Le jeu complet réécrit en Rust, sans JVM pendant la partie.</span><span class="en">The full game rewritten in Rust, no JVM while playing.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="globe"></svg><div><h3><span class="fr">Serveurs 1.20.2 à 26.3</span><span class="en">Servers 1.20.2 to 26.3</span></h3><p><span class="fr">Et la 1.8.9. Choisis la version des serveurs dans les options, comme ViaFabricPlus.</span><span class="en">And 1.8.9. Pick the server version in the options, like ViaFabricPlus.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="bed"></svg><div><h3>Homes</h3><p><code>/sethome</code> <code>/home</code> <code>/homelist</code> <code>/delhome</code> <span class="fr">en solo, gardés quel que soit ton pseudo.</span><span class="en">in single player, kept whatever your name.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="eye"></svg><div><h3><code>/spec</code></h3><p><span class="fr">Mode spectateur sans triches, pour montrer ton monde en live.</span><span class="en">Spectator mode without cheats, to show your world on stream.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="chat"></svg><div><h3><span class="fr">Chat Twitch en jeu</span><span class="en">Twitch chat in game</span></h3><p><span class="fr">Les messages de ta chaîne dans le chat Minecraft, visibles par toi seul : <code>/twitch &lt;chaîne&gt;</code>.</span><span class="en">Your channel's messages in the Minecraft chat, only you see them: <code>/twitch &lt;channel&gt;</code>.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="spyglass"></svg><div><h3><span class="fr">Zoom · plein écran</span><span class="en">Zoom · fullscreen</span></h3><p><span class="fr">Touche zoom (V), plein écran fenêtré sans écran noir, ton propre skin.</span><span class="en">Zoom key (V), windowed fullscreen with no black screen, your own skin.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="chest"></svg><div><h3>Java Edition</h3><p><span class="fr">Toutes les versions officielles, mods Fabric et Quilt (Modrinth), modpacks <code>.mrpack</code>.</span><span class="en">Every official version, Fabric and Quilt mods (Modrinth), <code>.mrpack</code> modpacks.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="pickaxe"></svg><div><h3><span class="fr">Autres clients Rust</span><span class="en">Other Rust clients</span></h3><p><span class="fr">Leafish (serveurs 1.7.10 à 1.19.2), PommeMC, RustCraft.</span><span class="en">Leafish (servers 1.7.10 to 1.19.2), PommeMC, RustCraft.</span></p></div></div>
+      <div class="panel feat"><svg class="px" data-px="clock"></svg><div><h3><span class="fr">Mises à jour</span><span class="en">Updates</span></h3><p><span class="fr">Une fenêtre propose chaque nouvelle version au démarrage. La langue suit celle de Windows.</span><span class="en">A window offers each new version at startup. The language follows Windows.</span></p></div></div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section id="download" class="wrap">
+    <h2><svg class="px" data-px="chest"></svg><span class="fr">Télécharger</span><span class="en">Download</span></h2>
+    <p class="lead"><span class="fr">Windows 10 ou 11, 64 bits. Deux façons d'installer, même contenu.</span><span class="en">Windows 10 or 11, 64-bit. Two ways to install, same content.</span></p>
+    <div class="grid g2">
+      <div class="panel">
+        <h3 class="pixel" style="font-size:12px"><span class="fr">Installateur</span><span class="en">Installer</span></h3>
+        <p><span class="fr">S'installe pour ton compte Windows, sans droits administrateur, avec un raccourci.</span><span class="en">Installs for your Windows account, no administrator rights, with a shortcut.</span></p>
+        <a class="mc-btn go" id="dl-setup" href="https://github.com/B-loom/YOUlauncher/releases/latest">⬇ YOUlauncher-setup.exe</a>
+      </div>
+      <div class="panel">
+        <h3 class="pixel" style="font-size:12px"><span class="fr">Version portable</span><span class="en">Portable version</span></h3>
+        <p><span class="fr">Un dossier à dézipper où tu veux, même sur une clé USB. Tout reste dans son dossier.</span><span class="en">A folder to unzip anywhere, even on a USB stick. Everything stays in its folder.</span></p>
+        <a class="mc-btn" id="dl-portable" href="https://github.com/B-loom/YOUlauncher/releases/latest">⬇ YOUlauncher-portable.zip</a>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h3 class="pixel" style="font-size:12px"><span class="fr">Avant de jouer au moteur Rust 26.3</span><span class="en">Before playing the Rust 26.3 engine</span></h3>
+      <p><span class="fr">Le moteur ne contient aucun fichier de Mojang (personne n'a le droit de les redistribuer) : il les prépare depuis <b>ta propre copie</b> de Minecraft 26.3.</span><span class="en">The engine ships no Mojang file (nobody may redistribute them): it builds them from <b>your own copy</b> of Minecraft 26.3.</span></p>
+      <ol class="steps">
+        <li><span class="fr">Dans le <b>launcher officiel de Minecraft</b>, lance <b>la 26.3 une fois</b> avec un compte qui possède le jeu, puis ferme-la.</span><span class="en">In the <b>official Minecraft Launcher</b>, launch <b>26.3 once</b> with an account that owns the game, then close it.</span></li>
+        <li><span class="fr">Dans YOUlauncher : Jouer › Horizon › Nouvelle instance.</span><span class="en">In YOUlauncher: Play › Horizon › New instance.</span></li>
+        <li><span class="fr">Joue. Le premier lancement prépare les ressources (2 à 5 minutes), les suivants démarrent tout de suite.</span><span class="en">Play. The first launch prepares the resources (2 to 5 minutes); the next ones start right away.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Premium account -->
+  <section id="premium" class="wrap">
+    <h2><svg class="px" data-px="key"></svg><span class="fr">Jouer avec un compte premium</span><span class="en">Playing with a premium account</span></h2>
+    <p class="lead"><span class="fr">Pour les serveurs en ligne (Hypixel…) et un skin vu par tout le monde, il faut ton compte Microsoft. La connexion directe dans YOUlauncher demande une application approuvée par Mojang (comme celle de Lunar Client), pas encore obtenue. En attendant, le launcher officiel te connecte :</span><span class="en">For online servers (Hypixel…) and a skin everyone sees, the game needs your Microsoft account. Signing in directly inside YOUlauncher needs an application approved by Mojang (like Lunar Client's), not obtained yet. Meanwhile, the official launcher signs you in:</span></p>
+    <div class="grid g2">
+      <div class="panel">
+        <ol class="steps">
+          <li><span class="fr">Ferme le launcher officiel de Minecraft.</span><span class="en">Close the official Minecraft Launcher.</span></li>
+          <li><span class="fr">Dans YOUlauncher : <b>Comptes › Ton compte du launcher officiel › Ajouter au launcher officiel</b>.</span><span class="en">In YOUlauncher: <b>Accounts › Your official launcher account › Add to the official launcher</b>.</span></li>
+          <li><span class="fr">Ouvre le launcher officiel, choisis l'installation <b>YOUlauncher Rust 26.3</b> et clique <b>Jouer</b>.</span><span class="en">Open the official launcher, pick the <b>YOUlauncher Rust 26.3</b> installation and click <b>Play</b>.</span></li>
+        </ol>
+      </div>
+      <div class="panel">
+        <p><span class="fr">Le launcher officiel te connecte comme d'habitude et donne ta session au moteur Rust, exactement comme au jeu normal. Ton mot de passe et tes jetons ne passent jamais par YOUlauncher.</span><span class="en">The official launcher signs you in as usual and hands your session to the Rust engine, exactly as to the normal game. Your password and tokens never go through YOUlauncher.</span></p>
+        <div class="note"><span class="fr"><b>Sans compte Microsoft</b>, un profil hors ligne joue en solo, en LAN et sur les serveurs qui acceptent les joueurs hors ligne. YOUlauncher ne contourne aucune authentification.</span><span class="en"><b>Without a Microsoft account</b>, an offline profile plays single player, LAN and servers that accept offline players. YOUlauncher bypasses no authentication.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it was made -->
+  <section id="story" class="wrap">
+    <h2><svg class="px" data-px="pickaxe"></svg><span class="fr">Comment il a été créé</span><span class="en">How it was made</span></h2>
+    <p class="lead"><span class="fr">YOUlauncher est écrit en Rust de bout en bout : l'interface (egui), le cœur asynchrone (Tokio), les téléchargements vérifiés. Son moteur de jeu vient d'Horizon, un projet qui a réécrit Minecraft 26.3 en Rust ; YOUlauncher l'intègre, le modifie et l'étend.</span><span class="en">YOUlauncher is written in Rust end to end: the interface (egui), the asynchronous core (Tokio), the verified downloads. Its game engine comes from Horizon, a project that rewrote Minecraft 26.3 in Rust; YOUlauncher integrates, modifies and extends it.</span></p>
+    <div class="grid g2">
+      <div class="panel">
+        <ul class="timeline">
+          <li><b>0.1.0</b><span class="d">21/11/2026</span><p><span class="fr">Le launcher : toutes les versions Java Edition, comptes, téléchargements vérifiés.</span><span class="en">The launcher: every Java Edition version, accounts, verified downloads.</span></p></li>
+          <li><b>0.2 → 0.6</b><span class="d">25-26/11/2026</span><p><span class="fr">Le moteur Rust 26.3 (Horizon), mods Modrinth, modpacks, Leafish en multijoueur, version portable.</span><span class="en">The Rust 26.3 engine (Horizon), Modrinth mods, modpacks, Leafish for multiplayer, portable version.</span></p></li>
+          <li><b>0.7.0</b><span class="d">27/11/2026</span><p><span class="fr">Minecraft 1.19.2 en Rust : menu, solo (serveur Valence) et vrais serveurs.</span><span class="en">Minecraft 1.19.2 in Rust: menu, single player (Valence server) and real servers.</span></p></li>
+          <li><b>0.8 → 0.9</b><span class="d">30/11/2026</span><p><span class="fr">Homes, <code>/spec</code>, zoom, fin des gels de sauvegarde, import de mondes.</span><span class="en">Homes, <code>/spec</code>, zoom, no more save freezes, world import.</span></p></li>
+          <li><b>1.0.0</b><span class="d">30/11/2026</span><p><span class="fr">Chat Twitch, skin perso, compte du launcher officiel, version des serveurs, mises à jour automatiques, première version publique.</span><span class="en">Twitch chat, own skin, official launcher account, server version picker, automatic updates, first public release.</span></p></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 class="pixel" style="font-size:12px"><span class="fr">Sous le capot</span><span class="en">Under the hood</span></h3>
+        <ul>
+          <li><span class="fr">Le moteur 26.3 : environ 2,4 millions de lignes de Rust, rendu wgpu (Vulkan), son, réseau, génération des mondes.</span><span class="en">The 26.3 engine: about 2.4 million lines of Rust, wgpu rendering (Vulkan), sound, network, world generation.</span></li>
+          <li><span class="fr">Les fichiers du jeu viennent de Mojang (vérifiés par SHA-1) ou de ta copie : rien de Mojang n'est redistribué.</span><span class="en">Game files come from Mojang (checked by SHA-1) or from your copy: nothing from Mojang is redistributed.</span></li>
+          <li><span class="fr">Les autres versions en Rust reposent sur Leafish (1.7.10 à 1.19.2) et Valence (serveur 1.19.2).</span><span class="en">The other Rust versions build on Leafish (1.7.10 to 1.19.2) and Valence (1.19.2 server).</span></li>
+          <li><span class="fr">Développé par B-loom, avec l'aide de Claude (Anthropic).</span><span class="en">Developed by B-loom, with help from Claude (Anthropic).</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Credits -->
+  <section id="credits" class="wrap">
+    <h2><svg class="px" data-px="heart"></svg><span class="fr">Crédits</span><span class="en">Credits</span></h2>
+    <p class="lead"><span class="fr">YOUlauncher repose sur le travail de ces projets. Merci à leurs auteurs. YOUlauncher n'est ni affilié à ces projets ni approuvé par eux.</span><span class="en">YOUlauncher stands on the work of these projects. Thank you to their authors. YOUlauncher is not affiliated with or endorsed by them.</span></p>
+    <div class="panel scroll-x">
+      <table class="t">
+        <thead><tr><th><span class="fr">Projet</span><span class="en">Project</span></th><th><span class="fr">Utilisé pour</span><span class="en">Used for</span></th><th><span class="fr">Licence</span><span class="en">Licence</span></th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/horizon-rust/horizon">Horizon</a><br><small>Ludovic Marie &amp; <span class="fr">l'équipe Horizon</span><span class="en">the Horizon team</span></small></td><td><span class="fr">Le moteur Minecraft 26.3 en Rust, modifié par YOUlauncher</span><span class="en">The Minecraft 26.3 engine in Rust, modified by YOUlauncher</span></td><td><span class="lic">LGPL-3.0+</span></td></tr>
+          <tr><td><a href="https://github.com/Lea-fish/Leafish">Leafish</a><br><small>Thinkofdeath, iceiix, terrarier2111</small></td><td><span class="fr">Le client multijoueur en Rust (fork de Stevenarella)</span><span class="en">The Rust multiplayer client (fork of Stevenarella)</span></td><td><span class="lic">MIT / Apache-2.0</span></td></tr>
+          <tr><td><a href="https://github.com/valence-rs/valence">Valence</a><br><small>Ryan Johnson</small></td><td><span class="fr">Le serveur solo 1.19.2 en Rust</span><span class="en">The Rust 1.19.2 single-player server</span></td><td><span class="lic">MIT</span></td></tr>
+          <tr><td><a href="https://github.com/PommeMC/Client">PommeMC</a><br><small><span class="fr">l'équipe PommeMC</span><span class="en">the PommeMC team</span> · SteelMC</small></td><td><span class="fr">Un client 26.3 en Rust, lancé à part</span><span class="en">A Rust 26.3 client, launched separately</span></td><td><span class="lic">GPL-3.0</span></td></tr>
+          <tr><td><a href="https://github.com/RustCraftMC/RustCraft-Public">RustCraft</a><br><small><span class="fr">l'équipe RustCraft</span><span class="en">the RustCraft team</span></small></td><td><span class="fr">Un client 1.8.9 en Rust, à compiler soi-même</span><span class="en">A Rust 1.8.9 client, to build yourself</span></td><td><span class="lic"><span class="fr">non commerciale</span><span class="en">non-commercial</span></span></td></tr>
+          <tr><td><a href="https://github.com/emilk/egui">egui</a> · <a href="https://tokio.rs">Tokio</a> · <a href="https://wgpu.rs">wgpu</a> · <a href="https://github.com/seanmonstar/reqwest">reqwest</a></td><td><span class="fr">Interface, cœur asynchrone, rendu, réseau (et toutes les crates de Cargo.lock)</span><span class="en">Interface, async core, rendering, network (and every crate in Cargo.lock)</span></td><td><span class="lic">MIT / Apache-2.0</span></td></tr>
+          <tr><td><a href="https://modrinth.com">Modrinth</a></td><td><span class="fr">API des mods et modpacks</span><span class="en">Mods and modpacks API</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Licences -->
+  <section id="licences" class="wrap">
+    <h2><svg class="px" data-px="book"></svg><span class="fr">Licences</span><span class="en">Licences</span></h2>
+    <p class="lead"><span class="fr">Chaque partie garde la licence de son projet d'origine. Tout le code source est sur GitHub.</span><span class="en">Each part keeps its original project's licence. All the source code is on GitHub.</span></p>
+    <div class="grid g2">
+      <div class="panel"><h3 class="pixel" style="font-size:11px"><code>crates/</code> — <span class="fr">le launcher</span><span class="en">the launcher</span></h3><span class="lic">MIT</span><p><span class="fr">Libre d'utiliser, modifier et redistribuer, en gardant la mention de licence.</span><span class="en">Free to use, modify and redistribute, keeping the licence notice.</span></p></div>
+      <div class="panel"><h3 class="pixel" style="font-size:11px"><code>engine/</code> — <span class="fr">le moteur 26.3</span><span class="en">the 26.3 engine</span></h3><span class="lic">LGPL-3.0-or-later</span><p><span class="fr">Dérivé d'Horizon : ses sources complètes restent publiques, modifications comprises.</span><span class="en">Derived from Horizon: its full source stays public, changes included.</span></p></div>
+      <div class="panel"><h3 class="pixel" style="font-size:11px"><code>engine-multi/</code> — Leafish</h3><span class="lic">MIT / Apache-2.0</span><p><span class="fr">Le client multijoueur en Rust.</span><span class="en">The Rust multiplayer client.</span></p></div>
+      <div class="panel"><h3 class="pixel" style="font-size:11px"><code>engine-server/</code> — Valence</h3><span class="lic">MIT</span><p><span class="fr">Le serveur solo 1.19.2.</span><span class="en">The 1.19.2 single-player server.</span></p></div>
+    </div>
+    <div class="note"><span class="fr">Minecraft est une marque de Mojang AB et Microsoft. YOUlauncher n'est ni affilié ni approuvé par Mojang ou Microsoft, et ne distribue aucun fichier du jeu.</span><span class="en">Minecraft is a trademark of Mojang AB and Microsoft. YOUlauncher is not affiliated with or endorsed by Mojang or Microsoft, and ships no game file.</span></div>
+  </section>
+
+  <!-- Changelog -->
+  <section id="changelog" class="wrap">
+    <h2><svg class="px" data-px="clock"></svg>Changelog</h2>
+    <p class="lead"><span class="fr">Toutes les versions, lues directement depuis le CHANGELOG du projet (rédigé en français).</span><span class="en">Every version, read straight from the project's CHANGELOG (written in French).</span></p>
+    <div class="versions" id="versions-list"><div class="panel"><span class="fr">Chargement…</span><span class="en">Loading…</span></div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="grass"></div>
+  <div class="wrap">
+    <p>YOUlauncher · <a href="https://github.com/B-loom/YOUlauncher">GitHub</a> · <a href="https://github.com/B-loom/YOUlauncher/releases">Releases</a></p>
+    <p><span class="fr">Minecraft est une marque de Mojang AB et Microsoft. Site non officiel, sans lien avec Mojang ou Microsoft.</span><span class="en">Minecraft is a trademark of Mojang AB and Microsoft. Unofficial site, not associated with Mojang or Microsoft.</span></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var REPO = "B-loom/YOUlauncher";
+
+  // ---- language: the browser's, or the one chosen before --------------------------------
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var lang = store("ylang") || ((navigator.language || "fr").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+  var button = document.getElementById("lang");
+  function setLang(l) {
+    lang = l;
+    document.body.className = l;
+    document.documentElement.lang = l;
+    button.textContent = l === "fr" ? "EN" : "FR";
+    button.title = l === "fr" ? "English" : "Français";
+  }
+  setLang(lang);
+  button.addEventListener("click", function () { setLang(lang === "fr" ? "en" : "fr"); store("ylang", lang); });
+
+  // ---- the galaxy: twinkling stars and a shooting star now and then ---------------------
+  var sky = document.getElementById("sky"), ctx = sky.getContext("2d"), stars = [], shoot = null;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resize() {
+    sky.width = innerWidth * devicePixelRatio; sky.height = innerHeight * devicePixelRatio;
+    stars = [];
+    var n = Math.round(innerWidth * innerHeight / 3800);
+    for (var i = 0; i < n; i++) stars.push({ x: Math.random() * sky.width, y: Math.random() * sky.height, s: (Math.random() < 0.85 ? 1 : 2) * devicePixelRatio, p: Math.random() * 6.3, v: 0.5 + Math.random() * 1.8, c: Math.random() < 0.15 ? "#c4b5fd" : (Math.random() < 0.1 ? "#67e8f9" : "#ffffff") });
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, sky.width, sky.height);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      ctx.globalAlpha = still ? 0.8 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.p + t / 1000 * s.v));
+      ctx.fillStyle = s.c;
+      ctx.fillRect(s.x, s.y, s.s, s.s); // square stars: pixel art
+    }
+    if (!still) {
+      if (!shoot && Math.random() < 0.004) shoot = { x: Math.random() * sky.width * 0.7, y: Math.random() * sky.height * 0.4, l: 0 };
+      if (shoot) {
+        shoot.l += 1;
+        var d = devicePixelRatio, x = shoot.x + shoot.l * 9 * d, y = shoot.y + shoot.l * 4 * d;
+        ctx.globalAlpha = Math.max(0, 1 - shoot.l / 60);
+        for (var k = 0; k < 14; k++) { ctx.fillStyle = k < 2 ? "#ffffff" : "#a78bfa"; ctx.fillRect(x - k * 7 * d, y - k * 3 * d, 3 * d, 3 * d); }
+        if (shoot.l > 60) shoot = null;
+      }
+      requestAnimationFrame(frame);
+    }
+    ctx.globalAlpha = 1;
+  }
+  addEventListener("resize", resize); resize(); requestAnimationFrame(frame);
+
+  // ---- pixel-art icons (8x8), drawn as SVG squares --------------------------------------
+  var P = {
+    grass: ["GGGGGGGG","GgGGGgGG","DgDDGDgD","DDDDDDDD","DdDDDDdD","DDDdDDDD","DDDDDdDD","DdDDDDDD"],
+    diamond: ["........","...CC...","..CcCC..",".CcCCCC.",".CCCCcC.","..CCcC..","...CC...","........"],
+    pc: ["SSSSSSSS","SBBBBBBS","SBbBBBBS","SBBBBBBS","SSSSSSSS","...SS...","..SSSS..","........"],
+    globe: ["..BBBB..",".BGGBBB.","BGGGBBGB","BBGBBGGB","BBBBGGGB","BGBBBGBB",".BBGBBB.","..BBBB.."],
+    bed: ["........","W.......","WRRRRRRR","WRRRRRRR","WDDDDDDD","D......D","........","........"],
+    eye: ["........","..TTTT..",".TCCCCT.","TCCKKCCT","TCCKKCCT",".TCCCCT.","..TTTT..","........"],
+    chat: ["VVVVVVVV","VWWWWWWV","VWVVVVWV","VWWWWWWV","VWVVVWWV","VVVVVVVV",".VV.....","V......."],
+    spyglass: ["......YY",".....YCY","....YCY.","...YY...","..DY....",".DD.....","DD......","D......."],
+    chest: ["DDDDDDDD","DdddddddD","DdddddddD","DDDYYDDD","DdddYddD","DdddddddD","DdddddddD","DDDDDDDD"],
+    pickaxe: ["..CCCC..",".C....C.","C..D...C",".. D....","...D....","...D....","...D....","........"],
+    clock: ["..YYYY..",".YWWWWY.","YWWKWWWY","YWWKWWWY","YWWKKKWY","YWWWWWWY",".YWWWWY.","..YYYY.."],
+    key: ["........",".YYY....","Y...Y...","Y...YYYY","Y...Y.Y.",".YYY..Y.","........","........"],
+    heart: [".RR..RR.","RrRRRRRR","RRRRRRRR","RRRRRRRR",".RRRRRR.","..RRRR..","...RR...","........"],
+    book: ["BBBBBBB.","BWWWWWB.","BWBBBWB.","BWWWWWB.","BWBBWWB.","BWWWWWB.","BBBBBBB.","........"]
+  };
+  var C = { G: "#5fae3c", g: "#7cc95a", D: "#8a5a32", d: "#6e4424", C: "#4fd8e0", c: "#b8f6f8", S: "#9b9b9b", B: "#3b82f6", b: "#93c5fd",
+    W: "#f4f4f4", R: "#d63f3f", r: "#ff8b8b", T: "#6d28d9", K: "#111111", V: "#8b5cf6", Y: "#f5c542", ".": null, " ": null };
+  document.querySelectorAll("svg[data-px]").forEach(function (svg) {
+    var rows = P[svg.getAttribute("data-px")] || P.grass, out = "";
+    svg.setAttribute("viewBox", "0 0 8 8"); svg.setAttribute("shape-rendering", "crispEdges");
+    rows.forEach(function (row, y) { for (var x = 0; x < 8; x++) { var c = C[row[x]]; if (c) out += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + c + '"/>'; } });
+    svg.innerHTML = out;
+  });
+  // The floating blocks' faces, from the same pixel art.
+  document.querySelectorAll(".cube").forEach(function (cube) {
+    var rows = P[cube.getAttribute("data-tex")] || P.grass;
+    if (cube.getAttribute("data-tex") === "amethyst") rows = ["VVTVVVTV","VTVVVTVV","TVVTVVVT","VVTVVTVV","VTVVTVVT","TVVTVVTV","VVTVVTVV","VTVVVVTV"];
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">';
+    rows.forEach(function (row, y) { for (var x = 0; x < 8; x++) { svg += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + (C[row[x]] || "#2a2340") + '"/>'; } });
+    svg += "</svg>";
+    var url = "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+    cube.querySelectorAll("i").forEach(function (f) { f.style.backgroundImage = url; });
+  });
+
+  // ---- the active section in the menu ---------------------------------------------------
+  var links = document.querySelectorAll("nav.cats a");
+  var watcher = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main section[id]").forEach(function (s) { watcher.observe(s); });
+
+  // ---- the latest release: version and direct download links ----------------------------
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest").then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+    if (!rel) return;
+    document.getElementById("latest-version").textContent = rel.tag_name.replace(/^v/, "");
+    (rel.assets || []).forEach(function (a) {
+      var n = a.name.toLowerCase();
+      if (n.indexOf("setup") >= 0 && /\.exe$/.test(n)) { document.getElementById("dl-setup").href = a.browser_download_url; document.getElementById("dl-main").href = a.browser_download_url; document.getElementById("dl-setup").lastChild.textContent = " " + a.name; }
+      if (n.indexOf("portable") >= 0 && /\.zip$/.test(n)) { document.getElementById("dl-portable").href = a.browser_download_url; document.getElementById("dl-portable").lastChild.textContent = " " + a.name; }
+    });
+  }).catch(function () {});
+
+  // ---- the changelog, from CHANGELOG.md -------------------------------------------------
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function inline(s) {
+    return esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  }
+  fetch("https://raw.githubusercontent.com/" + REPO + "/main/CHANGELOG.md").then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (md) {
+    var list = document.getElementById("versions-list"), html = "", first = true;
+    var parts = md.split(/^## /m).slice(1);
+    parts.forEach(function (part) {
+      var lines = part.split(/\r?\n/), head = lines.shift();
+      var m = head.match(/^\[([^\]]+)\](?:\s*[—-]\s*(.+))?/);
+      if (!m) return;
+      var name = m[1], date = (m[2] || "").trim();
+      var upcoming = /publi/i.test(name);
+      var title = upcoming ? (lang === "fr" ? "Prochainement" : "Coming next") : "v" + name;
+      var body = "", inList = false, item = "";
+      function flush() { if (item) { body += "<li>" + inline(item) + "</li>"; item = ""; } }
+      lines.forEach(function (l) {
+        if (/^### /.test(l)) { flush(); if (inList) { body += "</ul>"; inList = false; } body += "<h4>" + esc(l.slice(4)) + "</h4>"; }
+        else if (/^\s*- /.test(l) && !/^\s{4,}- /.test(l)) { flush(); if (!inList) { body += "<ul>"; inList = true; } item = l.replace(/^\s*- /, ""); }
+        else if (/^\s+\S/.test(l) && item) { item += " " + l.trim().replace(/^- /, "· "); }
+        else if (l.trim() && !/^#/.test(l)) { flush(); if (inList) { body += "</ul>"; inList = false; } body += "<p>" + inline(l.trim()) + "</p>"; }
+      });
+      flush(); if (inList) body += "</ul>";
+      var latest = !upcoming && first; if (!upcoming) first = false;
+      html += '<details class="ver"' + (latest ? " open" : "") + "><summary><span class=\"v\">" + esc(title) + "</span>" +
+        (date ? '<span class="d">' + esc(date) + "</span>" : "") +
+        (latest ? '<span class="latest">' + (lang === "fr" ? "dernière" : "latest") + "</span>" : "") +
+        (upcoming ? '<span class="d">(Switch)</span>' : "") +
+        '</summary><div class="body">' + body + "</div></details>";
+    });
+    list.innerHTML = html || list.innerHTML;
+  }).catch(function () {
+    document.getElementById("versions-list").innerHTML = '<div class="panel"><a href="https://github.com/' + REPO + '/blob/main/CHANGELOG.md">CHANGELOG.md</a></div>';
+  });
+})();
+</script>
+</body>
+</html>
