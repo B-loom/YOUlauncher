@@ -37,9 +37,9 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — 🚧 separate project: the full engine already runs in an emulator (display, controls, sound); testing on a real console is next
+**🎮 Nintendo Switch** — 🚧 separate project: the full engine now runs on a real Switch (the world displays, two 30-minute tests without a crash); next step, speed (1 to 2 frames per second for now)
 
-<img src="assets/readme/progress-switch.svg" width="460" alt="Nintendo Switch: 60 %">
+<img src="assets/readme/progress-switch.svg" width="460" alt="Nintendo Switch: 70 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -199,9 +199,9 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — 🚧 projet à part : le moteur complet tourne déjà dans un émulateur (image, commandes, son) ; prochaine étape, les tests sur une vraie console
+**🎮 Nintendo Switch** — 🚧 projet à part : le moteur complet tourne maintenant sur une vraie Switch (le monde s'affiche, deux tests de 30 minutes sans plantage) ; prochaine étape, la vitesse (1 à 2 images par seconde pour l'instant)
 
-<img src="assets/readme/progress-switch.svg" width="460" alt="Nintendo Switch : 60 %">
+<img src="assets/readme/progress-switch.svg" width="460" alt="Nintendo Switch : 70 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
