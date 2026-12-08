@@ -37,17 +37,18 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — 🚧 separate project, **60 % → 70 %**: the engine now runs on a real Switch
+**🎮 Nintendo Switch** — 🚧 separate project, **70 % → 75 %**: loading is about 8 times faster on the console
 
-- the world displays on the console (Atmosphère, emuMMC);
-- two 30-minute tests without a crash;
-- no more memory errors after a few minutes (finished threads are now cleaned up);
-- faster loading: the world generation data in about 6 minutes instead of 10;
-- remote control from the PC: files, screenshots, game commands, profiling.
+- the world shows about 1 min 10 s after launch, instead of 10 min (real Switch, Atmosphère, emuMMC);
+- assets loaded in 42 s instead of 291 s, world generation data in 6 s instead of 343 s;
+- the game's threads no longer wait on each other for memory (one cache per thread);
+- the CPU runs at the highest speed Nintendo gives a game (1785 MHz), with no overclock.
 
-Next step: speed (1 to 2 frames per second for now).
+Known issue: the world freezes 25 to 55 s after it appears. A fix is built, still to be tested on the console.
 
-<img src="assets/readme/progress-switch.svg?v=70" width="460" alt="Nintendo Switch: 70 %">
+Next step: this freeze, then speed (1 to 2 frames per second for now).
+
+<img src="assets/readme/progress-switch.svg?v=75" width="460" alt="Nintendo Switch: 75 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -207,17 +208,18 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — 🚧 projet à part, **60 % → 70 %** : le moteur tourne maintenant sur une vraie Switch
+**🎮 Nintendo Switch** — 🚧 projet à part, **70 % → 75 %** : le chargement est environ 8 fois plus rapide sur la console
 
-- le monde s'affiche sur la console (Atmosphère, emuMMC) ;
-- deux tests de 30 minutes sans plantage ;
-- plus d'erreur de mémoire au bout de quelques minutes (les threads terminés sont maintenant nettoyés) ;
-- chargement plus rapide : les données de génération du monde en 6 minutes environ au lieu de 10 ;
-- contrôle à distance depuis le PC : fichiers, captures d'écran, commandes du jeu, profilage.
+- le monde s'affiche environ 1 min 10 s après le lancement, au lieu de 10 min (vraie Switch, Atmosphère, emuMMC) ;
+- ressources chargées en 42 s au lieu de 291 s, données de génération du monde en 6 s au lieu de 343 s ;
+- les threads du jeu ne s'attendent plus les uns les autres pour la mémoire (un cache par thread) ;
+- le processeur tourne à la vitesse la plus haute que Nintendo donne à un jeu (1785 MHz), sans overclock.
 
-Prochaine étape : la vitesse (1 à 2 images par seconde pour l'instant).
+Problème connu : le monde se fige 25 à 55 s après s'être affiché. Un correctif est compilé, encore à tester sur la console.
 
-<img src="assets/readme/progress-switch.svg?v=70" width="460" alt="Nintendo Switch : 70 %">
+Prochaine étape : ce gel, puis la vitesse (1 à 2 images par seconde pour l'instant).
+
+<img src="assets/readme/progress-switch.svg?v=75" width="460" alt="Nintendo Switch : 75 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 

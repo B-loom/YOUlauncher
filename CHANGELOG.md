@@ -11,17 +11,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
   `libc` portée sur libnx et vérifiée à la compilation contre ses en-têtes), fenêtre OpenGL ES 3.2
   (720p portable, 1080p docké), sticks, boutons et écran tactile. `switch\build.ps1` produit
   `dist\YOUlauncher-Horizon.nro` et `.nsp`. Testé dans Ryujinx (std, rendu à 60 images/s,
-  tactile, puis sticks et boutons) ; vraie Switch pas encore testée.
+  tactile, puis sticks et boutons), puis sur une vraie Switch (Atmosphère, emuMMC).
 - Switch : le homebrew lance le moteur Horizon complet (rendu wgpu sur OpenGL ES, ressources
   préparées sur le PC et copiées sur la carte SD, préréglage graphique « Full Performance » par
   défaut). Vérifié dans l'émulateur Ryujinx : écran titre et options en français, création d'un
   monde, monde affiché, déplacement, caméra, saut, inventaire et menu pause à la manette, boutons
   au toucher, sauvegarde puis rechargement du monde. Très lent dans Ryujinx sur ce PC (0,5 à
-  1 image/s en jeu, monde prêt en 14 min) ; jamais lancé sur une vraie console. Clavier et souris
-  USB non testés (`switch/README.md`).
+  1 image/s en jeu, monde prêt en 14 min). Sur une vraie Switch : le monde s'affiche environ
+  1 min 10 s après le lancement et tourne à 1 à 2 images/s, mais il se fige 25 à 55 s plus tard
+  (correctif compilé, encore à tester sur la console). Clavier et souris USB non testés
+  (`switch/README.md`).
 - Switch : les allocations de Rust passent par un cache par thread devant le `malloc` de newlib,
   qui n'a qu'un verrou : `malloc`+`free` sur 3 threads passe de 5,5 µs à 88 ns dans Ryujinx, et
-  le monde est prêt en 824 s au lieu de 1059 s.
+  le monde est prêt en 824 s au lieu de 1059 s. Sur la console, avec une réserve de 1536 Mio
+  découpée par taille de bloc, et le verrou de newlib qui attend en tournant au lieu d'endormir le
+  thread : ressources chargées en 42,5 s au lieu de 291 s, données de génération du monde en 6 s
+  au lieu de 343 s, monde affiché en 1 min 10 s environ au lieu de 10 min.
 - Switch : `switch\test-console.ps1` teste le jeu sur une vraie console depuis le PC (nxlink,
   journal renvoyé au PC, modes Monde, Benchmark et Titre), sans rien installer sur la console ;
   sans PC, les mêmes options se lisent dans `sdmc:/switch/YOUlauncher/args.txt`. Le mode Monde
@@ -37,6 +42,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
   monde. Un fichier vide `sdmc:/switch/YOUlauncher/no-boost` le désactive. Vérifié dans Ryujinx
   (qui accepte le mode et le coupe à l'affichage du monde) ; le gain de temps reste à mesurer sur
   console.
+- Switch : tout le jeu tourne aux fréquences les plus hautes que Nintendo donne à un jeu (CPU
+  1785 MHz, GPU 460,8 MHz en portable et 768 MHz sur la station, mémoire 1600 MHz), sans
+  overclock ; à partir de 80 °C, les fréquences habituelles jusqu'à 70 °C. Un fichier vide
+  `sdmc:/switch/YOUlauncher/no-max-clocks` garde les fréquences habituelles. Vérifié sur la
+  console en portable : 1785 MHz et 460,8 MHz dès le démarrage, SoC à 41-43 °C.
+- Switch : `switch\console.ps1` pilote le jeu sur la console depuis le PC par le Wi-Fi : fichiers,
+  captures d'écran, commandes du jeu, profilage, et relevé de ce que fait chaque thread du jeu.
+  Utilisé sur la console.
 - Switch : `switch\envoyer-ftp.ps1` copie les ressources et le `.nro` sur la carte SD par le Wi-Fi
   (ftpd ou sphaira sur la console), sans renvoyer ce qui y est déjà. Vérifié contre un serveur FTP
   de test sur le PC.
@@ -53,6 +66,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
 - Switch : la sauvegarde des progrès et des statistiques d'un joueur ne finit plus en erreur
   (« No such file or directory ») : le moteur ne synchronise plus le dossier après le renommage,
   libnx ne sachant pas ouvrir un dossier. Les fichiers étaient écrits malgré l'erreur.
+- Switch : sur la console, le jeu ne manque plus de mémoire pour créer ses threads au bout d'une à
+  deux minutes (« Not enough space (os error 12) ») : les threads détachés sont maintenant
+  nettoyés, `pthread_detach` ne faisant rien sous libnx. Vérifié : 30 min sur la console sans
+  cette erreur.
 
 ## [1.0.1] — 2026-12-04
 

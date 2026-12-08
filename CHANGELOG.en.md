@@ -12,16 +12,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
   ported to libnx and checked at compile time against its headers), OpenGL ES 3.2 window (720p
   handheld, 1080p docked), sticks, buttons and touch screen. `switch\build.ps1` produces
   `dist\YOUlauncher-Horizon.nro` and `.nsp`. Tested in Ryujinx (std, rendering at 60 fps, touch,
-  then sticks and buttons); not yet tested on a real Switch.
+  then sticks and buttons), then on a real Switch (Atmosphère, emuMMC).
 - Switch: the homebrew runs the full Horizon engine (wgpu rendering on OpenGL ES, assets prepared
   on the PC and copied to the SD card, "Full Performance" graphics preset by default). Checked in
   the Ryujinx emulator: title screen and options in French, world creation, world displayed,
   movement, camera, jumping, inventory and pause menu with the controller, touch buttons, saving
   then reloading the world. Very slow in Ryujinx on this PC (0.5 to 1 fps in game, world ready in
-  14 min); never run on a real console. USB keyboard and mouse not tested (`switch/README.md`).
+  14 min). On a real Switch: the world shows about 1 min 10 s after launch and runs at 1 to 2 fps,
+  but it freezes 25 to 55 s later (fix built, still to be tested on the console). USB keyboard and
+  mouse not tested (`switch/README.md`).
 - Switch: Rust's allocations go through a per-thread cache in front of newlib's `malloc`, which
   has a single lock: `malloc`+`free` on 3 threads goes from 5.5 µs to 88 ns in Ryujinx, and the
-  world is ready in 824 s instead of 1059 s.
+  world is ready in 824 s instead of 1059 s. On the console, with a 1536 MiB reserve split by block
+  size, and newlib's lock spinning instead of putting the thread to sleep: assets loaded in 42.5 s
+  instead of 291 s, world generation data in 6 s instead of 343 s, world shown in about 1 min 10 s
+  instead of 10 min.
 - Switch: `switch\test-console.ps1` tests the game on a real console from the PC (nxlink, log sent
   back to the PC, World, Benchmark and Title modes), without installing anything on the console;
   without a PC, the same options are read from `sdmc:/switch/YOUlauncher/args.txt`. World mode
@@ -35,6 +40,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
   the world is displayed, and again while a world loads. An empty file
   `sdmc:/switch/YOUlauncher/no-boost` turns it off. Checked in Ryujinx (which accepts the mode and
   drops it when the world appears); the time saved is still to be measured on a console.
+- Switch: the whole game runs at the highest clocks Nintendo gives a game (CPU 1785 MHz, GPU
+  460.8 MHz handheld and 768 MHz docked, memory 1600 MHz), with no overclock; from 80 °C, the usual
+  clocks until 70 °C. An empty file `sdmc:/switch/YOUlauncher/no-max-clocks` keeps the usual
+  clocks. Checked on the console in handheld mode: 1785 MHz and 460.8 MHz from startup, SoC at
+  41-43 °C.
+- Switch: `switch\console.ps1` drives the game on the console from the PC over Wi-Fi: files,
+  screenshots, game commands, profiling, and a record of what each of the game's threads is doing.
+  Used on the console.
 - Switch: `switch\envoyer-ftp.ps1` copies the assets and the `.nro` to the SD card over Wi-Fi
   (ftpd or sphaira on the console), without resending what is already there. Checked against a
   test FTP server on the PC.
@@ -51,6 +64,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
 - Switch: saving a player's advancements and statistics no longer ends in an error ("No such file
   or directory"): the engine no longer syncs the folder after the rename, since libnx cannot open
   a folder. The files were written despite the error.
+- Switch: on the console, the game no longer runs out of memory to create its threads after one to
+  two minutes ("Not enough space (os error 12)"): detached threads are now cleaned up, since
+  `pthread_detach` does nothing on libnx. Checked: 30 min on the console without that error.
 
 ## [1.0.1] — 2026-12-04
 
