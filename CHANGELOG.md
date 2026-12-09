@@ -18,9 +18,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
   monde, monde affiché, déplacement, caméra, saut, inventaire et menu pause à la manette, boutons
   au toucher, sauvegarde puis rechargement du monde. Très lent dans Ryujinx sur ce PC (0,5 à
   1 image/s en jeu, monde prêt en 14 min). Sur une vraie Switch : le monde s'affiche environ
-  1 min 10 s après le lancement et tourne à 1 à 2 images/s, mais il se fige 25 à 55 s plus tard
-  (correctif compilé, encore à tester sur la console). Clavier et souris USB non testés
-  (`switch/README.md`).
+  1 min 10 s après le lancement et tourne à environ 55 images/s en mode portable (56,2 de moyenne
+  sur 30 min). Clavier et souris USB non testés (`switch/README.md`).
+- Switch : **le monde ne se fige plus**. Le gel venait d'un envoi au GPU refusé (« Timeout » :
+  GPU occupé) : la bibliothèque graphique tournait alors en boucle sans fin. L'envoi est maintenant
+  réessayé : 30 min dans un monde sans gel sur la console, 34 envois réessayés, aucun perdu.
+- Switch : **quitter le jeu** depuis son menu revient au menu HOME de la console, sans le message
+  « une erreur est survenue ».
+- Switch : **la manette** marche dans le monde et dans les menus (vérifié sur la console : herbe
+  cassée, artisanat). Un clic droit sur le résultat d'artisanat ne fait plus planter le jeu.
+- Switch : le journal du jeu ne le fait plus planter quand le PC n'écoute plus : il va alors dans
+  `console.log` sur la carte SD (le précédent est gardé en `.prev.log`).
 - Switch : les allocations de Rust passent par un cache par thread devant le `malloc` de newlib,
   qui n'a qu'un verrou : `malloc`+`free` sur 3 threads passe de 5,5 µs à 88 ns dans Ryujinx, et
   le monde est prêt en 824 s au lieu de 1059 s. Sur la console, avec une réserve de 1536 Mio

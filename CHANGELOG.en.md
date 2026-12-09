@@ -18,9 +18,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
   the Ryujinx emulator: title screen and options in French, world creation, world displayed,
   movement, camera, jumping, inventory and pause menu with the controller, touch buttons, saving
   then reloading the world. Very slow in Ryujinx on this PC (0.5 to 1 fps in game, world ready in
-  14 min). On a real Switch: the world shows about 1 min 10 s after launch and runs at 1 to 2 fps,
-  but it freezes 25 to 55 s later (fix built, still to be tested on the console). USB keyboard and
-  mouse not tested (`switch/README.md`).
+  14 min). On a real Switch: the world shows about 1 min 10 s after launch and runs at about
+  55 fps in handheld mode (56.2 on average over 30 min). USB keyboard and mouse not tested
+  (`switch/README.md`).
+- Switch: **the world no longer freezes**. The freeze came from a refused GPU submission
+  ("Timeout": GPU busy), after which the graphics library looped forever. The submission is now
+  retried: 30 min in a world with no freeze on the console, 34 submissions retried, none lost.
+- Switch: **quitting the game** from its menu goes back to the console's HOME menu, without the
+  "an error has occurred" message.
+- Switch: **the controller** works in the world and in the menus (checked on the console: grass
+  broken, crafting). A right click on the crafting result no longer crashes the game.
+- Switch: the game's log no longer crashes it when the PC stops listening: it then goes to
+  `console.log` on the SD card (the previous one is kept as `.prev.log`).
 - Switch: Rust's allocations go through a per-thread cache in front of newlib's `malloc`, which
   has a single lock: `malloc`+`free` on 3 threads goes from 5.5 µs to 88 ns in Ryujinx, and the
   world is ready in 824 s instead of 1059 s. On the console, with a 1536 MiB reserve split by block

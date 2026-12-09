@@ -37,18 +37,19 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — 🚧 separate project, **70 % → 75 %**: loading is about 8 times faster on the console
+**🎮 Nintendo Switch** — 🚧 separate project, **75 % → 85 %**: a homebrew (Atmosphère) that runs the Rust 26.3 engine smoothly on a real console
 
-- the world shows about 1 min 10 s after launch, instead of 10 min (real Switch, Atmosphère, emuMMC);
-- assets loaded in 42 s instead of 291 s, world generation data in 6 s instead of 343 s;
-- the game's threads no longer wait on each other for memory (one cache per thread);
-- the CPU runs at the highest speed Nintendo gives a game (1785 MHz), with no overclock.
+- **no more freeze**: 30 min in a world without freezing (a GPU submission the console refused is now sent again);
+- **about 55 frames per second** in the world in handheld mode (56.2 on average over 30 min), instead of 1 to 2;
+- the **controller** works in the world and in the menus;
+- quitting goes back to the HOME menu without an error;
+- the world shows about 1 min 10 s after launch (real Switch, Atmosphère, emuMMC), the CPU at 1785 MHz with no overclock.
 
-Known issue: the world freezes 25 to 55 s after it appears. A fix is built, still to be tested on the console.
+Known issues: the picture in TV mode (dock), some buttons are swapped, the creative inventory slows down to 40 frames per second.
 
-Next step: this freeze, then speed (1 to 2 frames per second for now).
+Next steps: joining servers, the YOUlauncher launcher on the Switch, a steady 60 frames per second and a sharper picture.
 
-<img src="assets/readme/progress-switch.svg?v=75" width="460" alt="Nintendo Switch: 75 %">
+<img src="assets/readme/progress-switch.svg?v=85" width="460" alt="Nintendo Switch: 85 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -208,18 +209,19 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — 🚧 projet à part, **70 % → 75 %** : le chargement est environ 8 fois plus rapide sur la console
+**🎮 Nintendo Switch** — 🚧 projet à part, **75 % → 85 %** : un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 de façon fluide sur une vraie console
 
-- le monde s'affiche environ 1 min 10 s après le lancement, au lieu de 10 min (vraie Switch, Atmosphère, emuMMC) ;
-- ressources chargées en 42 s au lieu de 291 s, données de génération du monde en 6 s au lieu de 343 s ;
-- les threads du jeu ne s'attendent plus les uns les autres pour la mémoire (un cache par thread) ;
-- le processeur tourne à la vitesse la plus haute que Nintendo donne à un jeu (1785 MHz), sans overclock.
+- **plus de gel** : 30 min dans un monde sans se figer (un envoi au GPU refusé par la console est maintenant renvoyé) ;
+- **environ 55 images par seconde** dans le monde en mode portable (56,2 de moyenne sur 30 min), au lieu de 1 à 2 ;
+- la **manette** marche dans le monde et dans les menus ;
+- quitter revient au menu HOME sans erreur ;
+- le monde s'affiche environ 1 min 10 s après le lancement (vraie Switch, Atmosphère, emuMMC), le processeur à 1785 MHz sans overclock.
 
-Problème connu : le monde se fige 25 à 55 s après s'être affiché. Un correctif est compilé, encore à tester sur la console.
+Problèmes connus : l'image en mode TV (dock), certaines touches inversées, l'inventaire créatif descend à 40 images par seconde.
 
-Prochaine étape : ce gel, puis la vitesse (1 à 2 images par seconde pour l'instant).
+Prochaines étapes : rejoindre des serveurs, le launcher YOUlauncher sur la Switch, 60 images par seconde stables et une image plus nette.
 
-<img src="assets/readme/progress-switch.svg?v=75" width="460" alt="Nintendo Switch : 75 %">
+<img src="assets/readme/progress-switch.svg?v=85" width="460" alt="Nintendo Switch : 85 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
