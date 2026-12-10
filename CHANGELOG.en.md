@@ -30,6 +30,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
   broken, crafting). A right click on the crafting result no longer crashes the game.
 - Switch: the game's log no longer crashes it when the PC stops listening: it then goes to
   `console.log` on the SD card (the previous one is kept as `.prev.log`).
+- Switch (build 42): **the YOUlauncher launcher on the console**, before the game (egui, as on the
+  PC): Play, News (opened by itself after an update), Account (Microsoft session received from
+  the PC for online servers; without it, offline servers and LAN) and Settings (Fluid, Balanced or
+  Sharp quality). With the controller or the touch screen.
+- Switch (build 42): up to 60 fps (instead of 30) and a sharper picture: the "Équilibré" quality
+  draws a 720p frame, which the Switch scales up on the TV (at 1080p the game held only 26 fps
+  there), at the highest resolution the GPU keeps up with, edges smoothed; 40 to 60 fps depending
+  on the scene. "Image nette" keeps 1080p on the TV. The PC's options (mouse, keyboard,
+  fullscreen, HDR) leave the game's menus. X and Y do
+  their place's action; the picture stays whole when the console goes on the dock; new Horizon
+  engine version. Worlds, servers and settings kept at each update.
 - Switch: Rust's allocations go through a per-thread cache in front of newlib's `malloc`, which
   has a single lock: `malloc`+`free` on 3 threads goes from 5.5 µs to 88 ns in Ryujinx, and the
   world is ready in 824 s instead of 1059 s. On the console, with a 1536 MiB reserve split by block
@@ -76,6 +87,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
 - Switch: on the console, the game no longer runs out of memory to create its threads after one to
   two minutes ("Not enough space (os error 12)"): detached threads are now cleaned up, since
   `pthread_detach` does nothing on libnx. Checked: 30 min on the console without that error.
+- Switch (build 42): joining a server no longer drops the connection at once ("Bad file number
+  (os error 9)"): Horizon OS cannot copy a socket, so the connection's reading and writing now
+  share one.
 
 ## [1.0.1] — 2026-12-04
 

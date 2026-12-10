@@ -47,7 +47,20 @@ Electron, no web page, no Python.
 
 Known issues: the picture in TV mode (dock), some buttons are swapped, the creative inventory slows down to 40 frames per second.
 
-Next steps: joining servers, the YOUlauncher launcher on the Switch, a steady 60 frames per second and a sharper picture.
+Coming next, build 42 (being tested on a real console):
+
+- **the YOUlauncher launcher on the Switch**, before the game: Play, the news of each build, the
+  account and the picture quality, with the controller or the touch screen;
+- **joining servers**: online servers with the Microsoft session sent from YOUlauncher on the PC
+  (Accounts > Nintendo Switch), and the servers that accept offline players;
+- **up to 60 frames per second** (instead of 30) and a **sharper picture** (dynamic resolution,
+  smoothed edges), handheld and on the TV (dock);
+- X and Y in their console places; the PC's options (mouse, keyboard keys, fullscreen, HDR) gone
+  from the game's menus;
+- your worlds, servers and settings kept at every update, and the new version of the Horizon
+  engine.
+
+Then, build 43: the launcher on the Switch with the same design as on the PC.
 
 <img src="assets/readme/progress-switch.svg?v=85" width="460" alt="Nintendo Switch: 85 %">
 
@@ -139,14 +152,22 @@ player, LAN and the servers that accept offline players. Its skin is only seen b
 > and YOUlauncher 1.8.9 (the tabs next to Rust 26.3 on the Play page) have not been improved or
 > really tested yet. **Play with the Rust 26.3 engine (Horizon) first**: it is the version
 > YOUlauncher is built around and the one that is tested.
-> **These clients may be removed in YOUlauncher 1.0.2.**
+> **These clients are removed in YOUlauncher 1.0.2.**
 
 ### Coming in 1.0.2
 
-- A **redesigned launcher interface** and a **new logo**.
-- **Bug fixes** for the bugs found so far.
-- **Many more features**.
-- PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **may be removed**.
+- A **redesigned launcher**: an icon bar on the left, a big banner with the Play button, a light or
+  dark theme, and a **new logo**.
+- An **Official versions** page: the versions of your Minecraft folder, with Fabric, Quilt, Forge
+  or NeoForge added in one click (new versions are still downloaded by the official launcher,
+  which checks that you own the game).
+- **Horizon mods** in the Mods page, installed in one click.
+- A **news window** after each update, and your **worlds, servers and settings kept** at every
+  update.
+- **Accounts > Nintendo Switch**: sends your Microsoft session to the Switch over Wi-Fi, for
+  online servers.
+- **Bug fixes**, and PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **removed**: YOUlauncher is
+  built around the Rust 26.3 engine (Horizon), the version that is tested.
 
 > [!CAUTION]
 > **Use YOUlauncher at your own risk.** The author is **not responsible** for bans (on servers or
@@ -219,7 +240,21 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 Problèmes connus : l'image en mode TV (dock), certaines touches inversées, l'inventaire créatif descend à 40 images par seconde.
 
-Prochaines étapes : rejoindre des serveurs, le launcher YOUlauncher sur la Switch, 60 images par seconde stables et une image plus nette.
+Prochainement, build 42 (en test sur une vraie console) :
+
+- **le launcher YOUlauncher sur la Switch**, avant le jeu : Jouer, les nouveautés de chaque build,
+  le compte et la qualité de l'image, à la manette ou au toucher ;
+- **rejoindre des serveurs** : les serveurs en ligne avec la session Microsoft envoyée depuis
+  YOUlauncher sur le PC (Comptes > Nintendo Switch), et les serveurs qui acceptent les joueurs hors
+  ligne ;
+- **jusqu'à 60 images par seconde** (au lieu de 30) et une **image plus nette** (résolution
+  dynamique, bords lissés), en portable comme sur la TV (dock) ;
+- X et Y à leur place de la console ; les options du PC (souris, touches du clavier, plein écran,
+  HDR) retirées des menus du jeu ;
+- tes mondes, serveurs et réglages gardés à chaque mise à jour, et la nouvelle version du moteur
+  Horizon.
+
+Ensuite, build 43 : le launcher sur la Switch avec le même design que sur le PC.
 
 <img src="assets/readme/progress-switch.svg?v=85" width="460" alt="Nintendo Switch : 85 %">
 
@@ -312,14 +347,22 @@ LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu 
 > RustCraft, Leafish et YOUlauncher 1.8.9 (les onglets à côté de Rust 26.3 dans la page Jouer)
 > n'ont pas encore été améliorés ni vraiment testés. **Joue surtout avec le moteur Rust 26.3
 > (Horizon)** : c'est la version autour de laquelle YOUlauncher est construit, et celle qui est
-> testée. **Ces clients risquent d'être supprimés dans YOUlauncher 1.0.2.**
+> testée. **Ces clients sont supprimés dans YOUlauncher 1.0.2.**
 
 ### À venir dans la 1.0.2
 
-- Une **interface du launcher refaite** et un **nouveau logo**.
-- Les **bugs trouvés corrigés**.
-- **Beaucoup plus de fonctionnalités**.
-- PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **risquent d'être supprimés**.
+- Un **launcher refait** : une barre d'icônes à gauche, une grande bannière avec le bouton Jouer,
+  un thème clair ou sombre, et un **nouveau logo**.
+- Une page **Versions officielles** : les versions de ton dossier Minecraft, avec Fabric, Quilt,
+  Forge ou NeoForge ajoutés en un clic (les nouvelles versions restent téléchargées par le launcher
+  officiel, qui vérifie que tu possèdes le jeu).
+- Les **mods Horizon** dans la page Mods, installés en un clic.
+- Une **fenêtre des nouveautés** après chaque mise à jour, et tes **mondes, serveurs et réglages
+  gardés** à chaque mise à jour.
+- **Comptes > Nintendo Switch** : envoie ta session Microsoft à la Switch par le Wi-Fi, pour les
+  serveurs en ligne.
+- Des **bugs corrigés**, et PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **supprimés** :
+  YOUlauncher est construit autour du moteur Rust 26.3 (Horizon), la version qui est testée.
 
 > [!CAUTION]
 > **Tu utilises YOUlauncher à tes propres risques.** L'auteur n'est **pas responsable** des bans

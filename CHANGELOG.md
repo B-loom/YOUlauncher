@@ -29,6 +29,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
   cassée, artisanat). Un clic droit sur le résultat d'artisanat ne fait plus planter le jeu.
 - Switch : le journal du jeu ne le fait plus planter quand le PC n'écoute plus : il va alors dans
   `console.log` sur la carte SD (le précédent est gardé en `.prev.log`).
+- Switch (build 42) : **le launcher YOUlauncher sur la console**, avant le jeu (egui, comme sur
+  PC) : pages Jouer, Nouveautés (ouverte toute seule après une mise à jour), Compte (session
+  Microsoft reçue du PC pour les serveurs en ligne ; sans elle, serveurs sans compte et réseau
+  local) et Réglages (qualité Fluide, Équilibré ou Image nette). À la manette ou au toucher.
+- Switch (build 42) : jusqu'à 60 images/s (au lieu de 30) et image plus nette : la qualité
+  « Équilibré » calcule une image 720p, que la Switch agrandit sur la TV (en 1080p, le jeu n'y
+  tenait que 26 images/s), à la résolution la plus haute que le GPU tient, bords lissés ; de 40 à
+  60 images/s selon la scène. « Image nette » garde le 1080p sur la TV. Les options du PC
+  (souris, clavier, plein écran, HDR) quittent les menus du jeu. X et Y font l'action de leur
+  place ; l'image reste entière quand on pose la console sur le dock ; nouvelle version du moteur
+  Horizon. Mondes, serveurs et réglages gardés à chaque mise à jour.
 - Switch : les allocations de Rust passent par un cache par thread devant le `malloc` de newlib,
   qui n'a qu'un verrou : `malloc`+`free` sur 3 threads passe de 5,5 µs à 88 ns dans Ryujinx, et
   le monde est prêt en 824 s au lieu de 1059 s. Sur la console, avec une réserve de 1536 Mio
@@ -78,6 +89,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage s
   deux minutes (« Not enough space (os error 12) ») : les threads détachés sont maintenant
   nettoyés, `pthread_detach` ne faisant rien sous libnx. Vérifié : 30 min sur la console sans
   cette erreur.
+- Switch (build 42) : rejoindre un serveur ne coupe plus la connexion tout de suite (« Bad file
+  number (os error 9) ») : Horizon OS ne sait pas copier une socket, la lecture et l'écriture de la
+  connexion en partagent maintenant une seule.
 
 ## [1.0.1] — 2026-12-04
 
