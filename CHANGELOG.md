@@ -2,7 +2,16 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage sémantique.
 
-## [Non publié]
+## [Non publié] — 2026-12-10
+
+### En bref
+
+- Le launcher YOUlauncher sur la Switch, avant le jeu.
+- Rejoindre des serveurs : avec la session du PC ou sans compte.
+- Jusqu'à 60 images/s et une image plus nette, en portable et sur la TV (dock).
+- X et Y à leur place ; plus d'options du PC dans les menus du jeu.
+- Mondes, serveurs et réglages gardés à chaque mise à jour.
+- Ensuite : le même design que le launcher du PC.
 
 ### Ajouté
 

@@ -243,8 +243,8 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       <div class="panel plat">
         <h3>🎮 Nintendo Switch</h3>
         <span class="state wip"><span class="fr">🚧 En cours</span><span class="en">🚧 In progress</span></span>
-        <img class="bar" src="img/progress-switch.svg?v=85" alt="85 %">
-        <p><span class="fr">Un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3. <strong>75 % → 85 %</strong> : le jeu est fluide sur une vraie console. Plus de gel (30 min dans un monde sans se figer), environ 55 images par seconde en mode portable au lieu de 1 à 2, la manette marche dans le monde et les menus, quitter revient au menu HOME sans erreur. Le monde s'affiche en 1 min 10 s environ, processeur à 1785 MHz sans overclock. Problèmes connus : l'image en mode TV (dock), certaines touches inversées. Prochaines étapes : rejoindre des serveurs, le launcher YOUlauncher sur la Switch, 60 images par seconde stables et une image plus nette.</span><span class="en">A homebrew (Atmosphère) running the Rust 26.3 engine. <strong>75 % → 85 %</strong>: the game runs smoothly on a real console. No more freeze (30 min in a world without freezing), about 55 frames per second in handheld mode instead of 1 to 2, the controller works in the world and the menus, quitting goes back to the HOME menu without an error. The world shows in about 1 min 10 s, CPU at 1785 MHz with no overclock. Known issues: the picture in TV mode (dock), some buttons swapped. Next steps: joining servers, the YOUlauncher launcher on the Switch, a steady 60 frames per second and a sharper picture.</span></p>
+        <img class="bar" src="img/progress-switch.svg?v=90" alt="90 %">
+        <p><span class="fr">Un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 sur une vraie console. <strong>85 % → 90 %</strong> (mis à jour le 10/12/2026) : le launcher YOUlauncher sur la Switch, le mode TV (dock) jusqu'à 60 images par seconde avec une image plus nette. Prochainement : rejoindre des serveurs.</span><span class="en">A homebrew (Atmosphère) running the Rust 26.3 engine on a real console. <strong>85 % → 90 %</strong> (updated 10/12/2026): the YOUlauncher launcher on the Switch, TV mode (dock) up to 60 frames per second with a sharper picture. Coming next: joining servers.</span></p>
       </div>
       <div class="panel plat">
         <h3>📱 Android</h3>
@@ -553,6 +553,12 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       var name = m[1], date = (m[2] || "").trim();
       var upcoming = /publi|unreleased/i.test(name);
       var title = upcoming ? (lang === "fr" ? "Prochainement" : "Coming next") : "v" + name;
+      // Coming next: its short summary only, when it has one.
+      if (upcoming) {
+        var brief = lines.join("\n").split(/^### /m).filter(function (s) { return /^(En bref|In short)/.test(s); })[0];
+        if (brief) lines = brief.split("\n").slice(1);
+        if (date) date = (lang === "fr" ? "mis à jour le " : "updated ") + date;
+      }
       var body = "", inList = false, item = "";
       function flush() { if (item) { body += "<li>" + inline(item) + "</li>"; item = ""; } }
       lines.forEach(function (l) {

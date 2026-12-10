@@ -3,7 +3,16 @@
 English translation of [CHANGELOG.md](CHANGELOG.md) (the French original).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versioning.
 
-## [Unreleased]
+## [Unreleased] — 2026-12-10
+
+### In short
+
+- The YOUlauncher launcher on the Switch, before the game.
+- Joining servers: with the PC's session or without an account.
+- Up to 60 fps and a sharper picture, handheld and on the TV (dock).
+- X and Y in their place; no more PC options in the game's menus.
+- Worlds, servers and settings kept at every update.
+- Next: the same design as the PC launcher.
 
 ### Added
 

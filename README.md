@@ -37,32 +37,16 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — 🚧 separate project, **75 % → 85 %**: a homebrew (Atmosphère) that runs the Rust 26.3 engine smoothly on a real console
+**🎮 Nintendo Switch** — 🚧 separate project, **85 % → 90 %** (updated 10/12/2026): a homebrew (Atmosphère) that runs the Rust 26.3 engine on a real console
 
-- **no more freeze**: 30 min in a world without freezing (a GPU submission the console refused is now sent again);
-- **about 55 frames per second** in the world in handheld mode (56.2 on average over 30 min), instead of 1 to 2;
-- the **controller** works in the world and in the menus;
-- quitting goes back to the HOME menu without an error;
-- the world shows about 1 min 10 s after launch (real Switch, Atmosphère, emuMMC), the CPU at 1785 MHz with no overclock.
+- the game runs smoothly: no freeze, the controller works, back to the HOME menu without an error;
+- **the YOUlauncher launcher on the Switch**, before the game;
+- **TV mode (dock)** works, up to 60 frames per second, with a sharper picture.
 
-Known issues: the picture in TV mode (dock), some buttons are swapped, the creative inventory slows down to 40 frames per second.
+Coming next: joining servers (with the PC's session or without an account), then the same
+design as the PC launcher.
 
-Coming next, build 42 (being tested on a real console):
-
-- **the YOUlauncher launcher on the Switch**, before the game: Play, the news of each build, the
-  account and the picture quality, with the controller or the touch screen;
-- **joining servers**: online servers with the Microsoft session sent from YOUlauncher on the PC
-  (Accounts > Nintendo Switch), and the servers that accept offline players;
-- **up to 60 frames per second** (instead of 30) and a **sharper picture** (dynamic resolution,
-  smoothed edges), handheld and on the TV (dock);
-- X and Y in their console places; the PC's options (mouse, keyboard keys, fullscreen, HDR) gone
-  from the game's menus;
-- your worlds, servers and settings kept at every update, and the new version of the Horizon
-  engine.
-
-Then, build 43: the launcher on the Switch with the same design as on the PC.
-
-<img src="assets/readme/progress-switch.svg?v=85" width="460" alt="Nintendo Switch: 85 %">
+<img src="assets/readme/progress-switch.svg?v=90" width="460" alt="Nintendo Switch: 90 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -156,18 +140,10 @@ player, LAN and the servers that accept offline players. Its skin is only seen b
 
 ### Coming in 1.0.2
 
-- A **redesigned launcher**: an icon bar on the left, a big banner with the Play button, a light or
-  dark theme, and a **new logo**.
-- An **Official versions** page: the versions of your Minecraft folder, with Fabric, Quilt, Forge
-  or NeoForge added in one click (new versions are still downloaded by the official launcher,
-  which checks that you own the game).
-- **Horizon mods** in the Mods page, installed in one click.
-- A **news window** after each update, and your **worlds, servers and settings kept** at every
-  update.
-- **Accounts > Nintendo Switch**: sends your Microsoft session to the Switch over Wi-Fi, for
-  online servers.
-- **Bug fixes**, and PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **removed**: YOUlauncher is
-  built around the Rust 26.3 engine (Horizon), the version that is tested.
+- A **redesigned launcher** (icon bar, big Play button, light or dark theme) and a **new logo**.
+- **Official versions** with Fabric, Quilt, Forge or NeoForge, and **Horizon mods** in one click.
+- Your **worlds, servers and settings kept** at every update, and a news window after each one.
+- PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **removed**.
 
 > [!CAUTION]
 > **Use YOUlauncher at your own risk.** The author is **not responsible** for bans (on servers or
@@ -230,33 +206,16 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — 🚧 projet à part, **75 % → 85 %** : un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 de façon fluide sur une vraie console
+**🎮 Nintendo Switch** — 🚧 projet à part, **85 % → 90 %** (mis à jour le 10/12/2026) : un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 sur une vraie console
 
-- **plus de gel** : 30 min dans un monde sans se figer (un envoi au GPU refusé par la console est maintenant renvoyé) ;
-- **environ 55 images par seconde** dans le monde en mode portable (56,2 de moyenne sur 30 min), au lieu de 1 à 2 ;
-- la **manette** marche dans le monde et dans les menus ;
-- quitter revient au menu HOME sans erreur ;
-- le monde s'affiche environ 1 min 10 s après le lancement (vraie Switch, Atmosphère, emuMMC), le processeur à 1785 MHz sans overclock.
+- le jeu est fluide : plus de gel, la manette marche, retour au menu HOME sans erreur ;
+- **le launcher YOUlauncher sur la Switch**, avant le jeu ;
+- le **mode TV (dock)** marche, jusqu'à 60 images par seconde, avec une image plus nette.
 
-Problèmes connus : l'image en mode TV (dock), certaines touches inversées, l'inventaire créatif descend à 40 images par seconde.
+Prochainement : rejoindre des serveurs (avec la session du PC ou sans compte), puis le même design
+que le launcher du PC.
 
-Prochainement, build 42 (en test sur une vraie console) :
-
-- **le launcher YOUlauncher sur la Switch**, avant le jeu : Jouer, les nouveautés de chaque build,
-  le compte et la qualité de l'image, à la manette ou au toucher ;
-- **rejoindre des serveurs** : les serveurs en ligne avec la session Microsoft envoyée depuis
-  YOUlauncher sur le PC (Comptes > Nintendo Switch), et les serveurs qui acceptent les joueurs hors
-  ligne ;
-- **jusqu'à 60 images par seconde** (au lieu de 30) et une **image plus nette** (résolution
-  dynamique, bords lissés), en portable comme sur la TV (dock) ;
-- X et Y à leur place de la console ; les options du PC (souris, touches du clavier, plein écran,
-  HDR) retirées des menus du jeu ;
-- tes mondes, serveurs et réglages gardés à chaque mise à jour, et la nouvelle version du moteur
-  Horizon.
-
-Ensuite, build 43 : le launcher sur la Switch avec le même design que sur le PC.
-
-<img src="assets/readme/progress-switch.svg?v=85" width="460" alt="Nintendo Switch : 85 %">
+<img src="assets/readme/progress-switch.svg?v=90" width="460" alt="Nintendo Switch : 90 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
@@ -351,18 +310,12 @@ LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu 
 
 ### À venir dans la 1.0.2
 
-- Un **launcher refait** : une barre d'icônes à gauche, une grande bannière avec le bouton Jouer,
-  un thème clair ou sombre, et un **nouveau logo**.
-- Une page **Versions officielles** : les versions de ton dossier Minecraft, avec Fabric, Quilt,
-  Forge ou NeoForge ajoutés en un clic (les nouvelles versions restent téléchargées par le launcher
-  officiel, qui vérifie que tu possèdes le jeu).
-- Les **mods Horizon** dans la page Mods, installés en un clic.
-- Une **fenêtre des nouveautés** après chaque mise à jour, et tes **mondes, serveurs et réglages
-  gardés** à chaque mise à jour.
-- **Comptes > Nintendo Switch** : envoie ta session Microsoft à la Switch par le Wi-Fi, pour les
-  serveurs en ligne.
-- Des **bugs corrigés**, et PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **supprimés** :
-  YOUlauncher est construit autour du moteur Rust 26.3 (Horizon), la version qui est testée.
+- Un **launcher refait** (barre d'icônes, grand bouton Jouer, thème clair ou sombre) et un
+  **nouveau logo**.
+- Les **versions officielles** avec Fabric, Quilt, Forge ou NeoForge, et les **mods Horizon** en un
+  clic.
+- Tes **mondes, serveurs et réglages gardés** à chaque mise à jour, et une fenêtre des nouveautés.
+- PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **supprimés**.
 
 > [!CAUTION]
 > **Tu utilises YOUlauncher à tes propres risques.** L'auteur n'est **pas responsable** des bans
