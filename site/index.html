@@ -553,12 +553,8 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       var name = m[1], date = (m[2] || "").trim();
       var upcoming = /publi|unreleased/i.test(name);
       var title = upcoming ? (lang === "fr" ? "Prochainement" : "Coming next") : "v" + name;
-      // Coming next: its short summary only, when it has one.
-      if (upcoming) {
-        var brief = lines.join("\n").split(/^### /m).filter(function (s) { return /^(En bref|In short)/.test(s); })[0];
-        if (brief) lines = brief.split("\n").slice(1);
-        if (date) date = (lang === "fr" ? "mis à jour le " : "updated ") + date;
-      }
+      // Coming next: the date of its last update.
+      if (upcoming && date) date = (lang === "fr" ? "mis à jour le " : "updated ") + date;
       var body = "", inList = false, item = "";
       function flush() { if (item) { body += "<li>" + inline(item) + "</li>"; item = ""; } }
       lines.forEach(function (l) {
