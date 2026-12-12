@@ -2,16 +2,24 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage sémantique.
 
-## [Non publié] — 2026-12-10
+## [Non publié] — 2026-12-12
 
 ### En bref
+
+- Sûrement fini le dimanche 13/12/2026.
 
 - Le launcher YOUlauncher sur la Switch, avant le jeu.
 - Rejoindre des serveurs : avec la session du PC ou sans compte.
 - Jusqu'à 60 images/s et une image plus nette, en portable et sur la TV (dock).
 - X et Y à leur place ; plus d'options du PC dans les menus du jeu.
 - Mondes, serveurs et réglages gardés à chaque mise à jour.
-- Ensuite : le même design que le launcher du PC.
+- Mondes et packs de ressources entre le PC et la Switch, par le Wi-Fi, avec un % des deux côtés ;
+  un pack envoyé pendant la partie s'affiche dans une fenêtre du jeu avec l'adresse et le code.
+- Compte Microsoft ou hors ligne au choix dans la page Compte, sans se déconnecter.
+- Le jeu suit la langue de la console (français, anglais, espagnol…).
+- Les serveurs avec un gros pack de ressources (evolucraft) le chargent sans planter.
+- Ensuite : le launcher de la Switch dans la langue de la console, un jeu plus fluide sur les
+  serveurs avec un gros pack.
 
 ### Ajouté
 

@@ -3,16 +3,24 @@
 English translation of [CHANGELOG.md](CHANGELOG.md) (the French original).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versioning.
 
-## [Unreleased] — 2026-12-10
+## [Unreleased] — 2026-12-12
 
 ### In short
+
+- Probably finished on Sunday 13/12/2026.
 
 - The YOUlauncher launcher on the Switch, before the game.
 - Joining servers: with the PC's session or without an account.
 - Up to 60 fps and a sharper picture, handheld and on the TV (dock).
 - X and Y in their place; no more PC options in the game's menus.
 - Worlds, servers and settings kept at every update.
-- Next: the same design as the PC launcher.
+- Worlds and resource packs between the PC and the Switch, over the Wi-Fi, with a % on both
+  sides; a pack sent during a game shows in a window of the game with the address and the code.
+- Microsoft account or offline, chosen in the Account page, without signing out.
+- The game follows the console's language (French, English, Spanish…).
+- Servers with a big resource pack (evolucraft) load it without crashing.
+- Next: the Switch launcher in the console's language, a smoother game on servers with a big
+  pack.
 
 ### Added
 

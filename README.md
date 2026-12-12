@@ -37,16 +37,20 @@ Electron, no web page, no Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — 🚧 separate project, **85 % → 90 %** (updated 10/12/2026): a homebrew (Atmosphère) that runs the Rust 26.3 engine on a real console
+**🎮 Nintendo Switch** — 🚧 separate project, **90 % → 95 %** (updated 12/12/2026): a homebrew (Atmosphère) that runs the Rust 26.3 engine on a real console
 
 - the game runs smoothly: no freeze, the controller works, back to the HOME menu without an error;
 - **the YOUlauncher launcher on the Switch**, before the game;
-- **TV mode (dock)** works, up to 60 frames per second, with a sharper picture.
+- **TV mode (dock)** works, up to 60 frames per second, with a sharper picture;
+- **servers**: with the PC's Microsoft session or offline, chosen in the Account page without
+  signing out; servers with a big resource pack (evolucraft) load it;
+- **worlds and resource packs between the PC and the Switch** over the Wi-Fi, with a % on both sides;
+- the game follows the console's language (French, English, Spanish…).
 
-Coming next: joining servers (with the PC's session or without an account), then the same
-design as the PC launcher.
+Coming next, probably finished on Sunday 13/12/2026: the Switch launcher in the console's language
+and a smoother game on servers with a big pack.
 
-<img src="assets/readme/progress-switch.svg?v=90" width="460" alt="Nintendo Switch: 90 %">
+<img src="assets/readme/progress-switch.svg?v=95" width="460" alt="Nintendo Switch: 95 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -206,16 +210,20 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — 🚧 projet à part, **85 % → 90 %** (mis à jour le 10/12/2026) : un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 sur une vraie console
+**🎮 Nintendo Switch** — 🚧 projet à part, **90 % → 95 %** (mis à jour le 12/12/2026) : un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 sur une vraie console
 
 - le jeu est fluide : plus de gel, la manette marche, retour au menu HOME sans erreur ;
 - **le launcher YOUlauncher sur la Switch**, avant le jeu ;
-- le **mode TV (dock)** marche, jusqu'à 60 images par seconde, avec une image plus nette.
+- le **mode TV (dock)** marche, jusqu'à 60 images par seconde, avec une image plus nette ;
+- **les serveurs** : avec la session Microsoft du PC ou hors ligne, au choix dans la page Compte sans
+  se déconnecter ; les serveurs avec un gros pack de ressources (evolucraft) le chargent ;
+- **mondes et packs de ressources entre le PC et la Switch** par le Wi-Fi, avec un % des deux côtés ;
+- le jeu suit la langue de la console (français, anglais, espagnol…).
 
-Prochainement : rejoindre des serveurs (avec la session du PC ou sans compte), puis le même design
-que le launcher du PC.
+Prochainement, sûrement fini le dimanche 13/12/2026 : le launcher de la Switch dans la langue de la
+console et un jeu plus fluide sur les serveurs avec un gros pack.
 
-<img src="assets/readme/progress-switch.svg?v=90" width="460" alt="Nintendo Switch : 90 %">
+<img src="assets/readme/progress-switch.svg?v=95" width="460" alt="Nintendo Switch : 95 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
