@@ -536,7 +536,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
   function showChangelog() {
     var l = lang;
     if (changelogs[l]) { renderChangelog(changelogs[l]); return; }
-    fetch("https://raw.githubusercontent.com/" + REPO + "/main/" + changelogFile(l)).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (md) {
+    fetch("https://raw.githubusercontent.com/" + REPO + "/main/" + changelogFile(l), { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (md) {
       changelogs[l] = md;
       if (l === lang) renderChangelog(md);
     }).catch(function () {
@@ -554,7 +554,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       var upcoming = /publi|unreleased/i.test(name);
       var title = upcoming ? (lang === "fr" ? "Prochainement" : "Coming next") : "v" + name;
       // Coming next: the date of its last update.
-      if (upcoming && date) date = (lang === "fr" ? "mis à jour le " : "updated ") + date;
+      if (upcoming && date) date = (lang === "fr" ? "mis à jour le " : "updated ") + date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
       var body = "", inList = false, item = "";
       function flush() { if (item) { body += "<li>" + inline(item) + "</li>"; item = ""; } }
       lines.forEach(function (l) {
