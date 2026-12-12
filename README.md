@@ -50,7 +50,7 @@ Electron, no web page, no Python.
 Coming next, probably finished on Sunday 13/12/2026: the Switch launcher in the console's language
 and a smoother game on servers with a big pack.
 
-<img src="assets/readme/progress-switch.svg?v=95" width="460" alt="Nintendo Switch: 95 %">
+<img src="assets/readme/progress-switch.svg?v=95-1212" width="460" alt="Nintendo Switch: 95 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -223,7 +223,7 @@ asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
 Prochainement, sûrement fini le dimanche 13/12/2026 : le launcher de la Switch dans la langue de la
 console et un jeu plus fluide sur les serveurs avec un gros pack.
 
-<img src="assets/readme/progress-switch.svg?v=95" width="460" alt="Nintendo Switch : 95 %">
+<img src="assets/readme/progress-switch.svg?v=95-1212" width="460" alt="Nintendo Switch : 95 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 

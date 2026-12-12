@@ -32,5 +32,5 @@
       <animate attributeName="x" from="-86" to="356" dur="2.8s" repeatCount="indefinite"/></rect></g>
   </g>
   <text x="398" y="25" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#c4b5fd">95 %</text>
-  <text x="396" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#a78bfa">10/12/2026</text>
+  <text x="396" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#a78bfa">12/12/2026</text>
 </svg>
