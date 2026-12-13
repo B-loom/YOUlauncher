@@ -17,6 +17,10 @@ pub enum Source {
     Bytes(Arc<Vec<u8>>),
     /// The 8×8 face (and hat layer) of a Minecraft skin.
     SkinFace(String),
+    /// The face of a skin file (an offline profile's own).
+    SkinFaceFile(PathBuf),
+    /// The face of a Minecraft name's skin, from Mojang's public profiles.
+    SkinFaceOfName(String),
 }
 
 enum Slot {
@@ -72,10 +76,11 @@ impl Images {
         core.spawn(async move {
             let bytes = match &source {
                 Source::Url(u) | Source::SkinFace(u) => youlauncher_core::http::get_bytes(&core2.http, u).await.ok().map(Arc::new),
-                Source::File(p) => tokio::fs::read(p).await.ok().map(Arc::new),
+                Source::File(p) | Source::SkinFaceFile(p) => tokio::fs::read(p).await.ok().map(Arc::new),
                 Source::Bytes(b) => Some(b.clone()),
+                Source::SkinFaceOfName(name) => youlauncher_core::accounts::public_skin(&core2.http, name).await.map(Arc::new),
             };
-            let skin = matches!(source, Source::SkinFace(_));
+            let skin = matches!(source, Source::SkinFace(_) | Source::SkinFaceFile(_) | Source::SkinFaceOfName(_));
             let image = tokio::task::spawn_blocking(move || bytes.and_then(|b| decode(&b[..], max, skin))).await.ok().flatten();
             let _ = tx.send((key, image));
             ctx.request_repaint();

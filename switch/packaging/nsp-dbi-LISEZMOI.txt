@@ -1,0 +1,18 @@
+YOUlauncher Horizon : une NSP à installer avec DBI (icône sur le menu HOME)
+===========================================================================
+
+Ce dossier contient tout ce qu'il faut pour la NSP, sauf le chiffrement : une NSP installable
+doit être signée et chiffrée avec les clés de TA console (prod.keys). Ces clés restent sur ton
+PC ; YOUlauncher ne les lit jamais. C'est toi qui lances la commande ci-dessous.
+
+1. Outil : hacbrewpack (https://github.com/The-4n/hacBrewPack), à mettre dans ce dossier.
+2. Copie ton prod.keys dans ce dossier (il ne sera pas envoyé ailleurs).
+3. Dans ce dossier, lance :
+
+   hacbrewpack -k prod.keys --titleid 0500594f554c0000 --exefsdir exefs --controldir control --noromfs --nologo
+
+4. La NSP est dans le dossier « hacbrewpack_nsp ». Installe-la avec DBI.
+5. Garde aussi le .nro sur la carte SD (sdmc:/switch/YOUlauncher/YOUlauncher-Horizon.nro) :
+   le launcher y lance le jeu. Il est aussi dans le hbmenu.
+
+Uniquement sur emuMMC, avec les serveurs de Nintendo bloqués (hosts d'Atmosphère ou 90DNS).

@@ -5,4 +5,13 @@
 
 
 # The Nintendo Switch port: its own project, published separately.
-/switch/
+/switch/target/
+/switch/tools/libc-check/target/
+# The development builds' log: kept on the developer's PC (build.rs works without it).
+/switch/CHANGELOG.md
+
+# Local tool settings (paths of this PC).
+/.claude/
+# Removed folders: leftovers on this PC only.
+/engine-multi/
+/engine-server/

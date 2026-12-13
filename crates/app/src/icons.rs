@@ -9,8 +9,8 @@ use eframe::egui::{self, Color32, Pos2, Rect, Shape, Stroke, Vec2};
 pub enum Icon {
     Home,
     Play,
+    Versions,
     Mods,
-    Account,
     Servers,
     Worlds,
     Download,
@@ -41,14 +41,15 @@ pub fn paint(painter: &egui::Painter, rect: Rect, icon: Icon, color: Color32) {
             line(&[p(10.0, 20.0), p(10.0, 14.0), p(14.0, 14.0), p(14.0, 20.0)]),
         ],
         Icon::Play => vec![Shape::convex_polygon(vec![p(7.0, 4.5), p(19.5, 12.0), p(7.0, 19.5)], color, Stroke::NONE)],
+        Icon::Versions => vec![
+            closed(vec![p(12.0, 3.5), p(21.0, 8.0), p(12.0, 12.5), p(3.0, 8.0)]),
+            line(&[p(3.0, 12.0), p(12.0, 16.5), p(21.0, 12.0)]),
+            line(&[p(3.0, 16.0), p(12.0, 20.5), p(21.0, 16.0)]),
+        ],
         Icon::Mods => vec![
             closed(vec![p(12.0, 2.5), p(20.5, 7.0), p(20.5, 17.0), p(12.0, 21.5), p(3.5, 17.0), p(3.5, 7.0)]),
             line(&[p(3.5, 7.0), p(12.0, 11.5), p(20.5, 7.0)]),
             line(&[p(12.0, 11.5), p(12.0, 21.5)]),
-        ],
-        Icon::Account => vec![
-            Shape::circle_stroke(p(12.0, 8.0), r(4.0), stroke),
-            arc(p(12.0, 21.5), r(8.0), PI, TAU, stroke),
         ],
         Icon::Servers => vec![
             Shape::rect_stroke(Rect::from_min_max(p(3.5, 4.0), p(20.5, 10.5)), r(2.0), stroke, egui::StrokeKind::Middle),
@@ -123,9 +124,9 @@ pub fn button(ui: &mut egui::Ui, icon: Icon, tooltip: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     let hover = ui.ctx().animate_bool(resp.id, resp.hovered());
     if hover > 0.0 {
-        ui.painter().rect_filled(rect, 8.0, Color32::from_white_alpha((14.0 * hover) as u8));
+        ui.painter().rect_filled(rect, 8.0, crate::theme::veil((14.0 * hover) as u8));
     }
-    let color = crate::theme::lerp_color(crate::theme::MUTED, crate::theme::TEXT, hover);
+    let color = crate::theme::lerp_color(crate::theme::MUTED(), crate::theme::TEXT(), hover);
     paint(ui.painter(), rect.shrink(8.0), icon, color);
     resp.on_hover_text(tooltip).on_hover_cursor(egui::CursorIcon::PointingHand)
 }
@@ -133,14 +134,14 @@ pub fn button(ui: &mut egui::Ui, icon: Icon, tooltip: &str) -> egui::Response {
 /// A text button with a leading icon.
 pub fn text_button(ui: &mut egui::Ui, icon: Icon, text: &str) -> egui::Response {
     let font = egui::FontId::proportional(14.0);
-    let galley = ui.painter().layout_no_wrap(text.to_string(), font, crate::theme::TEXT);
+    let galley = ui.painter().layout_no_wrap(text.to_string(), font, crate::theme::TEXT());
     let size = Vec2::new(galley.size().x + 46.0, 34.0);
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     let hover = ui.ctx().animate_bool(resp.id, resp.hovered());
-    let fill = crate::theme::lerp_color(Color32::from_rgb(30, 36, 51), Color32::from_rgb(42, 49, 68), hover);
-    ui.painter().rect(rect, 8.0, fill, Stroke::new(1.0_f32, crate::theme::BORDER), egui::StrokeKind::Inside);
+    let fill = crate::theme::lerp_color(crate::theme::WIDGET(), crate::theme::WIDGET_HOVER(), hover);
+    ui.painter().rect(rect, 8.0, fill, Stroke::new(1.0_f32, crate::theme::BORDER()), egui::StrokeKind::Inside);
     let icon_rect = Rect::from_center_size(Pos2::new(rect.left() + 19.0, rect.center().y), Vec2::splat(16.0));
-    paint(ui.painter(), icon_rect, icon, crate::theme::TEXT);
-    ui.painter().galley(Pos2::new(rect.left() + 34.0, rect.center().y - galley.size().y / 2.0), galley, crate::theme::TEXT);
+    paint(ui.painter(), icon_rect, icon, crate::theme::TEXT());
+    ui.painter().galley(Pos2::new(rect.left() + 34.0, rect.center().y - galley.size().y / 2.0), galley, crate::theme::TEXT());
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }

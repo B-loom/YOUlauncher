@@ -1,5 +1,6 @@
 //! Horizon's mod registry from inside the game (Options > Mods > Browse mods,
-//! docs/design/mod-hotload.md): the same `index.json` the launcher reads, the
+//! docs/design/mod-hotload.md): the same `index.json` the launcher reads (the
+//! one its verified registry list pins, `index::record`), the
 //! projects this game can install, and installing one exactly as the launcher
 //! does (`launcher/src/browser/horizon.rs`, `install_version`): downloaded into
 //! `mod-browser/downloads/`, checked against the index (size, SHA-256, the
@@ -15,21 +16,16 @@ use horizon_mod_package::index::{self, Index, Kind, Project, Trust, Version};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-/// Where the registry publishes its index (the launcher's `INDEX_URL`).
-pub const INDEX_URL: &str = "https://horizon-rust.github.io/horizon-mods/index.json";
 /// The Minecraft version this game is: the registry's `game`.
 pub const GAME: &str = horizon_core::version::VERSION_ID;
 /// The registry's pages on the website, `<SITE>/<id>`.
 pub const SITE: &str = "https://playhorizon.dev/mods";
-/// The last index fetched, beside `options.txt`: the launcher keeps its own copy there too.
-pub const CACHE: &str = "mod-browser/horizon-index.json";
 /// What the launcher's browser installed (`installed::MANIFEST`).
 pub const MANIFEST: &str = "mod-browser.json";
 /// Where a download waits for its checks.
 const DOWNLOADS: &str = "mod-browser/downloads";
-/// Larger than any index should be.
-const MAX_INDEX: u64 = 16 << 20;
 /// The game asks the registry by this name.
 const AGENT: &str = concat!(
     "horizon-rust/horizon/",
@@ -37,13 +33,12 @@ const AGENT: &str = concat!(
     " (in-game mod browser)"
 );
 
-/// Where the index comes from: `HORIZON_MOD_INDEX` (a file or an `https://`
-/// address, for a test registry), else [`INDEX_URL`]; as the launcher reads it.
-pub fn location() -> String {
+/// `HORIZON_MOD_INDEX` (a file or an `https://` address, for a test registry),
+/// as the launcher reads it; None for Horizon's registry.
+pub fn location() -> Option<String> {
     std::env::var("HORIZON_MOD_INDEX")
         .ok()
         .filter(|v| !v.is_empty())
-        .unwrap_or_else(|| INDEX_URL.to_owned())
 }
 
 /// A local test registry: its files may be `file://` paths.
@@ -51,29 +46,84 @@ fn is_local(at: &str) -> bool {
     !at.starts_with("https://")
 }
 
-/// The index from `at`, kept in `home`'s [`CACHE`]; the kept copy when the
-/// registry can't be reached.
-pub fn load_index(home: &Path, at: &str) -> Result<Index, String> {
-    let local = is_local(at);
-    let parse = |text: &str| match local {
-        true => Index::parse_local(text),
-        false => Index::parse(text),
-    };
-    let fetched = fetch_text(at).and_then(|text| parse(&text).map(|index| (index, text)));
-    let cache = home.join(CACHE);
-    match fetched {
-        Ok((index, text)) => {
-            if let Some(dir) = cache.parent() {
-                let _ = fs::create_dir_all(dir);
+/// The test registry at `at`, else the index verified for `home`: Horizon's launcher keeps it
+/// there, and YOUlauncher, which has no such launcher, has the game fetch it first
+/// ([`refresh_registry`]).
+pub fn load_index(home: &Path, at: Option<&str>) -> Result<Index, String> {
+    match at {
+        Some(at) if is_local(at) => Index::parse_local(&fetch_text(at)?),
+        Some(at) => Index::parse(&fetch_text(at)?),
+        None => {
+            if let Err(e) = refresh_registry(home) {
+                log::warn!("YOUlauncher: Horizon's registry list: {e}");
             }
-            let _ = fs::write(&cache, text);
-            Ok(index)
-        }
-        Err(e) => {
-            let kept = fs::read_to_string(&cache).map_err(|_| e.clone())?;
-            parse(&kept).map_err(|_| e)
+            Index::parse(&index::record::read(home, None)?)
         }
     }
+}
+
+/// YOUlauncher: what Horizon's launcher does before the game reads the registry
+/// (`launcher/src/browser/horizon/list.rs`), done here: the signed registry list is refreshed
+/// from Horizon's bases and verified from the root built into `horizon-release-sign`, and the
+/// index it pins (SHA-256 and size checked) is stored in `home` with its record
+/// (`index::record::store`), where [`load_index`] reads it. At most every ten minutes; offline,
+/// the copy already verified stays. Horizon's old address (`horizon-rust.github.io`) answered
+/// 404 in YOUlauncher 1.0.1.
+fn refresh_registry(home: &Path) -> Result<(), String> {
+    use horizon_release_sign::{dist, dist_store};
+    use std::sync::Mutex;
+    use std::time::{Duration, Instant};
+    static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+    {
+        let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+        if last.is_some_and(|at| at.elapsed() < Duration::from_secs(600))
+            && index::record::stored(home).ok().flatten().is_some()
+        {
+            return Ok(());
+        }
+        *last = Some(Instant::now());
+    }
+    let anchor = dist_store::Anchor::built_in();
+    let records = home.join("mod-browser/dist");
+    let bases: Vec<String> = horizon_addresses::DIST_BASES
+        .iter()
+        .map(|b| (*b).to_owned())
+        .collect();
+    let refreshed = dist_store::refresh(&records, &anchor, &bases, |url, cap| {
+        download(url, cap as u64)
+    })?;
+    let list = refreshed.snapshot.list(dist::Kind::Registry)?;
+    let dist::Body::Registry(registry) = &list.body else {
+        return Err("Horizon's registry list isn't a registry list".into());
+    };
+    let pin = index::record::Pin {
+        sha256: registry.index.sha256.clone(),
+        size: registry.index.size,
+    };
+    if pin.size > index::record::MAX_INDEX {
+        return Err("the registry index is larger than any index may be".into());
+    }
+    let record = index::record::Record {
+        epoch: list.epoch,
+        seq: list.seq,
+        index: pin.clone(),
+    };
+    let bytes = match index::record::read(home, Some(&pin)) {
+        Ok(text) => text.into_bytes(),
+        Err(_) => registry
+            .bases
+            .iter()
+            .find_map(|base| {
+                download(&dist::fill(base, "objects", &pin.sha256), pin.size)
+                    .ok()
+                    .filter(|b| {
+                        b.len() as u64 == pin.size
+                            && horizon_release_sign::sha256_hex(b) == pin.sha256
+                    })
+            })
+            .ok_or("no base serves the index the registry list pins")?,
+    };
+    index::record::store(home, &record, &bytes)
 }
 
 fn fetch_text(at: &str) -> Result<String, String> {
@@ -90,7 +140,7 @@ fn fetch_text(at: &str) -> Result<String, String> {
     let mut text = String::new();
     response
         .into_reader()
-        .take(MAX_INDEX)
+        .take(index::record::MAX_INDEX)
         .read_to_string(&mut text)
         .map_err(|e| e.to_string())?;
     Ok(text)
@@ -147,6 +197,33 @@ pub struct Done {
     /// Checked against the author's key, or unsigned (the SHA-256 still pins
     /// the reviewed file).
     pub verified: bool,
+}
+
+/// [`install`] by the index the launcher verified for `home` as it is now,
+/// read again under the folder's install lock: the launcher may have moved on,
+/// or cleared it, since the page was read. A test registry's `index` is used
+/// as given. Also returns the index it went by: None when there is none now.
+pub fn install_current(
+    index: Arc<Index>,
+    home: &Path,
+    id: &str,
+    get: &dyn Fn(&str, u64) -> Result<Vec<u8>, String>,
+) -> (Result<Done, String>, Option<Arc<Index>>) {
+    let _lock = match horizon_mod_package::install_lock::lock_home(home) {
+        Ok(lock) => lock,
+        Err(e) => {
+            let e = format!("cannot lock mod browser in {}: {e}", home.display());
+            return (Err(e), Some(index));
+        }
+    };
+    let index = match location() {
+        Some(_) => index,
+        None => match load_index(home, None) {
+            Ok(index) => Arc::new(index),
+            Err(e) => return (Err(e), None),
+        },
+    };
+    (install(&index, home, id, get), Some(index))
 }
 
 /// Installs the newest installable version of the registry's content mod `id`
@@ -256,7 +333,7 @@ pub fn install(
 /// when the index itself is a local test registry.
 pub fn download(url: &str, max: u64) -> Result<Vec<u8>, String> {
     if let Some(path) = url.strip_prefix("file://") {
-        if !is_local(&location()) {
+        if !location().is_some_and(|at| is_local(&at)) {
             return Err(format!("{url} is not an https address"));
         }
         return fs::read(path).map_err(|e| format!("{path}: {e}"));

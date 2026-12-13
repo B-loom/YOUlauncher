@@ -7,10 +7,8 @@
 //! - [`java`]: detection and Mojang Java runtimes.
 //! - [`accounts`], [`microsoft`], [`secrets`]: Microsoft and offline profiles, token storage.
 //! - [`instance`], [`launch`]: independent game folders and starting the JVM.
-//! - [`local_server`]: Mojang's official server run locally for a solo world.
+//! - [`official`]: the official launcher's folder: its versions, and loaders added on them.
 //! - [`horizon`]: the Horizon engine (Minecraft in Rust): builds, preparation, native launch.
-//! - [`rustcraft`]: RustCraft, a third-party Minecraft 1.8.9 client in Rust, started natively.
-//! - [`pomme`]: PommeMC, a third-party Minecraft client in Rust (servers 1.20 to 26.3).
 //! - [`modrinth`], [`mods`], [`mrpack`]: mod search, installation and modpacks.
 //! - [`servers`], [`worlds`], [`nbt`], [`news`]: the remaining pages.
 
@@ -18,6 +16,7 @@ pub mod accounts;
 pub mod assets;
 pub mod download;
 pub mod horizon;
+pub mod horizon_catalog;
 pub mod http;
 pub mod i18n;
 pub mod install;
@@ -25,7 +24,6 @@ pub mod instance;
 pub mod java;
 pub mod jobs;
 pub mod launch;
-pub mod local_server;
 pub mod loaders;
 pub mod manifest;
 pub mod microsoft;
@@ -34,14 +32,12 @@ pub mod mods;
 pub mod mrpack;
 pub mod nbt;
 pub mod news;
+pub mod official;
 pub mod paths;
-pub mod pomme;
-pub mod multi;
-pub mod rust189;
-pub mod rustcraft;
 pub mod secrets;
 pub mod servers;
 pub mod settings;
+pub mod switch;
 pub mod updates;
 pub mod util;
 pub mod version;

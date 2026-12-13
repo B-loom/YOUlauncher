@@ -2,113 +2,102 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage sémantique.
 
-## [Non publié] — 2026-12-12
+## [1.0.2] — 2026-12-13
 
-### En bref
+### Nintendo Switch : YOUlauncher 1.0.0
 
-- Sûrement fini le dimanche 13/12/2026.
+Première version publique de YOUlauncher pour Nintendo Switch, à télécharger avec cette version
+(`YOUlauncher-Horizon-1.0.0.nro`). C'est un homebrew : il faut une Switch sous Atmosphère, et
+**Minecraft: Java Edition sur ton compte** (les ressources du jeu se préparent sur le PC, à partir
+de ta copie). Installation : voir le README.
 
-- Le launcher YOUlauncher sur la Switch, avant le jeu.
-- Rejoindre des serveurs : avec la session du PC ou sans compte.
-- Jusqu'à 60 images/s et une image plus nette, en portable et sur la TV (dock).
-- X et Y à leur place ; plus d'options du PC dans les menus du jeu.
-- Mondes, serveurs et réglages gardés à chaque mise à jour.
-- Mondes et packs de ressources entre le PC et la Switch, par le Wi-Fi, avec un % des deux côtés ;
-  un pack envoyé pendant la partie s'affiche dans une fenêtre du jeu avec l'adresse et le code.
-- Compte Microsoft ou hors ligne au choix dans la page Compte, sans se déconnecter.
-- Le jeu suit la langue de la console (français, anglais, espagnol…).
-- Les serveurs avec un gros pack de ressources (evolucraft) le chargent sans planter.
-- Ensuite : le launcher de la Switch dans la langue de la console, un jeu plus fluide sur les
-  serveurs avec un gros pack.
+- **Minecraft Java sur la Switch** : le moteur Horizon (Minecraft 26.3 réécrit en Rust) tourne sur
+  la console, avec le son, la manette et l'écran tactile.
+- **Le launcher YOUlauncher sur la Switch**, avant le jeu, comme sur PC : Jouer, Serveurs,
+  Captures et mondes, Comptes et Paramètres, dans la langue de la console (français, anglais,
+  espagnol, allemand, italien, portugais).
+- **Serveurs** : avec la session Microsoft envoyée par le PC, ou hors ligne, au choix dans la page
+  Comptes sans se déconnecter. Les serveurs avec un gros pack de ressources le chargent.
+- **Jusqu'à 60 images/s**, en mode portable et sur la TV, avec trois qualités : Fluide, Équilibré,
+  Image nette.
+- **Mondes et packs de ressources** échangés entre le PC et la Switch par le Wi-Fi, avec un code
+  et un % des deux côtés.
+- **Mondes, serveurs et réglages gardés** à chaque mise à jour.
+- **Mises à jour depuis la Switch** : Paramètres › Chercher une mise à jour.
+- Encore à régler : sur certains serveurs 1.21.8 (Hypixel, Pika), ramasser des objets, cliquer sur
+  les NPC et le chargement de certains chunks peuvent échouer.
 
-### Ajouté
+### Windows : ajouté
 
-- **YOUlauncher Horizon pour Nintendo Switch** (`switch/`), première étape : homebrew `.nro` et
-  `.nsp` (ExeFS) pour Atmosphère, en Rust avec `std` (cible `aarch64-nintendo-switch-libnx`,
-  `libc` portée sur libnx et vérifiée à la compilation contre ses en-têtes), fenêtre OpenGL ES 3.2
-  (720p portable, 1080p docké), sticks, boutons et écran tactile. `switch\build.ps1` produit
-  `dist\YOUlauncher-Horizon.nro` et `.nsp`. Testé dans Ryujinx (std, rendu à 60 images/s,
-  tactile, puis sticks et boutons), puis sur une vraie Switch (Atmosphère, emuMMC).
-- Switch : le homebrew lance le moteur Horizon complet (rendu wgpu sur OpenGL ES, ressources
-  préparées sur le PC et copiées sur la carte SD, préréglage graphique « Full Performance » par
-  défaut). Vérifié dans l'émulateur Ryujinx : écran titre et options en français, création d'un
-  monde, monde affiché, déplacement, caméra, saut, inventaire et menu pause à la manette, boutons
-  au toucher, sauvegarde puis rechargement du monde. Très lent dans Ryujinx sur ce PC (0,5 à
-  1 image/s en jeu, monde prêt en 14 min). Sur une vraie Switch : le monde s'affiche environ
-  1 min 10 s après le lancement et tourne à environ 55 images/s en mode portable (56,2 de moyenne
-  sur 30 min). Clavier et souris USB non testés (`switch/README.md`).
-- Switch : **le monde ne se fige plus**. Le gel venait d'un envoi au GPU refusé (« Timeout » :
-  GPU occupé) : la bibliothèque graphique tournait alors en boucle sans fin. L'envoi est maintenant
-  réessayé : 30 min dans un monde sans gel sur la console, 34 envois réessayés, aucun perdu.
-- Switch : **quitter le jeu** depuis son menu revient au menu HOME de la console, sans le message
-  « une erreur est survenue ».
-- Switch : **la manette** marche dans le monde et dans les menus (vérifié sur la console : herbe
-  cassée, artisanat). Un clic droit sur le résultat d'artisanat ne fait plus planter le jeu.
-- Switch : le journal du jeu ne le fait plus planter quand le PC n'écoute plus : il va alors dans
-  `console.log` sur la carte SD (le précédent est gardé en `.prev.log`).
-- Switch (build 42) : **le launcher YOUlauncher sur la console**, avant le jeu (egui, comme sur
-  PC) : pages Jouer, Nouveautés (ouverte toute seule après une mise à jour), Compte (session
-  Microsoft reçue du PC pour les serveurs en ligne ; sans elle, serveurs sans compte et réseau
-  local) et Réglages (qualité Fluide, Équilibré ou Image nette). À la manette ou au toucher.
-- Switch (build 42) : jusqu'à 60 images/s (au lieu de 30) et image plus nette : la qualité
-  « Équilibré » calcule une image 720p, que la Switch agrandit sur la TV (en 1080p, le jeu n'y
-  tenait que 26 images/s), à la résolution la plus haute que le GPU tient, bords lissés ; de 40 à
-  60 images/s selon la scène. « Image nette » garde le 1080p sur la TV. Les options du PC
-  (souris, clavier, plein écran, HDR) quittent les menus du jeu. X et Y font l'action de leur
-  place ; l'image reste entière quand on pose la console sur le dock ; nouvelle version du moteur
-  Horizon. Mondes, serveurs et réglages gardés à chaque mise à jour.
-- Switch : les allocations de Rust passent par un cache par thread devant le `malloc` de newlib,
-  qui n'a qu'un verrou : `malloc`+`free` sur 3 threads passe de 5,5 µs à 88 ns dans Ryujinx, et
-  le monde est prêt en 824 s au lieu de 1059 s. Sur la console, avec une réserve de 1536 Mio
-  découpée par taille de bloc, et le verrou de newlib qui attend en tournant au lieu d'endormir le
-  thread : ressources chargées en 42,5 s au lieu de 291 s, données de génération du monde en 6 s
-  au lieu de 343 s, monde affiché en 1 min 10 s environ au lieu de 10 min.
-- Switch : `switch\test-console.ps1` teste le jeu sur une vraie console depuis le PC (nxlink,
-  journal renvoyé au PC, modes Monde, Benchmark et Titre), sans rien installer sur la console ;
-  sans PC, les mêmes options se lisent dans `sdmc:/switch/YOUlauncher/args.txt`. Le mode Monde
-  donne au jeu la limite de temps du script (`--timeout-seconds`) : la limite de 120 s du moteur
-  était plus courte que l'entrée dans un monde.
-- Switch : **le son**. cpal a maintenant un moteur pour la Switch (service audout de libnx, 48 kHz
-  stéréo), repris de Lciarallo/horizon-nx (GPL-3.0). Vérifié dans Ryujinx : la sortie s'ouvre
-  (« audio output Nintendo Switch (48000 Hz, 2 channels, i16) ») et les sons du monde sont
-  décodés.
-- Switch : le processeur passe en mode « chargement » de Nintendo (1785 MHz, GPU au minimum)
-  pendant les chargements, comme Horizon NX (KoHaku743/horizon-nx) : dès le démarrage, jusqu'au
-  premier geste dans les menus ou jusqu'au monde affiché, et de nouveau pendant le chargement d'un
-  monde. Un fichier vide `sdmc:/switch/YOUlauncher/no-boost` le désactive. Vérifié dans Ryujinx
-  (qui accepte le mode et le coupe à l'affichage du monde) ; le gain de temps reste à mesurer sur
-  console.
-- Switch : tout le jeu tourne aux fréquences les plus hautes que Nintendo donne à un jeu (CPU
-  1785 MHz, GPU 460,8 MHz en portable et 768 MHz sur la station, mémoire 1600 MHz), sans
-  overclock ; à partir de 80 °C, les fréquences habituelles jusqu'à 70 °C. Un fichier vide
-  `sdmc:/switch/YOUlauncher/no-max-clocks` garde les fréquences habituelles. Vérifié sur la
-  console en portable : 1785 MHz et 460,8 MHz dès le démarrage, SoC à 41-43 °C.
-- Switch : `switch\console.ps1` pilote le jeu sur la console depuis le PC par le Wi-Fi : fichiers,
-  captures d'écran, commandes du jeu, profilage, et relevé de ce que fait chaque thread du jeu.
-  Utilisé sur la console.
-- Switch : `switch\envoyer-ftp.ps1` copie les ressources et le `.nro` sur la carte SD par le Wi-Fi
-  (ftpd ou sphaira sur la console), sans renvoyer ce qui y est déjà. Vérifié contre un serveur FTP
-  de test sur le PC.
-- Switch : distances de rendu et de simulation limitées à 12 (mesure de Horizon NX : à 30, le GPU
-  est perdu).
-- Moteur : les sprites animés sont redimensionnés environ 12 fois plus vite (même résultat), idée
-  de OverkillLabs3/horizon-nx2.
+- **Nouveau design du launcher** : barre d'icônes à gauche, accueil avec une grande bannière, un
+  gros bouton Jouer et le choix de l'instance, actualités en cartes. **Thème clair ou sombre**
+  (Paramètres › Apparence), appliqué tout de suite.
+- **Nouveau logo**, aussi sur l'exécutable, le raccourci du bureau et le menu Démarrer (il
+  manquait sur le raccourci).
+- **Réglages du premier lancement** : au premier démarrage, YOUlauncher demande le thème, le
+  dossier Minecraft du launcher officiel, s'il faut y ajouter Horizon 26.3 automatiquement, la
+  langue, les notifications et les animations. À revoir dans Paramètres › Launcher officiel.
+- **Page Versions officielles** : la liste des versions déjà téléchargées dans ton dossier
+  Minecraft, avec **Fabric, Quilt, Forge ou NeoForge** à ajouter sur une version vanilla
+  complète. Fabric et Quilt ajoutent leur profil ; Forge et NeoForge téléchargent et lancent leur
+  installateur officiel. L'installation apparaît dans le launcher officiel, qui lance le jeu avec
+  ton compte. Pour télécharger une nouvelle version, il faut toujours passer par le launcher
+  officiel (il vérifie que tu possèdes le jeu) : un bouton l'ouvre.
+- **Mods Horizon dans le launcher** : la page Mods affiche le catalogue des mods `.hmod`
+  d'Horizon (celui que le jeu a téléchargé et vérifié) et les installe dans l'instance, chaque
+  fichier contrôlé par son empreinte SHA-256.
+- **Fenêtre « installation longue »** : la première installation du moteur Rust 26.3 (et la
+  préparation de ses ressources au premier lancement) prévient que cela prend du temps.
+- Paramètres : thème, dossier Minecraft, ajout automatique d'Horizon 26.3 au launcher officiel.
+- **Moteur Rust installé tout seul** : il est livré à côté de l'exécutable (`engine\`) et
+  YOUlauncher l'installe au démarrage dans son dossier de données, quel qu'il soit. Les instances
+  Rust 26.3 d'un ancien moteur YOUlauncher passent au nouveau. Plus besoin d'« Importer le
+  moteur Rust… ».
+- **Nouveautés après chaque mise à jour** : au premier démarrage d'une nouvelle version, une
+  fenêtre montre ce qui a changé (cette section du CHANGELOG, en français ou en anglais).
+- **Mondes, serveurs et réglages gardés à chaque mise à jour** : l'installateur met à jour sur
+  place sans toucher aux données ; une nouvelle copie portable reprend celles de la précédente,
+  et ses instances Rust 26.3 passent au moteur livré (avant, elles cherchaient l'ancien, laissé
+  dans l'autre copie).
+- **Comptes > Nintendo Switch** : envoie à la Switch, par le Wi-Fi, la session Microsoft que le
+  launcher officiel donne à « YOUlauncher Rust 26.3 » (gardée dans le gestionnaire
+  d'identifiants de Windows, valable environ 24 h) : serveurs en ligne sur la Switch. Il envoie
+  aussi, au premier lancement de la Switch, la preuve que Minecraft Java Edition est sur le PC
+  (versions téléchargées par le launcher officiel et son profil Minecraft), sans ajouter de
+  compte, et le skin du joueur pour sa tête dans le launcher de la Switch.
+- **Tête du skin des comptes** : la barre de gauche et Comptes montrent la tête du skin : celui
+  d'un compte Microsoft, le skin choisi d'un profil hors ligne, sinon celui du compte Minecraft
+  qui porte ce nom.
 
 ### Corrigé
 
-- Moteur 26.3 : en solo, le serveur intégré n'impose plus de délai à son propre joueur (liaison
-  en mémoire sans délai de lecture, pas de déconnexion faute de keep-alive), comme vanilla. Sur
-  une machine lente, l'entrée dans le monde finissait par « Connexion perdue : fin du flux ».
-- Switch : la sauvegarde des progrès et des statistiques d'un joueur ne finit plus en erreur
-  (« No such file or directory ») : le moteur ne synchronise plus le dossier après le renommage,
-  libnx ne sachant pas ouvrir un dossier. Les fichiers étaient écrits malgré l'erreur.
-- Switch : sur la console, le jeu ne manque plus de mémoire pour créer ses threads au bout d'une à
-  deux minutes (« Not enough space (os error 12) ») : les threads détachés sont maintenant
-  nettoyés, `pthread_detach` ne faisant rien sous libnx. Vérifié : 30 min sur la console sans
-  cette erreur.
-- Switch (build 42) : rejoindre un serveur ne coupe plus la connexion tout de suite (« Bad file
-  number (os error 9) ») : Horizon OS ne sait pas copier une socket, la lecture et l'écriture de la
-  connexion en partagent maintenant une seule.
+- Moteur 26.3 : en solo, le serveur intégré n'impose plus de délai à son propre joueur, comme
+  vanilla. Sur une machine lente, l'entrée dans le monde finissait par « Connexion perdue : fin du
+  flux ».
+- Serveurs 1.21.8 : les objets avec des données d'entité (Hypixel) ne coupent plus la lecture de
+  l'inventaire.
+- `/twitch` répondait « commande inconnue ».
+- Le catalogue des mods en jeu (registre signé d'Horizon) donnait une erreur 404.
+- Packs de ressources des serveurs d'une autre version que 26.3 (Evolucraft…) : les objets
+  personnalisés s'affichaient comme l'objet de base. Les packs faits avant 1.21.4 choisissent leurs
+  modèles par `custom_model_data` dans `models/item/*.json` (`overrides`), ce que 26.3 ne lit
+  plus ; le moteur les convertit maintenant en définition d'objet.
+- Thème clair : le texte en gras était blanc sur fond blanc ; les symboles ✓ et ▾ s'affichaient
+  en carrés.
+
+### Modifié
+
+- Moteur : les sprites animés sont redimensionnés environ 12 fois plus vite (même résultat), idée
+  de OverkillLabs3/horizon-nx2.
+- Moteur mis à jour avec la dernière version d'Horizon (gitlab.com/horizon-rust/horizon,
+  commit `7fc2a3d`).
+- Manettes : le jeu note dans son journal le nom, les identifiants et la table de chaque manette
+  branchée, et les boutons qu'il ne reconnaît pas (pour corriger les manettes PS5 non reconnues).
+
+### Retiré
+
+- **PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9** : YOUlauncher se concentre sur le moteur
+  Rust 26.3 (Horizon). Les dossiers des instances déjà créées restent sur le disque.
 
 ## [1.0.1] — 2026-12-04
 

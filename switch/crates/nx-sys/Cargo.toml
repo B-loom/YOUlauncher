@@ -1,0 +1,22 @@
+[package]
+name = "nx-sys"
+description = "The parts of libnx (Nintendo Switch homebrew library) YOUlauncher Horizon uses, and the C functions std needs that libnx lacks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+links = "nx"
+
+[dependencies]
+libc = "0.2.189"
+
+[build-dependencies]
+# src/tcache.c, compiled by devkitA64's gcc.
+cc = "1.2"
+
+# getrandom has no Switch backend: 0.3 and 0.4 call `__getrandom_v03_custom` (the target's
+# rustflags set `getrandom_backend="custom"`, see ../../.cargo/config.toml), 0.2 its "custom"
+# feature's hook. Both are defined in src/switch.rs over libnx's CSPRNG.
+[target.'cfg(all(target_os = "horizon", target_arch = "aarch64"))'.dependencies]
+getrandom02 = { package = "getrandom", version = "0.2", features = ["custom"] }
+getrandom03 = { package = "getrandom", version = "0.3" }

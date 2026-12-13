@@ -13,3 +13,5 @@ path = "src/main.rs"
 
 [dependencies]
 serde_json.workspace = true
+# Keeps the session for the Nintendo Switch (`youlauncher_core::switch`).
+youlauncher-core = { path = "../core" }

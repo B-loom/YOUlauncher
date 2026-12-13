@@ -210,7 +210,7 @@
       "devkitpro": "C:\\devkitPro : devkitA64 r30 (gcc 16.1), libnx 4.12.0, switch-mesa 20.1.0, deko3d 0.5.0, switch-tools 1.13.1 ; DEVKITPRO de l'environnement vaut /opt/devkitpro (MSYS2), build.ps1 utilise DEVKITPRO_WIN ou C:\\devkitPro",
       "rust": "nightly-2026-08-21 (switch/rust-toolchain.toml) + rust-src ; flags -Zjson-target-spec -Zbuild-std=std,panic_abort ; __CARGO_TESTS_ONLY_SRC_ROOT = switch/target/std-src/library",
       "cargo_nx": "non utilisé (voir décisions)",
-      "emulators": "Ryujinx Canary 1.3.287 (C:\\Users\\ellio\\Desktop\\dossiers\\ryujinx-canary-1.3.287-win_x64\\publish\\Ryujinx.exe, SD émulée %APPDATA%\\Ryujinx\\sdcard) ; Eden présent, non utilisé"
+      "emulators": "Ryujinx Canary 1.3.287 (SD émulée %APPDATA%\\Ryujinx\\sdcard) ; Eden présent, non utilisé"
     },
     "decisions": [
       {

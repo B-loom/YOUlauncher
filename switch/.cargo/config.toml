@@ -1,0 +1,4 @@
+# Only for the Switch target (the file stem of targets/aarch64-nintendo-switch-libnx.json).
+[target.aarch64-nintendo-switch-libnx]
+# getrandom 0.3/0.4 have no Horizon OS (aarch64) backend: nx-sys provides the custom one.
+rustflags = ["--cfg", 'getrandom_backend="custom"']

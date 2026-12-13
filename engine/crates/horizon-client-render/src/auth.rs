@@ -5,7 +5,7 @@
 //! process's memory: it is never logged, printed or written anywhere.
 use std::{
     path::Path,
-    sync::{Arc, Mutex, OnceLock},
+    sync::{Arc, Mutex},
     time::{Duration, SystemTime},
 };
 
@@ -79,14 +79,15 @@ impl AuthSession {
         })
     }
     /// Read the session file the launcher wrote and delete it at once. It
-    /// must be fresh and, on Unix, readable by its owner only.
+    /// must be fresh and, on Unix, readable by its owner only (not on the
+    /// Switch: its SD card has no owners, every file reads as 0o777).
     pub fn load(path: &Path) -> Result<Self, String> {
         let meta = std::fs::metadata(path).map_err(|e| format!("{}: {e}", path.display()))?;
         let refuse = |why: &str| {
             let _ = std::fs::remove_file(path);
             Err(format!("{}: {why}", path.display()))
         };
-        #[cfg(unix)]
+        #[cfg(all(unix, not(target_os = "horizon")))]
         {
             use std::os::unix::fs::PermissionsExt;
             if meta.permissions().mode() & 0o077 != 0 {
@@ -123,14 +124,22 @@ impl AuthSession {
     }
 }
 
-static CURRENT: OnceLock<Arc<AuthSession>> = OnceLock::new();
+/// YOUlauncher: replaced at each start, not set once. The Nintendo Switch runs a second game in
+/// the same process (after "Quit Game", back through its launcher), and its player may pick
+/// another account or none ("Jouer hors ligne"): a first game's account kept here joined
+/// online-mode servers as it in an offline game.
+static CURRENT: std::sync::RwLock<Option<Arc<AuthSession>>> = std::sync::RwLock::new(None);
 
-/// The account this game was started with (set once at start).
+/// The account this game was started with (set at start).
 pub fn set_current(session: AuthSession) {
-    let _ = CURRENT.set(Arc::new(session));
+    *CURRENT.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(Arc::new(session));
+}
+/// No account for this game: it was started without one (an offline player).
+pub fn clear_current() {
+    *CURRENT.write().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
 }
 pub fn current() -> Option<Arc<AuthSession>> {
-    CURRENT.get().cloned()
+    CURRENT.read().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
 }
 
 /// Why joining a server through the session service failed, like the
@@ -145,6 +154,8 @@ pub enum JoinError {
     InsufficientPrivileges,
     /// multiplayer.access.banned or FORCED_USERNAME_CHANGE.
     Banned,
+    /// HTTP 429, with the service's message.
+    RateLimited(String),
     /// Anything else, with the service's message.
     Other(String),
 }
@@ -162,11 +173,17 @@ impl JoinError {
         match status {
             401 => Self::InvalidSession,
             500.. => Self::Unavailable,
-            _ => Self::Other(
-                v.get("errorMessage")
+            _ => {
+                let message = v
+                    .get("errorMessage")
                     .and_then(|m| m.as_str())
-                    .map_or_else(|| format!("Status: {status}"), str::to_owned),
-            ),
+                    .map_or_else(|| format!("Status: {status}"), str::to_owned);
+                if status == 429 {
+                    Self::RateLimited(message)
+                } else {
+                    Self::Other(message)
+                }
+            }
         }
     }
     /// ClientHandshakePacketListenerImpl.authenticateServer's message: the
@@ -177,7 +194,7 @@ impl JoinError {
             Self::InvalidSession => Ok("disconnect.loginFailedInfo.invalidSession"),
             Self::InsufficientPrivileges => Ok("disconnect.loginFailedInfo.insufficientPrivileges"),
             Self::Banned => Ok("disconnect.loginFailedInfo.userBanned"),
-            Self::Other(message) => Err(message),
+            Self::RateLimited(message) | Self::Other(message) => Err(message),
         }
     }
 }
@@ -661,7 +678,7 @@ mod tests {
             JoinError::InvalidSession,
             JoinError::Banned,
             JoinError::InsufficientPrivileges,
-            JoinError::Other("Status: 429".into()),
+            JoinError::RateLimited("Status: 429".into()),
         ] {
             assert_eq!(joined(&[Err(refused.clone())]), (Err(refused), 1));
         }
@@ -802,7 +819,7 @@ mod tests {
         assert_eq!(e(503, "down"), JoinError::Unavailable);
         assert_eq!(
             e(429, r#"{"errorMessage":"Too many"}"#),
-            JoinError::Other("Too many".into())
+            JoinError::RateLimited("Too many".into())
         );
         assert_eq!(
             JoinError::InvalidSession.reason(),

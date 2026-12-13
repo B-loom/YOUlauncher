@@ -74,8 +74,8 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                     ui.painter().image(t.id(), rect, egui::Rect::from_min_max(egui::Pos2::ZERO, egui::Pos2::new(1.0, 1.0)), egui::Color32::WHITE);
                 }
                 None => {
-                    ui.painter().rect_filled(rect, 10.0, theme::FIELD);
-                    icons::paint(ui.painter(), rect.shrink(14.0), Icon::Servers, MUTED);
+                    ui.painter().rect_filled(rect, 10.0, theme::FIELD());
+                    icons::paint(ui.painter(), rect.shrink(14.0), Icon::Servers, MUTED());
                 }
             }
             ui.vertical(|ui| {
@@ -86,20 +86,20 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                 match app.statuses.get(&s.id) {
                     Some(ServerState::Online(st)) => {
                         ui.horizontal(|ui| {
-                            theme::dot(ui, theme::SUCCESS);
+                            theme::dot(ui, theme::SUCCESS());
                             ui.label(RichText::new(format!("En ligne · {}/{} joueurs", st.online, st.max)).size(13.0));
                             if let Some(l) = st.latency_ms {
-                                theme::badge(ui, &format!("{l} ms"), if l < 80 { theme::SUCCESS } else if l < 200 { theme::WARNING } else { theme::DANGER });
+                                theme::badge(ui, &format!("{l} ms"), if l < 80 { theme::SUCCESS() } else if l < 200 { theme::WARNING() } else { theme::DANGER() });
                             }
-                            theme::badge(ui, &st.version, ACCENT2);
+                            theme::badge(ui, &st.version, ACCENT2());
                         });
                         if !st.motd.is_empty() {
-                            ui.label(RichText::new(&st.motd).size(12.5).color(MUTED));
+                            ui.label(RichText::new(&st.motd).size(12.5).color(MUTED()));
                         }
                     }
                     Some(ServerState::Offline(e)) => {
                         ui.horizontal(|ui| {
-                            theme::dot(ui, theme::DANGER);
+                            theme::dot(ui, theme::DANGER());
                             ui.label(RichText::new(crate::i18n::t("Hors ligne ou injoignable")).size(13.0)).on_hover_text(e);
                         });
                     }
@@ -129,7 +129,7 @@ fn row(app: &mut App, ui: &mut egui::Ui, s: &Server) {
                 }
                 let star = icons::button(ui, Icon::Star, if s.favorite { crate::i18n::t("Retirer des favoris") } else { crate::i18n::t("Ajouter aux favoris") });
                 if s.favorite {
-                    icons::paint(ui.painter(), star.rect.shrink(8.0), Icon::Star, theme::WARNING);
+                    icons::paint(ui.painter(), star.rect.shrink(8.0), Icon::Star, theme::WARNING());
                 }
                 if star.clicked() {
                     if let Some(x) = app.servers.list.iter_mut().find(|x| x.id == s.id) {
@@ -177,7 +177,7 @@ fn edit_dialog(app: &mut App, ctx: &egui::Context) {
             ui.end_row();
         });
         if let Some(err) = &e.error {
-            ui.label(RichText::new(err).color(theme::DANGER));
+            ui.label(RichText::new(err).color(theme::DANGER()));
         }
         ui.add_space(10.0);
         ui.horizontal(|ui| {

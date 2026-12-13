@@ -1,6 +1,7 @@
 //! One module per sidebar page. Each owns its `State` (kept in `App`) and a `show` function.
 
 pub mod accounts;
+pub mod changelog;
 pub mod downloads;
 pub mod home;
 pub mod horizon;
@@ -8,6 +9,8 @@ pub mod mods;
 pub mod play;
 pub mod servers;
 pub mod settings;
+pub mod setup;
+pub mod versions;
 pub mod worlds;
 
 use eframe::egui;

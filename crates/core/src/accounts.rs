@@ -116,6 +116,30 @@ pub fn add_offline(core: &Core, name: &str) -> Result<Account> {
 
 /// Where an offline profile's own skin is kept: in the data folder, so a portable copy (and the
 /// next version, which takes its data over) has it too.
+/// A Minecraft name's skin, from Mojang's public profiles (no sign-in): the URL of its PNG. None
+/// for a name no account has.
+pub async fn public_skin_url(http: &reqwest::Client, name: &str) -> Option<String> {
+    use base64::Engine;
+    if !valid_name(name) {
+        return None;
+    }
+    let id: serde_json::Value =
+        crate::http::get_json(http, &format!("https://api.mojang.com/users/profiles/minecraft/{name}")).await.ok()?;
+    let uuid = id["id"].as_str()?;
+    let profile: serde_json::Value =
+        crate::http::get_json(http, &format!("https://sessionserver.mojang.com/session/minecraft/profile/{uuid}")).await.ok()?;
+    let textures = profile["properties"].as_array()?.iter().find(|p| p["name"] == "textures")?["value"].as_str()?;
+    let textures = base64::engine::general_purpose::STANDARD.decode(textures).ok()?;
+    let textures: serde_json::Value = serde_json::from_slice(&textures).ok()?;
+    textures["textures"]["SKIN"]["url"].as_str().map(str::to_owned)
+}
+
+/// The PNG of a Minecraft name's skin (`public_skin_url`).
+pub async fn public_skin(http: &reqwest::Client, name: &str) -> Option<Vec<u8>> {
+    let url = public_skin_url(http, name).await?;
+    crate::http::get_bytes(http, &url).await.ok()
+}
+
 pub fn skin_path(core: &Core, uuid: &str) -> std::path::PathBuf {
     core.dirs.root.join("skins").join(format!("{uuid}.png"))
 }

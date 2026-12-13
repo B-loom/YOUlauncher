@@ -12,6 +12,7 @@ pub mod layout_26_2;
 mod legacy;
 pub(crate) mod pinned_ids;
 pub mod session;
+pub mod splash_sound;
 mod translate;
 pub(crate) use translate::v1_20_2::read_component as read_legacy_component;
 pub mod v1_20_2;
@@ -81,6 +82,12 @@ pub enum ServerVersion {
 }
 
 impl ServerVersion {
+    /// Whether a client of this version is shown the pinned item `item` as itself, not as a stand-in or as
+    /// nothing. The pinned version shows every item.
+    pub fn shows_item(self, item: i32) -> bool {
+        self.ids().is_none_or(|ids| ids.item.down(item).is_some())
+    }
+
     /// Newest first.
     pub const ALL: [Self; 15] = [
         Self::Current,
@@ -263,6 +270,7 @@ impl ServerVersion {
                 count_first_templates: true,
                 optional_profile_fields: true,
                 simple_spell_particles: true,
+                untyped_entity_data: true,
                 ..BEFORE_26_1
             },
             // EntityDataSerializers in 1.21.8's registration order: compound tags (16) went away;

@@ -176,6 +176,28 @@ pub struct Dynamic {
 /// client's memory with every packet.
 pub const MAX_TAG_REGISTRIES: usize = 512;
 
+/// The game's registries report, for the adapter's lookups of built-in names (an older server's
+/// `entity_data` names its entity type): set by the client before it connects.
+static NAMES: std::sync::RwLock<Option<std::sync::Arc<Builtin>>> = std::sync::RwLock::new(None);
+
+/// The registries report the adapter looks built-in names up in from now on.
+pub fn set_builtin_names(builtin: std::sync::Arc<Builtin>) {
+    *NAMES.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(builtin);
+}
+
+/// `name`'s id in the built-in registry `registry`, from the report [`set_builtin_names`] set.
+pub fn builtin_id(registry: &str, name: &str) -> Option<i32> {
+    let names = NAMES.read().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let ids = names.as_ref()?.get(registry)?;
+    ids.id(name).or_else(|| ids.id(&format!("minecraft:{name}")))
+}
+
+/// The name of `id` in the built-in registry `registry`, from the report [`set_builtin_names`] set.
+pub fn builtin_name(registry: &str, id: i32) -> Option<String> {
+    let names = NAMES.read().unwrap_or_else(std::sync::PoisonError::into_inner);
+    names.as_ref()?.get(registry)?.name(id).map(str::to_owned)
+}
+
 impl Dynamic {
     /// Retained heap charge for a frozen configuration snapshot built by
     /// [`Self::add`] and [`Self::add_tags`] with insertion/replacement only.

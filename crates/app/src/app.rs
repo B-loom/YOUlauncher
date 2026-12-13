@@ -1,4 +1,4 @@
-//! The window: top bar, sidebar, the current page, notifications and confirmations. Pages
+//! The window: the icon rail, the current page, notifications and confirmations. Pages
 //! never block: work runs on the engine's runtime and comes back as an [`Action`] applied to
 //! the app at the start of the next frame.
 
@@ -28,6 +28,7 @@ pub type Action = Box<dyn FnOnce(&mut App) + Send>;
 pub enum Page {
     Home,
     Play,
+    Versions,
     Mods,
     Accounts,
     Servers,
@@ -36,25 +37,36 @@ pub enum Page {
     Settings,
 }
 
-/// No Versions or Modpacks page any more: Minecraft: Java Edition is not offered by YOUlauncher
-/// (1.0.1), its versions being playable here without a Microsoft account.
-pub const NAV: [(Page, &str, Icon); 8] = [
+/// The rail's pages, top to bottom. The account and the settings sit at its bottom.
+pub const NAV: [(Page, &str, Icon); 7] = [
     (Page::Home, "Accueil", Icon::Home),
     (Page::Play, "Jouer", Icon::Play),
+    (Page::Versions, "Versions officielles", Icon::Versions),
     (Page::Mods, "Mods", Icon::Mods),
-    (Page::Accounts, "Comptes", Icon::Account),
     (Page::Servers, "Serveurs", Icon::Servers),
     (Page::Worlds, "Captures et mondes", Icon::Worlds),
     (Page::Downloads, "Téléchargements", Icon::Download),
-    (Page::Settings, "Paramètres", Icon::Settings),
 ];
 
+/// The rail's width.
+const RAIL: f32 = 78.0;
+
 impl Page {
-    /// The page named on the command line (`--page mods`), by its French label or a short id.
+    /// The page named on the command line (`--page mods`), by a short id or its French label.
     pub fn from_arg(name: &str) -> Option<Page> {
         let n = name.to_lowercase();
-        let ids = ["accueil", "jouer", "mods", "comptes", "serveurs", "mondes", "telechargements", "parametres"];
-        ids.iter().position(|id| *id == n).map(|i| NAV[i].0).or_else(|| NAV.iter().find(|(_, label, _)| label.to_lowercase() == n).map(|(p, _, _)| *p))
+        let ids = [
+            ("accueil", Page::Home),
+            ("jouer", Page::Play),
+            ("versions", Page::Versions),
+            ("mods", Page::Mods),
+            ("comptes", Page::Accounts),
+            ("serveurs", Page::Servers),
+            ("mondes", Page::Worlds),
+            ("telechargements", Page::Downloads),
+            ("parametres", Page::Settings),
+        ];
+        ids.iter().find(|(id, _)| *id == n).map(|(_, p)| *p).or_else(|| NAV.iter().find(|(_, label, _)| label.to_lowercase() == n).map(|(p, _, _)| *p))
     }
 }
 
@@ -110,6 +122,10 @@ pub struct App {
     pub last_game: Option<Arc<RunningGame>>,
 
     pub play: pages::play::State,
+    pub versions: pages::versions::State,
+    pub setup: Option<pages::setup::State>,
+    /// This version's news, shown once after an update (`pages::changelog`).
+    pub changelog: Option<pages::changelog::State>,
     pub horizon: pages::horizon::State,
     pub mods: pages::mods::State,
     pub accounts_page: pages::accounts::State,
@@ -120,11 +136,17 @@ pub struct App {
     pub update: Option<youlauncher_core::updates::Update>,
     /// The update is downloading.
     update_busy: bool,
+    /// The logo, in the rail.
+    logo: egui::TextureHandle,
+    /// "Preparing the Rust engine takes a while" is shown for this instance's install.
+    pub long_install: Option<String>,
+    /// The bundled engine is being installed (`install_bundled_engine`).
+    pub engine_installing: bool,
 }
 
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, core: Arc<Core>, page: Page) -> App {
-        theme::install(&cc.egui_ctx);
+        theme::install(&cc.egui_ctx, core.settings().light_theme);
         youlauncher_core::i18n::apply(&core.settings().language);
         let (tx, rx) = channel();
         let mut app = App {
@@ -149,6 +171,9 @@ impl App {
             news: None,
             last_game: None,
             play: Default::default(),
+            versions: Default::default(),
+            setup: None,
+            changelog: None,
             horizon: Default::default(),
             mods: Default::default(),
             accounts_page: Default::default(),
@@ -157,6 +182,9 @@ impl App {
             settings_page: Default::default(),
             update: None,
             update_busy: false,
+            logo: load_logo(&cc.egui_ctx),
+            long_install: None,
+            engine_installing: false,
             core,
         };
         app.reload_instances();
@@ -170,7 +198,35 @@ impl App {
             app.notify(Level::Info, format!("{pending} installation(s) interrompue(s) : reprends-les dans Téléchargements."));
         }
         app.apply_animation_setting();
+        if !app.core.settings().setup_done {
+            app.setup = Some(pages::setup::State::new(&app.core));
+        }
+        pages::changelog::at_start(&mut app);
+        app.install_bundled_engine();
         app
+    }
+
+    /// Installs the engine shipped beside the executable (`horizon::install_bundled`), so the
+    /// Rust 26.3 engine is there for everyone without importing it by hand.
+    fn install_bundled_engine(&mut self) {
+        self.engine_installing = true;
+        let core = self.core.clone();
+        self.run(
+            async move { tokio::task::spawn_blocking(move || youlauncher_core::horizon::install_bundled(&core)).await },
+            |app, r| {
+                app.engine_installing = false;
+                match r {
+                    Ok(Ok(Some(build))) => {
+                        app.reload_instances();
+                        app.notify(Level::Success, format!("{} {}", build.label(), crate::i18n::t("installé.")));
+                        app.sync_official_launcher();
+                    }
+                    Ok(Ok(None)) => {}
+                    Ok(Err(e)) => app.report(crate::i18n::t("Moteur Rust"), &e),
+                    Err(e) => app.notify(Level::Error, format!("Moteur Rust : {e}")),
+                }
+            },
+        );
     }
 
     // ---- background work -------------------------------------------------------------
@@ -248,6 +304,34 @@ impl App {
     pub fn instance(&self, id: &str) -> Option<&Instance> {
         self.instances.iter().find(|i| i.id == id)
     }
+    /// The logo's texture.
+    pub fn logo_texture(&self) -> egui::TextureHandle {
+        self.logo.clone()
+    }
+
+    /// Adds or refreshes "YOUlauncher Rust 26.3" in the official launcher when the settings ask
+    /// for it (`Settings::horizon_in_official`), for the last Rust 26.3 instance played (one made
+    /// for 26.3 servers). Nothing happens until such an instance is ready.
+    pub fn sync_official_launcher(&mut self) {
+        if !self.core.settings().horizon_in_official {
+            return;
+        }
+        let last = self.core.settings().last_instance;
+        let pick = |i: &&Instance| i.horizon_build().is_some() && i.servers.is_none();
+        let Some(inst) = last.and_then(|id| self.instance(&id).filter(pick).cloned()).or_else(|| self.instances.iter().find(pick).cloned()) else {
+            return;
+        };
+        let core = self.core.clone();
+        self.run(
+            async move { tokio::task::spawn_blocking(move || youlauncher_core::horizon::add_to_official_launcher(&core, &inst)).await },
+            |app, r| {
+                if let Ok(Ok(_)) = r {
+                    app.notify(Level::Info, crate::i18n::t("« YOUlauncher Rust 26.3 » est à jour dans le launcher officiel."));
+                }
+            },
+        );
+    }
+
     pub fn apply_animation_setting(&self) {
         let on = self.core.settings().animations;
         self.ctx.style_mut(|s| s.animation_time = if on { 0.16 } else { 0.0 });
@@ -305,6 +389,14 @@ impl App {
             return;
         }
         let name = inst.name.clone();
+        // A first launch prepares the Rust engine's resources: say it takes long.
+        let unprepared = inst
+            .horizon_build()
+            .and_then(|id| youlauncher_core::horizon::load(&self.core, id).ok())
+            .is_some_and(|build| !youlauncher_core::horizon::resources_dir(&self.core, &build).join("assets").is_dir());
+        if unprepared {
+            self.long_install = Some(name.clone());
+        }
         self.job(
             format!("Lancement de {name}"),
             Some(resume),
@@ -344,24 +436,15 @@ impl App {
         }
         let name = inst.name.clone();
         let repair = verify == youlauncher_core::download::Verify::Full;
+        if inst.horizon_build().is_some() {
+            self.long_install = Some(name.clone());
+        }
         self.job(
             if repair { format!("Réparation de {name}") } else { format!("Installation de {name}") },
             Some(resume),
             {
                 let microsoft = self.accounts.active().is_some_and(|a| a.kind == AccountKind::Microsoft);
                 move |core, job| async move {
-                    if inst.is_multi() {
-                        return youlauncher_core::multi::prepare(&core, &job, verify).await.map(|_| ());
-                    }
-                    if inst.is_rust189() {
-                        return youlauncher_core::rust189::prepare(&core, &job, verify).await.map(|_| ());
-                    }
-                    if inst.is_rustcraft() {
-                        return youlauncher_core::rustcraft::prepare(&core, &job, verify).await.map(|_| ());
-                    }
-                    if inst.is_pomme() {
-                        return youlauncher_core::pomme::prepare(&core, &job, &inst.minecraft, verify).await.map(|_| ());
-                    }
                     match inst.horizon_build() {
                         // Horizon: its resources, prepared once from the player's Minecraft.
                         Some(id) => {
@@ -376,7 +459,10 @@ impl App {
                 app.refresh_installed();
                 pages::horizon::invalidate(app);
                 match r {
-                    Ok(()) => app.notify(Level::Success, format!("{name} est prêt.")),
+                    Ok(()) => {
+                        app.notify(Level::Success, format!("{name} est prêt."));
+                        app.sync_official_launcher();
+                    }
                     Err(e) => app.report(&format!("Installation de {name}"), &e),
                 }
             },
@@ -385,196 +471,193 @@ impl App {
 
     // ---- frame -------------------------------------------------------------------------
 
-    fn top_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("top")
-            .exact_height(56.0)
-            .frame(egui::Frame::new().fill(theme::SIDEBAR).inner_margin(Margin::symmetric(18, 0)).stroke(Stroke::new(1.0_f32, BORDER)))
+    /// The narrow bar on the left: the logo, one icon per page (its name on hover), and at the
+    /// bottom the downloads, notifications, settings and the account.
+    fn rail(&mut self, ctx: &egui::Context) {
+        egui::SidePanel::left("nav")
+            .exact_width(RAIL)
+            .resizable(false)
+            .frame(egui::Frame::new().fill(theme::SIDEBAR()).inner_margin(Margin { left: 0, right: 0, top: 14, bottom: 14 }).stroke(Stroke::new(1.0_f32, BORDER())))
             .show(ctx, |ui| {
-                ui.horizontal_centered(|ui| {
-                    logo(ui);
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        self.account_chip(ui);
-                        ui.add_space(6.0);
-                        self.bell(ui);
-                        self.downloads_indicator(ui);
-                        ui.add_space(6.0);
-                        theme::badge(ui, &format!("v{}", youlauncher_core::VERSION), MUTED).on_hover_text(
-                            crate::i18n::t("Version de YOUlauncher. Une nouvelle version est proposée au démarrage dès qu'elle sort sur GitHub."),
-                        );
-                    });
+                ui.vertical_centered(|ui| {
+                    let logo = self.logo.clone();
+                    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(46.0), egui::Sense::click());
+                    ui.painter().image(logo.id(), rect, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+                    if resp.on_hover_text(format!("YOUlauncher {}", youlauncher_core::VERSION)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        self.go(Page::Home);
+                    }
+                    ui.add_space(10.0);
+                    let (line, _) = ui.allocate_exact_size(Vec2::new(36.0, 1.0), egui::Sense::hover());
+                    ui.painter().rect_filled(line, 0.0, BORDER());
+                    ui.add_space(10.0);
+                    let playing = !self.core.running_games().is_empty();
+                    for (page, label, icon) in NAV {
+                        let badge = match page {
+                            Page::Downloads => Some(self.core.jobs.running().len()).filter(|n| *n > 0).map(|n| (n.to_string(), ACCENT())),
+                            Page::Play if playing => Some((String::new(), theme::SUCCESS())),
+                            _ => None,
+                        };
+                        if self.rail_item(ui, icon, crate::i18n::t(label), page == self.page, badge).clicked() {
+                            self.go(page);
+                        }
+                    }
+                });
+                ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
+                    let account = self.accounts.active().cloned();
+                    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(40.0), egui::Sense::click());
+                    let head = rect.shrink(2.0);
+                    self.paint_head(ui, head, account.as_ref());
+                    if self.page == Page::Accounts {
+                        ui.painter().rect_stroke(rect, CornerRadius::same(10), Stroke::new(2.0_f32, ACCENT()), StrokeKind::Inside);
+                    }
+                    let status = match account.as_ref().map(|a| a.kind) {
+                        Some(AccountKind::Microsoft) => theme::SUCCESS(),
+                        Some(AccountKind::Offline) => theme::WARNING(),
+                        None => MUTED(),
+                    };
+                    ui.painter().circle_filled(rect.right_bottom() - Vec2::splat(3.0), 6.0, theme::SIDEBAR());
+                    ui.painter().circle_filled(rect.right_bottom() - Vec2::splat(3.0), 4.0, status);
+                    let tip = account.as_ref().map(|a| format!("{} · {}", a.name, a.kind_label())).unwrap_or_else(|| crate::i18n::t("Aucun compte : ajoute-en un").into());
+                    if resp.on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        self.go(Page::Accounts);
+                    }
+                    ui.add_space(8.0);
+                    if self.rail_item(ui, Icon::Settings, crate::i18n::t("Paramètres"), self.page == Page::Settings, None).clicked() {
+                        self.go(Page::Settings);
+                    }
+                    let unread = Some(self.unread).filter(|n| *n > 0).map(|n| (n.min(9).to_string(), theme::DANGER()));
+                    let bell = self.rail_item(ui, Icon::Bell, "Notifications", self.show_notices, unread);
+                    if bell.clicked() {
+                        self.show_notices = !self.show_notices;
+                        self.unread = 0;
+                    }
+                    self.notices_popup(ui, bell.rect);
                 });
             });
     }
 
-    fn account_chip(&mut self, ui: &mut egui::Ui) {
-        let account = self.accounts.active().cloned();
-        let label = account.as_ref().map(|a| a.name.clone()).unwrap_or_else(|| crate::i18n::t("Aucun compte").into());
-        let sub = account.as_ref().map(|a| match a.kind {
-            AccountKind::Microsoft => "Microsoft",
-            AccountKind::Offline => crate::i18n::t("Hors ligne"),
-        });
-        let galley = ui.painter().layout_no_wrap(label.clone(), theme::bold(14.0), TEXT);
-        let width = galley.size().x.max(70.0) + 64.0;
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, 40.0), egui::Sense::click());
-        let hover = ui.ctx().animate_bool(resp.id, resp.hovered());
-        ui.painter().rect(rect, 20.0, theme::lerp_color(theme::CARD, theme::CARD_HOVER, hover), Stroke::new(1.0_f32, BORDER), StrokeKind::Inside);
-        let head = Rect::from_center_size(Pos2::new(rect.left() + 22.0, rect.center().y), Vec2::splat(28.0));
-        self.paint_head(ui, head, account.as_ref());
-        ui.painter().galley(Pos2::new(rect.left() + 44.0, rect.top() + 4.0), galley, TEXT);
-        if let Some(sub) = sub {
-            let color = if sub == "Microsoft" { theme::SUCCESS } else { theme::WARNING };
-            ui.painter().text(Pos2::new(rect.left() + 44.0, rect.bottom() - 6.0), egui::Align2::LEFT_BOTTOM, sub, egui::FontId::proportional(11.5), color);
+    /// One icon of the rail: a rounded square, filled with the accent when its page is open.
+    fn rail_item(&self, ui: &mut egui::Ui, icon: Icon, label: &str, active: bool, badge: Option<(String, Color32)>) -> egui::Response {
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(RAIL, 52.0), egui::Sense::click());
+        let square = Rect::from_center_size(rect.center(), Vec2::splat(44.0));
+        let hover = ui.ctx().animate_bool(resp.id, resp.hovered() && !active);
+        let on = ui.ctx().animate_bool(resp.id.with("on"), active);
+        if on > 0.0 {
+            ui.painter().rect_filled(square, CornerRadius::same(12), ACCENT().gamma_multiply(0.16 * on));
+            let bar = Rect::from_min_size(Pos2::new(rect.left(), square.top() + 10.0), Vec2::new(3.0, square.height() - 20.0));
+            theme::gradient_rect(ui.painter(), bar, ACCENT(), theme::ACCENT2(), CornerRadius::same(2));
         }
-        if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-            self.go(Page::Accounts);
+        if hover > 0.0 {
+            ui.painter().rect_filled(square, CornerRadius::same(12), theme::veil((10.0 * hover) as u8));
         }
+        let color = if active { ACCENT() } else { theme::lerp_color(MUTED(), TEXT(), hover) };
+        icons::paint(ui.painter(), Rect::from_center_size(square.center(), Vec2::splat(21.0)), icon, color);
+        if let Some((text, color)) = badge {
+            let c = square.right_top() + Vec2::new(-6.0, 7.0);
+            if text.is_empty() {
+                ui.painter().circle_filled(c, 5.0, color);
+            } else {
+                ui.painter().circle_filled(c, 8.0, color);
+                ui.painter().text(c, egui::Align2::CENTER_CENTER, text, egui::FontId::proportional(10.0), Color32::WHITE);
+            }
+        }
+        resp.on_hover_text(label).on_hover_cursor(egui::CursorIcon::PointingHand)
     }
 
-    /// The account's skin face, or its initial on an accent square.
+    /// The account's skin face (a Microsoft account's, an offline profile's own skin, else the
+    /// skin of the Minecraft account of that name), or its initial on an accent square.
     pub fn paint_head(&mut self, ui: &egui::Ui, rect: Rect, account: Option<&accounts::Account>) {
-        let tex = account
-            .and_then(|a| a.skin_url.clone())
-            .and_then(|url| self.images.get(&self.core, ui.ctx(), &format!("face:{url}"), Source::SkinFace(url.clone()), 64));
+        let source = account.and_then(|a| {
+            if let Some(url) = &a.skin_url {
+                return Some((format!("face:{url}"), Source::SkinFace(url.clone())));
+            }
+            let own = accounts::skin_path(&self.core, &a.uuid);
+            if own.is_file() {
+                return Some((format!("face-file:{}", a.uuid), Source::SkinFaceFile(own)));
+            }
+            accounts::valid_name(&a.name).then(|| (format!("face-name:{}", a.name), Source::SkinFaceOfName(a.name.clone())))
+        });
+        let tex = source.and_then(|(key, source)| self.images.get(&self.core, ui.ctx(), &key, source, 64));
         match tex {
             Some(t) => {
                 ui.painter().image(t.id(), rect, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
             }
             None => {
-                theme::gradient_rect(ui.painter(), rect, ACCENT, theme::ACCENT2, CornerRadius::same(6));
+                theme::gradient_rect(ui.painter(), rect, ACCENT(), theme::ACCENT2(), CornerRadius::same(8));
                 let initial = account.and_then(|a| a.name.chars().next()).unwrap_or('?').to_uppercase().to_string();
                 ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, initial, theme::bold(rect.height() * 0.5), Color32::WHITE);
             }
         }
     }
 
-    fn bell(&mut self, ui: &mut egui::Ui) {
-        let resp = icons::button(ui, Icon::Bell, "Notifications");
-        if self.unread > 0 {
-            let c = resp.rect.right_top() + Vec2::new(-8.0, 8.0);
-            ui.painter().circle_filled(c, 7.5, theme::DANGER);
-            let n = self.unread.min(9).to_string();
-            ui.painter().text(c, egui::Align2::CENTER_CENTER, n, egui::FontId::proportional(10.0), Color32::WHITE);
+    /// The notifications, beside the bell.
+    fn notices_popup(&mut self, ui: &mut egui::Ui, bell: Rect) {
+        if !self.show_notices {
+            return;
         }
-        if resp.clicked() {
-            self.show_notices = !self.show_notices;
-            self.unread = 0;
-        }
-        if self.show_notices {
-            let pos = resp.rect.left_bottom() + Vec2::new(-300.0, 8.0);
-            let mut close = false;
-            egui::Area::new(egui::Id::new("notices")).fixed_pos(pos).order(egui::Order::Foreground).show(ui.ctx(), |ui| {
-                theme::card().show(ui, |ui| {
-                    ui.set_width(320.0);
-                    ui.horizontal(|ui| {
-                        ui.label(theme::section("Notifications"));
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.small_button(crate::i18n::t("Fermer")).clicked() {
-                                close = true;
-                            }
-                            if !self.notices.is_empty() && ui.small_button("Effacer").clicked() {
-                                self.notices.clear();
-                            }
-                        });
-                    });
-                    ui.separator();
-                    if self.notices.is_empty() {
-                        ui.label(theme::muted(crate::i18n::t("Rien de nouveau.")));
-                    }
-                    egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
-                        for n in &self.notices {
-                            ui.horizontal_top(|ui| {
-                                theme::dot(ui, level_color(n.level));
-                                ui.vertical(|ui| {
-                                    ui.label(RichText::new(&n.text).size(13.5));
-                                    ui.label(theme::small(theme::ago(n.unix)));
-                                });
-                            });
-                            ui.add_space(4.0);
+        let pos = Pos2::new(bell.right() + 10.0, (bell.bottom() - 420.0).max(10.0));
+        let mut close = false;
+        egui::Area::new(egui::Id::new("notices")).fixed_pos(pos).order(egui::Order::Foreground).show(ui.ctx(), |ui| {
+            theme::card().show(ui, |ui| {
+                ui.set_width(320.0);
+                ui.horizontal(|ui| {
+                    ui.label(theme::section("Notifications"));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if ui.small_button(crate::i18n::t("Fermer")).clicked() {
+                            close = true;
+                        }
+                        if !self.notices.is_empty() && ui.small_button("Effacer").clicked() {
+                            self.notices.clear();
                         }
                     });
                 });
+                ui.separator();
+                if self.notices.is_empty() {
+                    ui.label(theme::muted(crate::i18n::t("Rien de nouveau.")));
+                }
+                egui::ScrollArea::vertical().max_height(340.0).show(ui, |ui| {
+                    for n in &self.notices {
+                        ui.horizontal_top(|ui| {
+                            theme::dot(ui, level_color(n.level));
+                            ui.vertical(|ui| {
+                                ui.label(RichText::new(&n.text).size(13.5));
+                                ui.label(theme::small(theme::ago(n.unix)));
+                            });
+                        });
+                        ui.add_space(4.0);
+                    }
+                });
             });
-            if close {
-                self.show_notices = false;
-            }
+        });
+        if close {
+            self.show_notices = false;
         }
     }
 
-    fn downloads_indicator(&mut self, ui: &mut egui::Ui) {
+    /// While something downloads: a thin bar along the top of the page, with what it is.
+    fn downloads_strip(&mut self, ui: &mut egui::Ui) {
         let running = self.core.jobs.running();
         if running.is_empty() {
             return;
         }
         let f = running.iter().map(|j| j.fraction()).sum::<f32>() / running.len() as f32;
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(150.0, 36.0), egui::Sense::click());
-        ui.painter().rect(rect, 10.0, theme::CARD, Stroke::new(1.0_f32, BORDER), StrokeKind::Inside);
-        icons::paint(ui.painter(), Rect::from_center_size(Pos2::new(rect.left() + 18.0, rect.center().y), Vec2::splat(16.0)), Icon::Download, theme::ACCENT2);
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), egui::Sense::click());
+        ui.painter().rect(rect, 10.0, theme::CARD(), Stroke::new(1.0_f32, BORDER()), StrokeKind::Inside);
+        icons::paint(ui.painter(), Rect::from_center_size(Pos2::new(rect.left() + 20.0, rect.center().y), Vec2::splat(16.0)), Icon::Download, theme::ACCENT2());
         ui.painter().text(
-            Pos2::new(rect.left() + 34.0, rect.top() + 9.0),
-            egui::Align2::LEFT_TOP,
-            format!("{} en cours · {:.0} %", running.len(), f * 100.0),
-            egui::FontId::proportional(12.0),
-            TEXT,
+            Pos2::new(rect.left() + 38.0, rect.center().y),
+            egui::Align2::LEFT_CENTER,
+            format!("{} · {:.0} %  —  {}", running[0].title, f * 100.0, running[0].stage()),
+            egui::FontId::proportional(12.5),
+            TEXT(),
         );
-        let bar = Rect::from_min_size(Pos2::new(rect.left() + 34.0, rect.bottom() - 11.0), Vec2::new(rect.width() - 46.0, 4.0));
-        ui.painter().rect_filled(bar, 2.0, Color32::from_rgb(32, 37, 52));
-        theme::gradient_rect(ui.painter(), Rect::from_min_size(bar.min, Vec2::new(bar.width() * f.clamp(0.02, 1.0), bar.height())), ACCENT, theme::ACCENT2, CornerRadius::same(2));
+        let bar = Rect::from_min_size(Pos2::new(rect.right() - 220.0, rect.center().y - 3.0), Vec2::new(200.0, 6.0));
+        ui.painter().rect_filled(bar, 3.0, theme::TRACK());
+        theme::gradient_rect(ui.painter(), Rect::from_min_size(bar.min, Vec2::new(bar.width() * f.clamp(0.02, 1.0), bar.height())), ACCENT(), theme::ACCENT2(), CornerRadius::same(3));
         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
             self.go(Page::Downloads);
         }
-    }
-
-    fn sidebar(&mut self, ctx: &egui::Context) {
-        egui::SidePanel::left("nav")
-            .exact_width(232.0)
-            .resizable(false)
-            .frame(egui::Frame::new().fill(theme::SIDEBAR).inner_margin(Margin { left: 12, right: 12, top: 16, bottom: 12 }).stroke(Stroke::new(1.0_f32, BORDER)))
-            .show(ctx, |ui| {
-                let item_h = 42.0;
-                let top = ui.cursor().top();
-                let selected = NAV.iter().position(|(p, _, _)| *p == self.page).unwrap_or(0) as f32;
-                let y = ui.ctx().animate_value_with_time(egui::Id::new("nav-highlight"), top + selected * (item_h + 4.0 + ui.spacing().item_spacing.y), ui.style().animation_time * 1.4);
-                let width = ui.available_width();
-                let highlight = Rect::from_min_size(Pos2::new(ui.cursor().left(), y), Vec2::new(width, item_h));
-                ui.painter().rect_filled(highlight, 10.0, ACCENT.linear_multiply(0.16));
-                theme::gradient_rect(ui.painter(), Rect::from_min_size(highlight.min + Vec2::new(0.0, 9.0), Vec2::new(3.0, item_h - 18.0)), ACCENT, theme::ACCENT2, CornerRadius::same(2));
-                for (page, label, icon) in NAV {
-                    let (rect, resp) = ui.allocate_exact_size(Vec2::new(width, item_h), egui::Sense::click());
-                    let active = page == self.page;
-                    let hover = ui.ctx().animate_bool(resp.id, resp.hovered() && !active);
-                    if hover > 0.0 {
-                        ui.painter().rect_filled(rect, 10.0, Color32::from_white_alpha((8.0 * hover) as u8));
-                    }
-                    let color = if active { Color32::WHITE } else { theme::lerp_color(MUTED, TEXT, hover) };
-                    icons::paint(ui.painter(), Rect::from_center_size(Pos2::new(rect.left() + 24.0, rect.center().y), Vec2::splat(18.0)), icon, if active { theme::ACCENT2 } else { color });
-                    let font = if active { theme::bold(14.5) } else { egui::FontId::proportional(14.5) };
-                    ui.painter().text(Pos2::new(rect.left() + 46.0, rect.center().y), egui::Align2::LEFT_CENTER, crate::i18n::t(label), font, color);
-                    if page == Page::Downloads {
-                        let n = self.core.jobs.running().len();
-                        if n > 0 {
-                            let c = Pos2::new(rect.right() - 18.0, rect.center().y);
-                            ui.painter().circle_filled(c, 9.0, ACCENT);
-                            ui.painter().text(c, egui::Align2::CENTER_CENTER, n.to_string(), egui::FontId::proportional(11.0), Color32::WHITE);
-                        }
-                    }
-                    if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                        self.go(page);
-                    }
-                    ui.add_space(4.0);
-                }
-                ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
-                    if let Some(game) = self.core.running_games().first() {
-                        theme::card().inner_margin(Margin::same(10)).show(ui, |ui| {
-                            ui.set_width(ui.available_width());
-                            ui.horizontal(|ui| {
-                                theme::dot(ui, theme::SUCCESS);
-                                ui.label(RichText::new(format!("{} en jeu", game.instance_name)).size(13.0));
-                            });
-                            ui.label(theme::small(format!("depuis {}", theme::duration(game.started.elapsed().as_secs()))));
-                        });
-                    }
-                });
-            });
+        ui.add_space(12.0);
     }
 
     fn toasts(&mut self, ctx: &egui::Context) {
@@ -650,7 +733,7 @@ impl App {
                 } else {
                     self.tr("Ouvrir la page de téléchargement", "Open the download page")
                 };
-                if ui.add(egui::Button::new(RichText::new(label).color(Color32::WHITE).strong()).fill(ACCENT)).clicked() {
+                if ui.add(egui::Button::new(RichText::new(label).color(Color32::WHITE).strong()).fill(ACCENT())).clicked() {
                     download = true;
                 }
                 if ui.button(self.tr("Plus tard", "Later")).clicked() {
@@ -684,6 +767,50 @@ impl App {
         }
     }
 
+    /// "The Rust engine takes a long time to install": shown at each install of a Rust 26.3
+    /// instance, while it lasts, so a long wait is not taken for a freeze.
+    fn long_install_dialog(&mut self, ctx: &egui::Context) {
+        let Some(name) = self.long_install.clone() else { return };
+        let busy = self.instances.iter().find(|i| i.name == name).is_some_and(|i| self.core.jobs.is_busy(&Resume::Instance { id: i.id.clone() }));
+        let mut close = false;
+        egui::Modal::new(egui::Id::new("long-install")).show(ctx, |ui| {
+            ui.set_width(470.0);
+            ui.horizontal(|ui| {
+                if busy {
+                    ui.spinner();
+                }
+                ui.label(theme::section(crate::i18n::t("Installation du moteur Rust")));
+            });
+            ui.add_space(6.0);
+            ui.label(format!("« {name} »"));
+            ui.add_space(4.0);
+            ui.label(theme::muted(crate::i18n::t(
+                "Le moteur Rust d'Horizon prépare ses ressources à partir de ton Minecraft officiel : des dizaines de milliers de fichiers. Ça prend beaucoup de temps (plusieurs minutes, parfois plus de 10 sur un disque lent). Sois patient : YOUlauncher n'est pas bloqué, ne le ferme pas.",
+            )));
+            if let Some(job) = self.core.jobs.running().into_iter().find(|j| j.title.contains(&name)) {
+                ui.add_space(8.0);
+                ui.label(theme::small(job.stage()));
+                theme::progress(ui, job.fraction(), ui.available_width());
+            } else if !busy {
+                ui.add_space(8.0);
+                ui.label(RichText::new(crate::i18n::t("Terminé.")).color(theme::SUCCESS()));
+            }
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                if ui.button(if busy { crate::i18n::t("Continuer en arrière-plan") } else { crate::i18n::t("Fermer") }).clicked() {
+                    close = true;
+                }
+                if busy && ui.button(crate::i18n::t("Voir les téléchargements")).clicked() {
+                    close = true;
+                    self.go(Page::Downloads);
+                }
+            });
+        });
+        if close {
+            self.long_install = None;
+        }
+    }
+
     fn confirm_dialog(&mut self, ctx: &egui::Context) {
         let Some(c) = &self.confirm else { return };
         let (title, text, button) = (c.title.clone(), c.text.clone(), c.button.clone());
@@ -695,7 +822,7 @@ impl App {
             ui.label(theme::muted(&text));
             ui.add_space(14.0);
             ui.horizontal(|ui| {
-                if ui.add(egui::Button::new(RichText::new(&button).color(Color32::WHITE)).fill(theme::DANGER)).clicked() {
+                if ui.add(egui::Button::new(RichText::new(&button).color(Color32::WHITE)).fill(theme::DANGER())).clicked() {
                     decision = Some(true);
                 }
                 if ui.button(crate::i18n::t("Annuler")).clicked() {
@@ -717,25 +844,17 @@ impl App {
 
 pub fn level_color(level: Level) -> Color32 {
     match level {
-        Level::Info => theme::ACCENT2,
-        Level::Success => theme::SUCCESS,
-        Level::Error => theme::DANGER,
+        Level::Info => theme::ACCENT2(),
+        Level::Success => theme::SUCCESS(),
+        Level::Error => theme::DANGER(),
     }
 }
 
-fn logo(ui: &mut egui::Ui) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(30.0, 30.0), egui::Sense::hover());
-    // A faceted "Y" mark: two blades meeting over a stem, in the accent gradient.
-    theme::gradient_rect(ui.painter(), rect, ACCENT, theme::ACCENT2, CornerRadius::same(8));
-    let c = rect.center();
-    let s = Stroke::new(3.0_f32, Color32::WHITE);
-    ui.painter().line_segment([c + Vec2::new(-7.0, -8.0), c + Vec2::new(0.0, 0.0)], s);
-    ui.painter().line_segment([c + Vec2::new(7.0, -8.0), c + Vec2::new(0.0, 0.0)], s);
-    ui.painter().line_segment([c, c + Vec2::new(0.0, 9.0)], s);
-    ui.add_space(4.0);
-    ui.label(RichText::new("YOU").font(theme::bold(20.0)).color(Color32::WHITE));
-    ui.add_space(-8.0);
-    ui.label(RichText::new("launcher").font(egui::FontId::proportional(20.0)).color(theme::ACCENT2));
+/// The logo as a texture (`crate::LOGO_PNG`).
+fn load_logo(ctx: &egui::Context) -> egui::TextureHandle {
+    let image = image::load_from_memory(crate::LOGO_PNG).expect("the logo is a PNG").into_rgba8();
+    let size = [image.width() as usize, image.height() as usize];
+    ctx.load_texture("youlauncher-logo", egui::ColorImage::from_rgba_unmultiplied(size, &image.into_raw()), egui::TextureOptions::LINEAR)
 }
 
 impl eframe::App for App {
@@ -751,10 +870,9 @@ impl eframe::App for App {
             ctx.request_repaint_after(Duration::from_secs(1));
         }
 
-        self.top_bar(ctx);
-        self.sidebar(ctx);
+        self.rail(ctx);
         egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(theme::BG).inner_margin(Margin { left: 28, right: 20, top: 22, bottom: 12 }))
+            .frame(egui::Frame::new().fill(theme::BG()).inner_margin(Margin { left: 30, right: 22, top: 24, bottom: 12 }))
             .show(ctx, |ui| {
                 let t = ((ctx.input(|i| i.time) - self.page_since) as f32 / ui.style().animation_time.max(0.001) / 1.4).clamp(0.0, 1.0);
                 if t < 1.0 {
@@ -764,9 +882,13 @@ impl eframe::App for App {
                 ui.add_space((1.0 - t) * 10.0);
                 egui::ScrollArea::vertical().auto_shrink([false, false]).id_salt(self.page).show(ui, |ui| {
                     ui.set_max_width(ui.available_width() - 8.0);
+                    if self.page != Page::Downloads {
+                        self.downloads_strip(ui);
+                    }
                     match self.page {
                         Page::Home => pages::home::show(self, ui),
                         Page::Play => pages::play::show(self, ui),
+                        Page::Versions => pages::versions::show(self, ui),
                         Page::Mods => pages::mods::show(self, ui),
                         Page::Accounts => pages::accounts::show(self, ui),
                         Page::Servers => pages::servers::show(self, ui),
@@ -778,6 +900,10 @@ impl eframe::App for App {
                 });
             });
         pages::play::dialogs(self, ctx);
+        pages::versions::dialogs(self, ctx);
+        self.long_install_dialog(ctx);
+        pages::setup::show(self, ctx);
+        pages::changelog::show(self, ctx);
         self.toasts(ctx);
         self.confirm_dialog(ctx);
         self.update_dialog(ctx);

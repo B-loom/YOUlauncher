@@ -7,13 +7,20 @@ Ce dossier est le moteur Rust de YOUlauncher : une **version modifiée d'Horizon
 ([LICENSES/MIT.txt](LICENSES/MIT.txt)). Les dépendances gardent leurs licences
 ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-- Source d'origine : `github.com/horizon-rust/horizon`, commit
-  `09a272db1959ec570ef2c79f2c3c6836a3840ad5` (21/11/2026). Le dépôt est introuvable depuis le
-  25/11/2026.
+- Source d'origine : `gitlab.com/horizon-rust/horizon`, commit
+  `7fc2a3d3f2bdd3dfc1516c8d0e3c92de5fdc02ba`, fusionné le 09/12/2026 dans YOUlauncher 1.0.2.
+  Avant : `github.com/horizon-rust/horizon`, commit `09a272db1959ec570ef2c79f2c3c6836a3840ad5`
+  (21/11/2026), dépôt introuvable depuis le 25/11/2026.
 - Ce dossier contient la source complète du moteur tel que YOUlauncher le compile, comme la LGPL
   le demande pour une version modifiée.
 
 ## Modifications apportées par YOUlauncher (25/11/2026)
+
+- 1.0.2 (09/12/2026) : `/twitch` reconnu par le chat (`game/interface/chat.rs`) ; registre signé
+  des mods rafraîchi (`mod_registry.rs`) ; manettes décrites dans le journal
+  (`game/interface/pad/hardware.rs`) ; `overrides` `custom_model_data` des packs de ressources
+  d'avant 1.21.4 lus comme une définition d'objet (`horizon-assets/src/item_model/legacy_overrides.rs`,
+  `horizon-client/src/item_render.rs`).
 
 - Nom de la fenêtre du jeu : « YOUlauncher » au lieu de « Horizon » (`loading_screen.rs`,
   `no_resources.rs`, `window_handler.rs`, `split/windows.rs`).
@@ -138,3 +145,77 @@ les changer casserait la compatibilité réseau et n'apporterait rien au joueur.
 - `horizon-client/src/control.rs` (`serve`) : lit les commandes et y répond par la même connexion
   (`BufReader::get_mut`) au lieu d'en faire une copie (`TcpStream::try_clone`). libnx (la Switch)
   ne sait pas dupliquer un socket : la connexion se refermait aussitôt. Même comportement sur PC.
+
+## Switch : priorité des threads et temps CPU par thread (07/12/2026)
+- `horizon-threads/src/lib.rs` (`favour_current`, `favour`) : sur Horizon OS, le thread de rendu,
+  le thread du serveur intégré et le thread réseau du client passent à la priorité 0x2C (celle du
+  thread principal) au lieu de 0x3B (celle que libnx donne à tous les threads), quel que soit le
+  nombre de cœurs (trois). Les threads de travail (génération, éclairage, maillage) restent à 0x3B,
+  derrière eux. Sur PC, rien ne change (au-dessus de quatre cœurs, comme avant).
+- `horizon-threads/src/lib.rs` (`thread_cpu`) : sur Horizon OS, le temps CPU du thread vient du
+  noyau (`svcGetInfo`, `InfoType_ThreadTickCount`, 19,2 MHz). Le profileur (`spans`) sépare alors
+  le temps de calcul du temps passé à attendre, comme sur PC.
+
+## Switch build 42 : moteur du 09/12/2026 et touches X / Y (10/12/2026)
+- `horizon-client-input/src/gamepad.rs` (`Button::by_letter`) : une manette Nintendo lue par ses
+  lettres échange seulement A et B ; X (en haut) et Y (à gauche) gardent l'action de leur place
+  (demande des joueurs Switch). Les icônes suivent (`pad_glyph.rs` lit la même fonction).
+- Code Unix du nouveau moteur gardé hors d'Horizon OS, où `rustix` n'est pas une dépendance et
+  la carte SD n'a ni liens, ni droits, ni processus : `horizon-hdr` (`vulkan_multi_draw_limit`,
+  pas de Vulkan) et son appel dans `horizon-client-render/src/gfx.rs` ;
+  `horizon-client/src/export/process.rs` (groupe de processus) ; `export/dir.rs`
+  (`check_private_writes`) ; `mod_content/root_lifetime.rs` et `studio/mcpr.rs` (drapeaux
+  d'ouverture). `horizon-release-sign/src/dist_store.rs` : `uid_t` fait 16 bits sur Horizon OS.
+  `horizon-server-files/src/durable.rs` (`keep_owner`) : pas de propriétaire ni de `fchown` sur la
+  carte SD. `horizon-client-render/src/auth.rs` (`Session::load`) : pas de contrôle des droits du
+  fichier de session (sur la carte SD tout fichier paraît lisible par tous : le compte Microsoft
+  était refusé, et les serveurs en ligne comme Hypixel avec).
+- Menus du jeu sur la Switch sans les options du PC : `horizon-client-render/src/graphics_ui.rs`
+  (`rows`) retire plein écran, mode d'affichage, images/s en arrière-plan, API graphique, ray
+  tracing et la page HDR ; `options_ui.rs` ouvre la page Commandes sur la manette, sans les pages
+  Souris et Touches, et retire le sprint par double appui et les raccourcis pour quitter.
+- Clavier à l'écran tactile : `horizon-client/src/osk.rs` (`press_at`), `game/interface/pad_menu.rs`
+  (`pad_osk_click`) et `game.rs` : un clic ou un doigt (l'écran tactile de la Switch est la souris)
+  sur une touche la tape ; sur la Switch, il s'ouvre aussi seul sur le chat et les panneaux
+  touchés au doigt.
+- Aide des boutons dans Affichage : `horizon-client-render/src/graphics_ui.rs` (`rows`) ajoute
+  sur la Switch la ligne `PadGameplayGuide` au groupe Interface.
+- Clavier et souris USB sur la Switch : `horizon-client-input/src/gamepad.rs` (`note_pc_input`,
+  `pc_input_seen`), `game.rs` et `game/runtime/window_handler.rs` notent une touche ou un
+  mouvement de souris venus du PC ; `options_ui.rs` montre alors les pages Souris et Touches.
+- Une autre partie dans le même processus (le launcher de la Switch après « Quitter le jeu ») :
+  `horizon-client/src/entry.rs` (`start`, `run_game`) ne refait pas la mise en place du processus
+  (hooks, journal, rapports de plantage, environnement), et `game.rs` (`run_with`) ne refait pas
+  l'enregistrement, déjà fait et figé : la partie repart à la phase Setup.
+- Les ressources d'une partie gardées pour la suivante : `game/runtime/loading_screen.rs` garde
+  celles de la première partie du processus et les reprend pour la même racine et les mêmes packs,
+  au lieu d'en laisser fuir une copie de plus à chaque partie.
+- Les textures trop grandes réduites sur la Switch : `horizon-client-render/src/sprites.rs`
+  (`shrink_frames`) divise par deux, en moyennant 2×2 pixels, une image de bloc ou d'objet dont le
+  grand côté dépasse 64 px, à son décodage.
+- Le clavier à l'écran au toucher : `osk.rs` (`press_at`) ramène la position du doigt aux unités de
+  son dessin (`ui_theme.rs`, `cursor_scale`).
+- La version d'un serveur qui refuse la connexion : `net.rs` (`explain_version`) ajoute à la raison
+  de la déconnexion la version annoncée par le serveur et l'option qui la choisit.
+- La copie de l'atlas compressée par blocs de 4 Mio : `horizon-client-render/src/hud.rs`
+  (`pack_blocks`, `unpack_blocks`), au lieu d'un seul bloc de 1,1 fois l'atlas.
+- En dernier recours sur la Switch, toutes les textures des packs réduites : `hud/model_reducing.rs`
+  (`layout_capping_all`, `layout_capping` partagé avec `layout_capping_mod_textures`) et `hud.rs`.
+- L'atlas de l'interface plus petit sur la Switch : `horizon-client-render/src/hud.rs`
+  (`MAX_ATLAS_SIZE` à 6144 sur Horizon OS, au lieu de 16384 ; `gfx.rs` note sa taille) ; au-delà, la mise en page réduit les
+  images haute résolution des packs, comme elle le fait déjà au-delà de 16384.
+- La fenêtre d'un avis de la plateforme dans les options : `options_ui.rs` (`show_notice`, texte
+  redemandé à chaque image par `live_notice`) et `desktop.rs` (`FOLDER_STATUS`).
+- Le dossier des packs sur une console : `desktop.rs` (`FOLDER_HANDLER`) laisse la plateforme
+  répondre à « Ouvrir le dossier des packs » ; `options.rs` montre sa réponse dans une notification
+  (`narrator.rs`, `folder_toast`).
+- Le compte du joueur remplacé à chaque partie : `horizon-client-render/src/auth.rs` (`CURRENT` en
+  `RwLock`, `clear_current`) et `launch_options.rs` (sans session, aucun compte), pour une deuxième
+  partie dans le même processus (la Switch) lancée hors ligne.
+- Une ligne `#moj_import` / `#include` suivie d'un commentaire : `core_shader.rs` (`include_id` ne
+  garde que le `<...>` ou le `"..."`), comme le `GlslPreprocessor` de Minecraft.
+- `entity_data` et `block_entity_data` d'un serveur 1.21.8 ou plus ancien (un compound avec son
+  type dans « id ») convertis en TypedEntityData : `horizon-protocol/src/item.rs`
+  (`read_untyped_entity_data`, `write_untyped_entity_data`), `adapter/ids.rs` et `adapter.rs`
+  (`untyped_entity_data`), `registry.rs` (`set_builtin_names`, appelé par
+  `horizon-client/src/game/network/remote/connection.rs`).

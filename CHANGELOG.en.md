@@ -3,110 +3,97 @@
 English translation of [CHANGELOG.md](CHANGELOG.md) (the French original).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versioning.
 
-## [Unreleased] — 2026-12-12
+## [1.0.2] — 2026-12-13
 
-### In short
+### Nintendo Switch: YOUlauncher 1.0.0
 
-- Probably finished on Sunday 13/12/2026.
+First public version of YOUlauncher for Nintendo Switch, to download with this release
+(`YOUlauncher-Horizon-1.0.0.nro`). It is a homebrew: you need a Switch running Atmosphère, and
+**Minecraft: Java Edition on your account** (the game's resources are prepared on the PC, from your
+copy). How to install it: see the README.
 
-- The YOUlauncher launcher on the Switch, before the game.
-- Joining servers: with the PC's session or without an account.
-- Up to 60 fps and a sharper picture, handheld and on the TV (dock).
-- X and Y in their place; no more PC options in the game's menus.
-- Worlds, servers and settings kept at every update.
-- Worlds and resource packs between the PC and the Switch, over the Wi-Fi, with a % on both
-  sides; a pack sent during a game shows in a window of the game with the address and the code.
-- Microsoft account or offline, chosen in the Account page, without signing out.
-- The game follows the console's language (French, English, Spanish…).
-- Servers with a big resource pack (evolucraft) load it without crashing.
-- Next: the Switch launcher in the console's language, a smoother game on servers with a big
-  pack.
+- **Minecraft Java on the Switch**: the Horizon engine (Minecraft 26.3 rewritten in Rust) runs on
+  the console, with sound, the controller and the touch screen.
+- **The YOUlauncher launcher on the Switch**, before the game, like on PC: Play, Servers,
+  Screenshots and worlds, Accounts and Settings, in the console's language (French, English,
+  Spanish, German, Italian, Portuguese).
+- **Servers**: with the Microsoft session sent by the PC, or offline, chosen in the Accounts page
+  without signing out. Servers with a big resource pack load it.
+- **Up to 60 frames per second**, handheld and on the TV, with three qualities: Smooth, Balanced,
+  Sharp picture.
+- **Worlds and resource packs** exchanged between the PC and the Switch over Wi-Fi, with a code and
+  a % on both sides.
+- **Worlds, servers and settings kept** at every update.
+- **Updates from the Switch**: Settings › Check for an update.
+- Still to fix: on some 1.21.8 servers (Hypixel, Pika), picking up items, clicking NPCs and some
+  chunks loading can fail.
 
-### Added
+### Windows: added
 
-- **YOUlauncher Horizon for Nintendo Switch** (`switch/`), first step: `.nro` and `.nsp` (ExeFS)
-  homebrew for Atmosphère, in Rust with `std` (target `aarch64-nintendo-switch-libnx`, `libc`
-  ported to libnx and checked at compile time against its headers), OpenGL ES 3.2 window (720p
-  handheld, 1080p docked), sticks, buttons and touch screen. `switch\build.ps1` produces
-  `dist\YOUlauncher-Horizon.nro` and `.nsp`. Tested in Ryujinx (std, rendering at 60 fps, touch,
-  then sticks and buttons), then on a real Switch (Atmosphère, emuMMC).
-- Switch: the homebrew runs the full Horizon engine (wgpu rendering on OpenGL ES, assets prepared
-  on the PC and copied to the SD card, "Full Performance" graphics preset by default). Checked in
-  the Ryujinx emulator: title screen and options in French, world creation, world displayed,
-  movement, camera, jumping, inventory and pause menu with the controller, touch buttons, saving
-  then reloading the world. Very slow in Ryujinx on this PC (0.5 to 1 fps in game, world ready in
-  14 min). On a real Switch: the world shows about 1 min 10 s after launch and runs at about
-  55 fps in handheld mode (56.2 on average over 30 min). USB keyboard and mouse not tested
-  (`switch/README.md`).
-- Switch: **the world no longer freezes**. The freeze came from a refused GPU submission
-  ("Timeout": GPU busy), after which the graphics library looped forever. The submission is now
-  retried: 30 min in a world with no freeze on the console, 34 submissions retried, none lost.
-- Switch: **quitting the game** from its menu goes back to the console's HOME menu, without the
-  "an error has occurred" message.
-- Switch: **the controller** works in the world and in the menus (checked on the console: grass
-  broken, crafting). A right click on the crafting result no longer crashes the game.
-- Switch: the game's log no longer crashes it when the PC stops listening: it then goes to
-  `console.log` on the SD card (the previous one is kept as `.prev.log`).
-- Switch (build 42): **the YOUlauncher launcher on the console**, before the game (egui, as on the
-  PC): Play, News (opened by itself after an update), Account (Microsoft session received from
-  the PC for online servers; without it, offline servers and LAN) and Settings (Fluid, Balanced or
-  Sharp quality). With the controller or the touch screen.
-- Switch (build 42): up to 60 fps (instead of 30) and a sharper picture: the "Équilibré" quality
-  draws a 720p frame, which the Switch scales up on the TV (at 1080p the game held only 26 fps
-  there), at the highest resolution the GPU keeps up with, edges smoothed; 40 to 60 fps depending
-  on the scene. "Image nette" keeps 1080p on the TV. The PC's options (mouse, keyboard,
-  fullscreen, HDR) leave the game's menus. X and Y do
-  their place's action; the picture stays whole when the console goes on the dock; new Horizon
-  engine version. Worlds, servers and settings kept at each update.
-- Switch: Rust's allocations go through a per-thread cache in front of newlib's `malloc`, which
-  has a single lock: `malloc`+`free` on 3 threads goes from 5.5 µs to 88 ns in Ryujinx, and the
-  world is ready in 824 s instead of 1059 s. On the console, with a 1536 MiB reserve split by block
-  size, and newlib's lock spinning instead of putting the thread to sleep: assets loaded in 42.5 s
-  instead of 291 s, world generation data in 6 s instead of 343 s, world shown in about 1 min 10 s
-  instead of 10 min.
-- Switch: `switch\test-console.ps1` tests the game on a real console from the PC (nxlink, log sent
-  back to the PC, World, Benchmark and Title modes), without installing anything on the console;
-  without a PC, the same options are read from `sdmc:/switch/YOUlauncher/args.txt`. World mode
-  gives the game the script's time limit (`--timeout-seconds`): the engine's 120 s limit was
-  shorter than entering a world.
-- Switch: **sound**. cpal now has a Switch backend (libnx's audout service, 48 kHz stereo), taken
-  from Lciarallo/horizon-nx (GPL-3.0). Checked in Ryujinx: the output opens ("audio output
-  Nintendo Switch (48000 Hz, 2 channels, i16)") and the world's sounds are decoded.
-- Switch: the CPU switches to Nintendo's "loading" mode (1785 MHz, GPU at minimum) while loading,
-  like Horizon NX (KoHaku743/horizon-nx): from startup until the first input in the menus or until
-  the world is displayed, and again while a world loads. An empty file
-  `sdmc:/switch/YOUlauncher/no-boost` turns it off. Checked in Ryujinx (which accepts the mode and
-  drops it when the world appears); the time saved is still to be measured on a console.
-- Switch: the whole game runs at the highest clocks Nintendo gives a game (CPU 1785 MHz, GPU
-  460.8 MHz handheld and 768 MHz docked, memory 1600 MHz), with no overclock; from 80 °C, the usual
-  clocks until 70 °C. An empty file `sdmc:/switch/YOUlauncher/no-max-clocks` keeps the usual
-  clocks. Checked on the console in handheld mode: 1785 MHz and 460.8 MHz from startup, SoC at
-  41-43 °C.
-- Switch: `switch\console.ps1` drives the game on the console from the PC over Wi-Fi: files,
-  screenshots, game commands, profiling, and a record of what each of the game's threads is doing.
-  Used on the console.
-- Switch: `switch\envoyer-ftp.ps1` copies the assets and the `.nro` to the SD card over Wi-Fi
-  (ftpd or sphaira on the console), without resending what is already there. Checked against a
-  test FTP server on the PC.
-- Switch: render and simulation distances capped at 12 (Horizon NX's measurement: at 30, the GPU
-  is lost).
-- Engine: animated sprites are resized about 12 times faster (same result), idea from
-  OverkillLabs3/horizon-nx2.
+- **Redesigned launcher**: icon bar on the left, a home page with a large banner, a big Play
+  button and the instance picker, news as cards. **Light or dark theme** (Settings › Appearance),
+  applied at once.
+- **New logo**, also on the executable, the desktop shortcut and the Start menu (the shortcut had
+  none).
+- **First-launch settings**: on its first start, YOUlauncher asks for the theme, the official
+  launcher's Minecraft folder, whether to add Horizon 26.3 to it automatically, the language, the
+  notifications and the animations. Open them again in Settings › Official launcher.
+- **Official versions page**: the versions already downloaded in your Minecraft folder, with
+  **Fabric, Quilt, Forge or NeoForge** to add to a complete vanilla version. Fabric and Quilt add
+  their profile; Forge and NeoForge download and run their official installer. The installation
+  appears in the official launcher, which starts the game with your account. A new version is
+  always downloaded by the official launcher (it checks that you own the game): a button opens
+  it.
+- **Horizon mods in the launcher**: the Mods page shows Horizon's catalogue of `.hmod` mods (the
+  one the game downloaded and verified) and installs them in the instance, each file checked
+  against its SHA-256.
+- **"Long installation" window**: the first install of the Rust 26.3 engine (and the preparation
+  of its resources on the first launch) warns that it takes a while.
+- Settings: theme, Minecraft folder, adding Horizon 26.3 to the official launcher automatically.
+- **Rust engine installed on its own**: it ships beside the executable (`engine\`) and YOUlauncher
+  installs it into its data folder at start, wherever that is. Rust 26.3 instances of an older
+  YOUlauncher engine move to the new one. No more "Import the Rust engine…".
+- **What's new after each update**: on a new version's first start, a window shows what changed
+  (this section of the CHANGELOG, in French or English).
+- **Worlds, servers and settings kept at each update**: the installer updates in place without
+  touching the data; a new portable copy takes over the previous one's, and its Rust 26.3
+  instances move to the bundled engine (before, they looked for the old one, left in the other
+  copy).
+- **Accounts > Nintendo Switch**: sends the Switch, over the Wi-Fi, the Microsoft session the
+  official launcher gives "YOUlauncher Rust 26.3" (kept in Windows' Credential Manager, valid for
+  about 24 h): online servers on the Switch. At the Switch's first start it also sends the proof
+  that Minecraft Java Edition is on the PC (the versions the official launcher downloaded and its
+  Minecraft profile), without adding an account, and the player's skin for their head in the
+  Switch launcher.
+- **Account skin heads**: the left bar and Accounts show the skin's head: a Microsoft account's,
+  an offline profile's chosen skin, else the skin of the Minecraft account with that name.
 
 ### Fixed
 
 - Engine 26.3: in single player, the integrated server no longer imposes a timeout on its own
-  player (in-memory link with no read timeout, no disconnection for a missing keep-alive), like
-  vanilla. On a slow machine, entering the world ended with "Connection lost: end of stream".
-- Switch: saving a player's advancements and statistics no longer ends in an error ("No such file
-  or directory"): the engine no longer syncs the folder after the rename, since libnx cannot open
-  a folder. The files were written despite the error.
-- Switch: on the console, the game no longer runs out of memory to create its threads after one to
-  two minutes ("Not enough space (os error 12)"): detached threads are now cleaned up, since
-  `pthread_detach` does nothing on libnx. Checked: 30 min on the console without that error.
-- Switch (build 42): joining a server no longer drops the connection at once ("Bad file number
-  (os error 9)"): Horizon OS cannot copy a socket, so the connection's reading and writing now
-  share one.
+  player, like vanilla. On a slow machine, entering the world ended with "Connection lost: end of
+  stream".
+- 1.21.8 servers: items with entity data (Hypixel) no longer break reading the inventory.
+- `/twitch` answered "unknown command".
+- The in-game mod catalogue (Horizon's signed registry) gave a 404 error.
+- Resource packs of servers on a version other than 26.3 (Evolucraft…): custom items showed as
+  their base item. Packs made before 1.21.4 pick their models by `custom_model_data` in
+  `models/item/*.json` (`overrides`), which 26.3 no longer reads; the engine now converts them
+  into an item definition.
+- Light theme: bold text was white on white; the ✓ and ▾ symbols showed as boxes.
+
+### Changed
+
+- Engine: animated sprites are resized about 12 times faster (same result), idea from
+  OverkillLabs3/horizon-nx2.
+- Engine updated to the latest Horizon (gitlab.com/horizon-rust/horizon, commit `7fc2a3d`).
+- Controllers: the game logs the name, the ids and the mapping of each connected controller, and
+  the buttons it does not recognise (to fix PS5 controllers that are not recognised).
+
+### Removed
+
+- **PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9**: YOUlauncher focuses on the Rust 26.3
+  engine (Horizon). The folders of instances already created stay on the disk.
 
 ## [1.0.1] — 2026-12-04
 

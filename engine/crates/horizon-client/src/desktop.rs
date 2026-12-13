@@ -40,6 +40,15 @@ pub fn opener(path: &Path) -> io::Result<Opener> {
     }
 }
 
+/// A platform's own answer to "open this folder" where there is no file manager (YOUlauncher on
+/// the Nintendo Switch: it waits for the PC's files there), with what to tell the player.
+pub static FOLDER_HANDLER: std::sync::OnceLock<fn(&Path) -> Result<String, String>> =
+    std::sync::OnceLock::new();
+
+/// What the platform's folder answer is doing now ([`FOLDER_HANDLER`]): its text at each frame,
+/// for the window that shows it (None: nothing to add).
+pub static FOLDER_STATUS: std::sync::OnceLock<fn() -> Option<String>> = std::sync::OnceLock::new();
+
 /// Opens `path` without waiting for its handler.
 pub fn open_path(path: &Path) -> io::Result<()> {
     match opener(path)? {

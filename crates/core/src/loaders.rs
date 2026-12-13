@@ -1,8 +1,8 @@
 //! Fabric and Quilt. Both publish, for each Minecraft version and loader version, a ready
 //! version JSON that inherits from vanilla; installing a loader is saving that profile.
 //!
-//! Forge and NeoForge are not here yet: their installers run "processors" (Java programs that
-//! patch the game jar) which YOUlauncher must reproduce faithfully. See ROADMAP in the docs.
+//! Forge and NeoForge are added by their own installer, in the official launcher's folder only
+//! (`crate::official`).
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -89,8 +89,8 @@ pub async fn games(core: &Core, kind: LoaderKind) -> Result<Vec<String>> {
     Ok(entries.into_iter().map(|g| g.version).collect())
 }
 
-/// Saves the loader's profile as `versions/<id>/<id>.json`.
-pub async fn install_profile(core: &Core, kind: LoaderKind, minecraft: &str, loader: &str) -> Result<String> {
+/// The loader's profile for `minecraft`, checked to build on it, with its version id.
+pub async fn profile(core: &Core, kind: LoaderKind, minecraft: &str, loader: &str) -> Result<(String, serde_json::Value)> {
     let id = kind.version_id(loader, minecraft);
     let url = format!(
         "{}/versions/loader/{}/{}/profile/json",
@@ -108,6 +108,12 @@ pub async fn install_profile(core: &Core, kind: LoaderKind, minecraft: &str, loa
         bail!("Profil {} inattendu (il ne s'appuie pas sur {minecraft})", kind.label());
     }
     obj.insert("id".into(), id.clone().into());
+    Ok((id, profile))
+}
+
+/// Saves the loader's profile as `versions/<id>/<id>.json`.
+pub async fn install_profile(core: &Core, kind: LoaderKind, minecraft: &str, loader: &str) -> Result<String> {
+    let (id, profile) = profile(core, kind, minecraft, loader).await?;
     util::write_json(&core.dirs.version_json(&id), &profile)?;
     Ok(id)
 }

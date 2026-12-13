@@ -1,0 +1,166 @@
+# français	English	español	Deutsch	italiano	português (i18n.rs). Each {} is a value, kept in every column.
+Joué {} · {} de jeu	Played {} · {} of play	Jugado {} · {} de juego	Gespielt {} · {} Spielzeit	Giocato {} · {} di gioco	Jogado {} · {} de jogo
+Dernière partie {}	Last game {}	Última partida {}	Letztes Spiel {}	Ultima partita {}	Última partida {}
+Tu n'as pas encore joué	You haven't played yet	Aún no has jugado	Du hast noch nicht gespielt	Non hai ancora giocato	Ainda não jogaste
+PRÊT À JOUER	READY TO PLAY	LISTO PARA JUGAR	BEREIT ZUM SPIELEN	PRONTO PER GIOCARE	PRONTO PARA JOGAR
+▶  JOUER	▶  PLAY	▶  JUGAR	▶  SPIELEN	▶  GIOCA	▶  JOGAR
+Rust natif · sans JVM	Native Rust · no JVM	Rust nativo · sin JVM	Natives Rust · ohne JVM	Rust nativo · senza JVM	Rust nativo · sem JVM
+Qualité : {}	Quality: {}	Calidad: {}	Qualität: {}	Qualità: {}	Qualidade: {}
+Nouveautés de la {}	What's new in {}	Novedades de la {}	Neu in {}	Novità della {}	Novidades da {}
+Voir toutes les nouveautés	See all the news	Ver todas las novedades	Alle Neuigkeiten ansehen	Vedi tutte le novità	Ver todas as novidades
+Accès rapide	Quick access	Acceso rápido	Schnellzugriff	Accesso rapido	Acesso rápido
+Toutes les instances	All instances	Todas las instancias	Alle Instanzen	Tutte le istanze	Todas as instâncias
+26.3 · Rust natif	26.3 · native Rust	26.3 · Rust nativo	26.3 · natives Rust	26.3 · Rust nativo	26.3 · Rust nativo
+Jouer	Play	Jugar	Spielen	Gioca	Jogar
+Tes serveurs	Your servers	Tus servidores	Deine Server	I tuoi server	Os teus servidores
+Gérer	Manage	Gestionar	Verwalten	Gestisci	Gerir
+Ajoute un serveur dans la page Serveurs.	Add a server in the Servers page.	Añade un servidor en la página Servidores.	Füge auf der Seite Server einen Server hinzu.	Aggiungi un server nella pagina Server.	Adiciona um servidor na página Servidores.
+{}/{} joueurs · {} ms	{}/{} players · {} ms	{}/{} jugadores · {} ms	{}/{} Spieler · {} ms	{}/{} giocatori · {} ms	{}/{} jogadores · {} ms
+Hors ligne	Offline	Sin conexión	Offline	Offline	Offline
+Vérification…	Checking…	Comprobando…	Wird geprüft…	Verifica…	A verificar…
+Ton instance sur la Switch : ses mondes, réglages et captures restent sur la carte SD.	Your instance on the Switch: its worlds, settings and screenshots stay on the SD card.	Tu instancia en la Switch: sus mundos, ajustes y capturas se quedan en la tarjeta SD.	Deine Instanz auf der Switch: Welten, Einstellungen und Screenshots bleiben auf der SD-Karte.	La tua istanza sulla Switch: mondi, impostazioni e screenshot restano sulla scheda SD.	A tua instância na Switch: os mundos, definições e capturas ficam no cartão SD.
+Paramètres	Settings	Ajustes	Einstellungen	Impostazioni	Definições
+Qualité de l'image	Picture quality	Calidad de imagen	Bildqualität	Qualità dell'immagine	Qualidade da imagem
+Un monde se lance aussi depuis Captures et mondes, un serveur depuis Serveurs.	A world also starts from Screenshots and worlds, a server from Servers.	Un mundo también se inicia desde Capturas y mundos, un servidor desde Servidores.	Eine Welt startet auch unter Screenshots und Welten, ein Server unter Server.	Un mondo si avvia anche da Screenshot e mondi, un server da Server.	Um mundo também começa em Capturas e mundos, um servidor em Servidores.
+Serveurs	Servers	Servidores	Server	Server	Servidores
+État, joueurs et latence tels que le serveur les annonce.	Status, players and latency as the server announces them.	Estado, jugadores y latencia tal como los anuncia el servidor.	Status, Spieler und Latenz, wie der Server sie meldet.	Stato, giocatori e latenza come li annuncia il server.	Estado, jogadores e latência tal como o servidor os anuncia.
+Ajouter un serveur	Add a server	Añadir un servidor	Server hinzufügen	Aggiungi un server	Adicionar um servidor
+Aucun serveur enregistré.	No saved server.	Ningún servidor guardado.	Kein gespeicherter Server.	Nessun server salvato.	Nenhum servidor guardado.
+Ajoute un serveur avec son adresse, ou rejoins-en un dans le jeu (Multijoueur) : il apparaît ici.	Add a server with its address, or join one in the game (Multiplayer): it shows up here.	Añade un servidor con su dirección, o únete a uno en el juego (Multijugador): aparecerá aquí.	Füge einen Server mit seiner Adresse hinzu oder tritt einem im Spiel bei (Mehrspieler): Er erscheint hier.	Aggiungi un server con il suo indirizzo, o entra in uno nel gioco (Multigiocatore): compare qui.	Adiciona um servidor com o endereço, ou entra num no jogo (Multijogador): aparece aqui.
+Retirer	Remove	Quitar	Entfernen	Rimuovi	Remover
+Retirer « {} » ?	Remove “{}”?	¿Quitar «{}»?	„{}“ entfernen?	Rimuovere «{}»?	Remover «{}»?
+Il sort de ta liste de serveurs (servers.dat). Tu pourras l'ajouter de nouveau.	It leaves your server list (servers.dat). You can add it again.	Sale de tu lista de servidores (servers.dat). Podrás volver a añadirlo.	Er wird aus deiner Serverliste (servers.dat) entfernt. Du kannst ihn wieder hinzufügen.	Esce dalla tua lista di server (servers.dat). Potrai aggiungerlo di nuovo.	Sai da tua lista de servidores (servers.dat). Podes voltar a adicioná-lo.
+Avec ta session Microsoft : serveurs en ligne, serveurs sans compte et réseau local.	With your Microsoft session: online servers, servers without an account and LAN.	Con tu sesión de Microsoft: servidores en línea, servidores sin cuenta y red local.	Mit deiner Microsoft-Sitzung: Online-Server, Server ohne Konto und LAN.	Con la tua sessione Microsoft: server online, server senza account e rete locale.	Com a tua sessão Microsoft: servidores online, servidores sem conta e rede local.
+Hors ligne : serveurs sans compte et réseau local. Pour les serveurs en ligne, reçois ta session du PC (page Comptes).	Offline: servers without an account and LAN. For online servers, receive your session from the PC (Accounts page).	Sin conexión: servidores sin cuenta y red local. Para los servidores en línea, recibe tu sesión del PC (página Cuentas).	Offline: Server ohne Konto und LAN. Für Online-Server empfange deine Sitzung vom PC (Seite Konten).	Offline: server senza account e rete locale. Per i server online, ricevi la tua sessione dal PC (pagina Account).	Offline: servidores sem conta e rede local. Para servidores online, recebe a tua sessão do PC (página Contas).
+Adresse du serveur	Server address	Dirección del servidor	Serveradresse	Indirizzo del server	Endereço do servidor
+exemple.fr ou 192.168.1.1:25565	example.com or 192.168.1.1:25565	ejemplo.es o 192.168.1.1:25565	beispiel.de oder 192.168.1.1:25565	esempio.it o 192.168.1.1:25565	exemplo.pt ou 192.168.1.1:25565
+« {} » n'est pas une adresse de serveur.	“{}” is not a server address.	«{}» no es una dirección de servidor.	„{}“ ist keine Serveradresse.	«{}» non è un indirizzo di server.	«{}» não é um endereço de servidor.
+Nom du serveur	Server name	Nombre del servidor	Servername	Nome del server	Nome do servidor
+Serveur Minecraft	Minecraft server	Servidor de Minecraft	Minecraft-Server	Server Minecraft	Servidor Minecraft
+« {} » ajouté à tes serveurs.	“{}” added to your servers.	«{}» añadido a tus servidores.	„{}“ zu deinen Servern hinzugefügt.	«{}» aggiunto ai tuoi server.	«{}» adicionado aos teus servidores.
+Serveur non ajouté : {}	Server not added: {}	Servidor no añadido: {}	Server nicht hinzugefügt: {}	Server non aggiunto: {}	Servidor não adicionado: {}
+Captures et mondes	Screenshots and worlds	Capturas y mundos	Screenshots und Welten	Screenshot e mondi	Capturas e mundos
+Mondes et captures d'écran de ton instance, sur la carte SD.	Worlds and screenshots of your instance, on the SD card.	Mundos y capturas de pantalla de tu instancia, en la tarjeta SD.	Welten und Screenshots deiner Instanz, auf der SD-Karte.	Mondi e screenshot della tua istanza, sulla scheda SD.	Mundos e capturas de ecrã da tua instância, no cartão SD.
+Échanger avec le PC	Exchange with the PC	Intercambiar con el PC	Mit dem PC austauschen	Scambia con il PC	Trocar com o PC
+Recevoir des mondes et des packs de ressources du PC, ou lui envoyer tes mondes.	Receive worlds and resource packs from the PC, or send it your worlds.	Recibir mundos y paquetes de recursos del PC, o enviarle tus mundos.	Welten und Ressourcenpakete vom PC empfangen oder ihm deine Welten senden.	Ricevi mondi e pacchetti di risorse dal PC, o inviagli i tuoi mondi.	Receber mundos e pacotes de recursos do PC, ou enviar-lhe os teus mundos.
+Mondes ({})	Worlds ({})	Mundos ({})	Welten ({})	Mondi ({})	Mundos ({})
+Captures ({})	Screenshots ({})	Capturas ({})	Screenshots ({})	Screenshot ({})	Capturas ({})
+Aucun monde pour l'instant.	No world yet.	Aún no hay mundos.	Noch keine Welt.	Ancora nessun mondo.	Ainda nenhum mundo.
+Crée ton premier monde dans le jeu : JOUER, puis Solo. Il apparaîtra ici.	Create your first world in the game: PLAY, then Singleplayer. It will show up here.	Crea tu primer mundo en el juego: JUGAR, luego Un jugador. Aparecerá aquí.	Erstelle deine erste Welt im Spiel: SPIELEN, dann Einzelspieler. Sie erscheint hier.	Crea il tuo primo mondo nel gioco: GIOCA, poi Giocatore singolo. Comparirà qui.	Cria o teu primeiro mundo no jogo: JOGAR, depois Um jogador. Vai aparecer aqui.
+Joué {}	Played {}	Jugado {}	Gespielt {}	Giocato {}	Jogado {}
+Monde	World	Mundo	Welt	Mondo	Mundo
+Aucune capture d'écran.	No screenshot.	Ninguna captura de pantalla.	Kein Screenshot.	Nessuno screenshot.	Nenhuma captura de ecrã.
+Les captures prises dans le jeu apparaissent ici.	Screenshots taken in the game show up here.	Las capturas hechas en el juego aparecen aquí.	Im Spiel aufgenommene Screenshots erscheinen hier.	Gli screenshot fatti nel gioco compaiono qui.	As capturas feitas no jogo aparecem aqui.
+Comptes	Accounts	Cuentas	Konten	Account	Contas
+Le compte avec lequel tu joues sur la Switch : Microsoft (en ligne) ou hors ligne.	The account you play with on the Switch: Microsoft (online) or offline.	La cuenta con la que juegas en la Switch: Microsoft (en línea) o sin conexión.	Das Konto, mit dem du auf der Switch spielst: Microsoft (online) oder offline.	L'account con cui giochi sulla Switch: Microsoft (online) o offline.	A conta com que jogas na Switch: Microsoft (online) ou offline.
+En ligne · session du PC, valable encore {} h environ	Online · session from the PC, valid for about {} h more	En línea · sesión del PC, válida unas {} h más	Online · Sitzung vom PC, noch etwa {} h gültig	Online · sessione dal PC, valida ancora circa {} h	Online · sessão do PC, válida mais cerca de {} h
+Solo, réseau local et serveurs sans compte	Singleplayer, LAN and servers without an account	Un jugador, red local y servidores sin cuenta	Einzelspieler, LAN und Server ohne Konto	Giocatore singolo, rete locale e server senza account	Um jogador, rede local e servidores sem conta
+En ligne : compte Microsoft	Online: Microsoft account	En línea: cuenta de Microsoft	Online: Microsoft-Konto	Online: account Microsoft	Online: conta Microsoft
+encore {} h environ	about {} h left	quedan unas {} h	noch etwa {} h	ancora circa {} h	faltam cerca de {} h
+Utilisé pour jouer	Used to play	Usada para jugar	Wird zum Spielen genutzt	Usato per giocare	Usada para jogar
+Jouer avec ce compte	Play with this account	Jugar con esta cuenta	Mit diesem Konto spielen	Gioca con questo account	Jogar com esta conta
+Se déconnecter	Sign out	Cerrar sesión	Abmelden	Esci	Terminar sessão
+Se déconnecter du compte Microsoft ?	Sign out of the Microsoft account?	¿Cerrar sesión en la cuenta de Microsoft?	Vom Microsoft-Konto abmelden?	Uscire dall'account Microsoft?	Terminar sessão da conta Microsoft?
+La session est effacée de la Switch, avec ta tête de skin. Tu joues hors ligne jusqu'à la prochaine session envoyée par le PC.	The session is erased from the Switch, with your skin's head. You play offline until the PC sends the next session.	La sesión se borra de la Switch, con la cabeza de tu skin. Juegas sin conexión hasta la próxima sesión enviada por el PC.	Die Sitzung wird mit deinem Skin-Kopf von der Switch gelöscht. Du spielst offline bis zur nächsten Sitzung vom PC.	La sessione viene cancellata dalla Switch, con la testa della tua skin. Giochi offline fino alla prossima sessione inviata dal PC.	A sessão é apagada da Switch, com a cabeça da tua skin. Jogas offline até à próxima sessão enviada pelo PC.
+Aucun compte Microsoft sur la Switch.	No Microsoft account on the Switch.	Ninguna cuenta de Microsoft en la Switch.	Kein Microsoft-Konto auf der Switch.	Nessun account Microsoft sulla Switch.	Nenhuma conta Microsoft na Switch.
+En attente de la session du PC…	Waiting for the PC's session…	Esperando la sesión del PC…	Warte auf die Sitzung vom PC…	In attesa della sessione dal PC…	À espera da sessão do PC…
+Sur le PC : YOUlauncher > Comptes > Nintendo Switch > « Envoyer à la Switch ». Entre :	On the PC: YOUlauncher > Accounts > Nintendo Switch > “Send to the Switch”. Enter:	En el PC: YOUlauncher > Cuentas > Nintendo Switch > «Enviar a la Switch». Introduce:	Am PC: YOUlauncher > Konten > Nintendo Switch > „An die Switch senden“. Gib ein:	Sul PC: YOUlauncher > Account > Nintendo Switch > «Invia alla Switch». Inserisci:	No PC: YOUlauncher > Contas > Nintendo Switch > «Enviar para a Switch». Introduz:
+Adresse : {}	Address: {}	Dirección: {}	Adresse: {}	Indirizzo: {}	Endereço: {}
+Code : {}	Code: {}	Código: {}	Code: {}	Codice: {}	Código: {}
+Annuler	Cancel	Cancelar	Abbrechen	Annulla	Cancelar
+Mettre à jour la session	Update the session	Actualizar la sesión	Sitzung aktualisieren	Aggiorna la sessione	Atualizar a sessão
+Recevoir la session du PC	Receive the session from the PC	Recibir la sesión del PC	Sitzung vom PC empfangen	Ricevi la sessione dal PC	Receber a sessão do PC
+Hors ligne : sans compte	Offline: no account	Sin conexión: sin cuenta	Offline: ohne Konto	Offline: senza account	Offline: sem conta
+Pour le solo, le réseau local et les serveurs sans compte. Le compte Microsoft reste gardé.	For singleplayer, LAN and servers without an account. The Microsoft account stays saved.	Para un jugador, la red local y los servidores sin cuenta. La cuenta de Microsoft se conserva.	Für Einzelspieler, LAN und Server ohne Konto. Das Microsoft-Konto bleibt gespeichert.	Per il giocatore singolo, la rete locale e i server senza account. L'account Microsoft resta salvato.	Para um jogador, rede local e servidores sem conta. A conta Microsoft fica guardada.
+Changer le pseudo	Change the name	Cambiar el nombre	Namen ändern	Cambia il nome	Mudar o nome
+Jouer hors ligne	Play offline	Jugar sin conexión	Offline spielen	Gioca offline	Jogar offline
+Ton pseudo	Your name	Tu nombre	Dein Name	Il tuo nome	O teu nome
+3 à 16 lettres, chiffres ou _	3 to 16 letters, digits or _	De 3 a 16 letras, números o _	3 bis 16 Buchstaben, Ziffern oder _	Da 3 a 16 lettere, cifre o _	3 a 16 letras, algarismos ou _
+Un pseudo : 3 à 16 lettres sans accent, chiffres ou _.	A name: 3 to 16 letters without accents, digits or _.	Un nombre: de 3 a 16 letras sin tilde, números o _.	Ein Name: 3 bis 16 Buchstaben ohne Akzent, Ziffern oder _.	Un nome: da 3 a 16 lettere senza accenti, cifre o _.	Um nome: 3 a 16 letras sem acentos, algarismos ou _.
+Tu joues hors ligne sous le nom {}.	You play offline as {}.	Juegas sin conexión como {}.	Du spielst offline als {}.	Giochi offline come {}.	Jogas offline como {}.
+Pseudo non enregistré : {}	Name not saved: {}	Nombre no guardado: {}	Name nicht gespeichert: {}	Nome non salvato: {}	Nome não guardado: {}
+Réglages du launcher et du jeu sur la Switch.	Settings of the launcher and the game on the Switch.	Ajustes del launcher y del juego en la Switch.	Einstellungen des Launchers und des Spiels auf der Switch.	Impostazioni del launcher e del gioco sulla Switch.	Definições do launcher e do jogo na Switch.
+Thème	Theme	Tema	Design	Tema	Tema
+Le jeu la lit à son lancement. Distance de vue, son et commandes : dans les options du jeu.	The game reads it when it starts. View distance, sound and controls: in the game's options.	El juego la lee al iniciarse. Distancia de visión, sonido y controles: en las opciones del juego.	Das Spiel liest sie beim Start. Sichtweite, Ton und Steuerung: in den Optionen des Spiels.	Il gioco la legge all'avvio. Distanza visiva, audio e comandi: nelle opzioni del gioco.	O jogo lê-a ao iniciar. Distância de visão, som e controlos: nas opções do jogo.
+Moteur Rust	Rust engine	Motor Rust	Rust-Engine	Motore Rust	Motor Rust
+Horizon, Minecraft 26.3 réécrit en Rust (gitlab.com/horizon-rust/horizon), version du 09/12/2026.	Horizon, Minecraft 26.3 rewritten in Rust (gitlab.com/horizon-rust/horizon), version of 09/12/2026.	Horizon, Minecraft 26.3 reescrito en Rust (gitlab.com/horizon-rust/horizon), versión del 09/12/2026.	Horizon, Minecraft 26.3 in Rust neu geschrieben (gitlab.com/horizon-rust/horizon), Version vom 09.12.2026.	Horizon, Minecraft 26.3 riscritto in Rust (gitlab.com/horizon-rust/horizon), versione del 09/12/2026.	Horizon, Minecraft 26.3 reescrito em Rust (gitlab.com/horizon-rust/horizon), versão de 09/12/2026.
+Tes mondes, serveurs et réglages restent dans sdmc:/switch/YOUlauncher/game à chaque mise à jour.	Your worlds, servers and settings stay in sdmc:/switch/YOUlauncher/game at every update.	Tus mundos, servidores y ajustes se quedan en sdmc:/switch/YOUlauncher/game en cada actualización.	Deine Welten, Server und Einstellungen bleiben bei jedem Update in sdmc:/switch/YOUlauncher/game.	I tuoi mondi, server e impostazioni restano in sdmc:/switch/YOUlauncher/game a ogni aggiornamento.	Os teus mundos, servidores e definições ficam em sdmc:/switch/YOUlauncher/game em cada atualização.
+YOUlauncher pour Nintendo Switch, {}.	YOUlauncher for Nintendo Switch, {}.	YOUlauncher para Nintendo Switch, {}.	YOUlauncher für Nintendo Switch, {}.	YOUlauncher per Nintendo Switch, {}.	YOUlauncher para Nintendo Switch, {}.
+Voir les nouveautés	See what's new	Ver las novedades	Neuigkeiten ansehen	Vedi le novità	Ver as novidades
+Quitter YOUlauncher	Quit YOUlauncher	Salir de YOUlauncher	YOUlauncher beenden	Esci da YOUlauncher	Sair do YOUlauncher
+Quitter YOUlauncher ?	Quit YOUlauncher?	¿Salir de YOUlauncher?	YOUlauncher beenden?	Uscire da YOUlauncher?	Sair do YOUlauncher?
+Tu reviens au menu HOME de la console.	You go back to the console's HOME menu.	Vuelves al menú HOME de la consola.	Du kehrst zum HOME-Menü der Konsole zurück.	Torni al menu HOME della console.	Voltas ao menu HOME da consola.
+Quitter	Quit	Salir	Beenden	Esci	Sair
+À jour.	Up to date.	Actualizado.	Aktuell.	Aggiornato.	Atualizado.
+Mise à jour impossible : {}	Update failed: {}	No se pudo actualizar: {}	Update fehlgeschlagen: {}	Aggiornamento non riuscito: {}	Falha na atualização: {}
+Chercher une mise à jour	Check for an update	Buscar una actualización	Nach Update suchen	Cerca un aggiornamento	Procurar uma atualização
+Recherche sur GitHub…	Checking GitHub…	Buscando en GitHub…	Suche auf GitHub…	Ricerca su GitHub…	A procurar no GitHub…
+Mettre à jour vers la {}	Update to {}	Actualizar a la {}	Auf {} aktualisieren	Aggiorna alla {}	Atualizar para a {}
+✓ {} installée : quitte et relance YOUlauncher.	✓ {} installed: quit and restart YOUlauncher.	✓ {} instalada: sal y vuelve a abrir YOUlauncher.	✓ {} installiert: YOUlauncher beenden und neu starten.	✓ {} installata: esci e riavvia YOUlauncher.	✓ {} instalada: sai e volta a abrir o YOUlauncher.
+Nouveautés de YOUlauncher Switch, {}	What's new in YOUlauncher Switch, {}	Novedades de YOUlauncher Switch, {}	Neu in YOUlauncher Switch, {}	Novità di YOUlauncher Switch, {}	Novidades do YOUlauncher Switch, {}
+Tes mondes, serveurs et réglages sont gardés.	Your worlds, servers and settings are kept.	Tus mundos, servidores y ajustes se conservan.	Deine Welten, Server und Einstellungen bleiben erhalten.	I tuoi mondi, server e impostazioni sono conservati.	Os teus mundos, servidores e definições são mantidos.
+Fermer	Close	Cerrar	Schließen	Chiudi	Fechar
+Le jeu se lance…	The game is starting…	El juego se está iniciando…	Das Spiel startet…	Il gioco si avvia…	O jogo está a iniciar…
+{} · moteur Rust	{} · Rust engine	{} · motor Rust	{} · Rust-Engine	{} · motore Rust	{} · motor Rust
+Chargement des ressources · {} s	Loading resources · {} s	Cargando recursos · {} s	Ressourcen werden geladen · {} s	Caricamento risorse · {} s	A carregar recursos · {} s
+Le premier chargement prend environ une minute.	The first load takes about a minute.	La primera carga tarda alrededor de un minuto.	Das erste Laden dauert etwa eine Minute.	Il primo caricamento richiede circa un minuto.	O primeiro carregamento demora cerca de um minuto.
+Bienvenue sur YOUlauncher	Welcome to YOUlauncher	Bienvenido a YOUlauncher	Willkommen bei YOUlauncher	Benvenuto su YOUlauncher	Bem-vindo ao YOUlauncher
+Premier lancement sur la Switch · étape {} / {}	First start on the Switch · step {} / {}	Primer inicio en la Switch · paso {} / {}	Erster Start auf der Switch · Schritt {} / {}	Primo avvio sulla Switch · passo {} / {}	Primeiro arranque na Switch · passo {} / {}
+Clair ou sombre ? Tu pourras changer dans Paramètres.	Light or dark? You can change it in Settings.	¿Claro u oscuro? Podrás cambiarlo en Ajustes.	Hell oder dunkel? Du kannst es in den Einstellungen ändern.	Chiaro o scuro? Potrai cambiarlo nelle Impostazioni.	Claro ou escuro? Podes mudar nas Definições.
+Plus jolie ou plus fluide : le jeu la lit à son lancement.	Prettier or smoother: the game reads it when it starts.	Más bonita o más fluida: el juego la lee al iniciarse.	Schöner oder flüssiger: Das Spiel liest sie beim Start.	Più bella o più fluida: il gioco la legge all'avvio.	Mais bonita ou mais fluida: o jogo lê-a ao iniciar.
+C'est prêt	All set	Todo listo	Fertig	Tutto pronto	Está pronto
+Thème :	Theme:	Tema:	Design:	Tema:	Tema:
+clair	light	claro	hell	chiaro	claro
+sombre	dark	oscuro	dunkel	scuro	escuro
+Qualité de l'image :	Picture quality:	Calidad de imagen:	Bildqualität:	Qualità dell'immagine:	Qualidade da imagem:
+Minecraft Java Edition :	Minecraft Java Edition:	Minecraft Java Edition:	Minecraft Java Edition:	Minecraft Java Edition:	Minecraft Java Edition:
+✓ vérifié ({})	✓ verified ({})	✓ verificado ({})	✓ geprüft ({})	✓ verificato ({})	✓ verificado ({})
+pas encore vérifié	not verified yet	aún no verificado	noch nicht geprüft	non ancora verificato	ainda não verificado
+Tout reste modifiable dans Paramètres.	Everything can still be changed in Settings.	Todo se puede cambiar en Ajustes.	Alles lässt sich in den Einstellungen ändern.	Tutto resta modificabile nelle Impostazioni.	Tudo pode ser mudado nas Definições.
+Précédent	Back	Anterior	Zurück	Indietro	Anterior
+Commencer	Start	Empezar	Los geht's	Inizia	Começar
+Suivant	Next	Siguiente	Weiter	Avanti	Seguinte
+Plus tard	Later	Más tarde	Später	Più tardi	Mais tarde
+Qualité	Quality	Calidad	Qualität	Qualità	Qualidade
+Minecraft sur ton PC	Minecraft on your PC	Minecraft en tu PC	Minecraft auf deinem PC	Minecraft sul tuo PC	Minecraft no teu PC
+✓ Minecraft Java Edition est sur ton PC	✓ Minecraft Java Edition is on your PC	✓ Minecraft Java Edition está en tu PC	✓ Minecraft Java Edition ist auf deinem PC	✓ Minecraft Java Edition è sul tuo PC	✓ O Minecraft Java Edition está no teu PC
+Profil Minecraft : {}	Minecraft profile: {}	Perfil de Minecraft: {}	Minecraft-Profil: {}	Profilo Minecraft: {}	Perfil Minecraft: {}
+Sur le PC : YOUlauncher > Comptes > Nintendo Switch, puis entre :	On the PC: YOUlauncher > Accounts > Nintendo Switch, then enter:	En el PC: YOUlauncher > Cuentas > Nintendo Switch, luego introduce:	Am PC: YOUlauncher > Konten > Nintendo Switch, dann gib ein:	Sul PC: YOUlauncher > Account > Nintendo Switch, poi inserisci:	No PC: YOUlauncher > Contas > Nintendo Switch, depois introduz:
+En attente du PC…	Waiting for the PC…	Esperando al PC…	Warte auf den PC…	In attesa del PC…	À espera do PC…
+Préparation…	Preparing…	Preparando…	Vorbereitung…	Preparazione…	A preparar…
+Réessayer	Try again	Reintentar	Erneut versuchen	Riprova	Tentar de novo
+La Switch et le PC sur le même Wi-Fi.	The Switch and the PC on the same Wi-Fi.	La Switch y el PC en la misma Wi-Fi.	Switch und PC im selben WLAN.	La Switch e il PC sulla stessa Wi-Fi.	A Switch e o PC na mesma Wi-Fi.
+Mondes et packs de ressources, par le Wi-Fi. La Switch et le PC sur le même réseau.	Worlds and resource packs, over the Wi-Fi. The Switch and the PC on the same network.	Mundos y paquetes de recursos, por Wi-Fi. La Switch y el PC en la misma red.	Welten und Ressourcenpakete über WLAN. Switch und PC im selben Netzwerk.	Mondi e pacchetti di risorse, via Wi-Fi. La Switch e il PC sulla stessa rete.	Mundos e pacotes de recursos, por Wi-Fi. A Switch e o PC na mesma rede.
+« Envoyer des packs… » et « Envoyer un monde… » les mettent ici ; « Récupérer un monde… » enregistre un de tes mondes sur le PC.	“Send packs…” and “Send a world…” put them here; “Get a world…” saves one of your worlds on the PC.	«Enviar paquetes…» y «Enviar un mundo…» los ponen aquí; «Recuperar un mundo…» guarda uno de tus mundos en el PC.	„Pakete senden…“ und „Welt senden…“ legen sie hier ab; „Welt holen…“ speichert eine deiner Welten auf dem PC.	«Invia pacchetti…» e «Invia un mondo…» li mettono qui; «Recupera un mondo…» salva uno dei tuoi mondi sul PC.	«Enviar pacotes…» e «Enviar um mundo…» põem-nos aqui; «Recuperar um mundo…» guarda um dos teus mundos no PC.
+Capture {} sur {}{}	Screenshot {} of {}{}	Captura {} de {}{}	Screenshot {} von {}{}	Screenshot {} di {}{}	Captura {} de {}{}
+Retour	Back	Volver	Zurück	Indietro	Voltar
+Le jeu n'a pas pu démarrer.	The game couldn't start.	El juego no pudo iniciarse.	Das Spiel konnte nicht starten.	Il gioco non è riuscito ad avviarsi.	O jogo não conseguiu iniciar.
+Nouvelle {} disponible : Paramètres > Mettre à jour.	New {} available: Settings > Update.	Nueva {} disponible: Ajustes > Actualizar.	Neue {} verfügbar: Einstellungen > Aktualisieren.	Nuova {} disponibile: Impostazioni > Aggiorna.	Nova {} disponível: Definições > Atualizar.
+Échange impossible : {}	Exchange failed: {}	Intercambio imposible: {}	Austausch fehlgeschlagen: {}	Scambio non riuscito: {}	Troca impossível: {}
+La Switch n'est pas connectée au Wi-Fi.	The Switch is not connected to the Wi-Fi.	La Switch no está conectada a la Wi-Fi.	Die Switch ist nicht mit dem WLAN verbunden.	La Switch non è connessa alla Wi-Fi.	A Switch não está ligada à Wi-Fi.
+Qualité non changée : {}	Quality not changed: {}	Calidad no cambiada: {}	Qualität nicht geändert: {}	Qualità non cambiata: {}	Qualidade não alterada: {}
+« {} » est retiré de tes serveurs.	“{}” is removed from your servers.	«{}» se ha quitado de tus servidores.	„{}“ wurde aus deinen Servern entfernt.	«{}» è stato rimosso dai tuoi server.	«{}» foi removido dos teus servidores.
+Serveur non retiré : {}	Server not removed: {}	Servidor no quitado: {}	Server nicht entfernt: {}	Server non rimosso: {}	Servidor não removido: {}
+Session oubliée : le compte Microsoft est déconnecté de la Switch.	Session forgotten: the Microsoft account is signed out of the Switch.	Sesión olvidada: la cuenta de Microsoft se ha desconectado de la Switch.	Sitzung vergessen: Das Microsoft-Konto ist von der Switch abgemeldet.	Sessione dimenticata: l'account Microsoft è disconnesso dalla Switch.	Sessão esquecida: a conta Microsoft saiu da Switch.
+Session de {} reçue : serveurs en ligne ouverts.	Session of {} received: online servers open.	Sesión de {} recibida: servidores en línea abiertos.	Sitzung von {} empfangen: Online-Server offen.	Sessione di {} ricevuta: server online aperti.	Sessão de {} recebida: servidores online abertos.
+Compte Microsoft {} sur la Switch.	Microsoft account {} on the Switch.	Cuenta de Microsoft {} en la Switch.	Microsoft-Konto {} auf der Switch.	Account Microsoft {} sulla Switch.	Conta Microsoft {} na Switch.
+Minecraft Java Edition vérifié sur ton PC.	Minecraft Java Edition verified on your PC.	Minecraft Java Edition verificado en tu PC.	Minecraft Java Edition auf deinem PC geprüft.	Minecraft Java Edition verificato sul tuo PC.	Minecraft Java Edition verificado no teu PC.
+Refusé : {}.	Refused: {}.	Rechazado: {}.	Abgelehnt: {}.	Rifiutato: {}.	Recusado: {}.
+Trop de codes faux : réessaie.	Too many wrong codes: try again.	Demasiados códigos erróneos: inténtalo de nuevo.	Zu viele falsche Codes: Versuch es erneut.	Troppi codici errati: riprova.	Demasiados códigos errados: tenta de novo.
+Accueil	Home	Inicio	Start	Home	Início
+Microsoft	Microsoft	Microsoft	Microsoft	Microsoft	Microsoft
+Nouveautés	What's new	Novedades	Neuigkeiten	Novità	Novidades
+Tu joues avec le compte Microsoft {}.	You play with the Microsoft account {}.	Juegas con la cuenta de Microsoft {}.	Du spielst mit dem Microsoft-Konto {}.	Giochi con l'account Microsoft {}.	Jogas com a conta Microsoft {}.
+Fluide	Smooth	Fluida	Flüssig	Fluida	Fluida
+Équilibré	Balanced	Equilibrada	Ausgewogen	Bilanciata	Equilibrada
+Image nette	Sharp picture	Imagen nítida	Scharfes Bild	Immagine nitida	Imagem nítida
+Le plus d'images/s : l'image devient moins nette dans les scènes chargées.	The most frames/s: the picture gets less sharp in busy scenes.	Más imágenes/s: la imagen es menos nítida en escenas cargadas.	Die meisten Bilder/s: Das Bild wird in vollen Szenen unschärfer.	Più immagini/s: l'immagine diventa meno nitida nelle scene affollate.	Mais imagens/s: a imagem fica menos nítida em cenas carregadas.
+Image nette et bords lissés, de 40 à 60 images/s selon la scène.	Sharp picture and smooth edges, 40 to 60 frames/s depending on the scene.	Imagen nítida y bordes suavizados, de 40 a 60 imágenes/s según la escena.	Scharfes Bild und geglättete Kanten, 40 bis 60 Bilder/s je nach Szene.	Immagine nitida e bordi smussati, da 40 a 60 immagini/s secondo la scena.	Imagem nítida e bordas suavizadas, 40 a 60 imagens/s conforme a cena.
+1080p sur la TV, menus plus fins, vue plus loin : le plus beau, environ 30 images/s.	1080p on the TV, finer menus, farther view: the prettiest, about 30 frames/s.	1080p en la TV, menús más finos, vista más lejana: lo más bonito, unas 30 imágenes/s.	1080p am Fernseher, feinere Menüs, weitere Sicht: am schönsten, etwa 30 Bilder/s.	1080p sulla TV, menu più fini, vista più lontana: il più bello, circa 30 immagini/s.	1080p na TV, menus mais finos, vista mais longe: o mais bonito, cerca de 30 imagens/s.
+jamais	never	nunca	nie	mai	nunca
+à l'instant	just now	ahora mismo	gerade eben	proprio ora	agora mesmo
+il y a {} min	{} min ago	hace {} min	vor {} Min.	{} min fa	há {} min
+il y a {} h	{} h ago	hace {} h	vor {} Std.	{} h fa	há {} h
+il y a {} j	{} days ago	hace {} días	vor {} Tagen	{} giorni fa	há {} dias
+version {}	version {}	versión {}	Version {}	versione {}	versão {}
+build {}	build {}	build {}	Build {}	build {}	build {}

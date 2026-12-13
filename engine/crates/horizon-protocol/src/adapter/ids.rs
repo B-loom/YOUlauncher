@@ -163,6 +163,9 @@ pub struct Quirks {
     pub vibration_source_identifier: bool,
     /// Through 1.21.8 these particle types carried no options at all.
     pub simple_spell_particles: bool,
+    /// Through 1.21.8 `entity_data` and `block_entity_data` were a compound naming its type in "id",
+    /// not TypedEntityData (the type's registry id, then the compound).
+    pub untyped_entity_data: bool,
 }
 impl Quirks {
     pub const NONE: Self = Self {
@@ -185,6 +188,7 @@ impl Quirks {
         components_as_json: false,
         vibration_source_identifier: false,
         simple_spell_particles: false,
+        untyped_entity_data: false,
     };
 }
 

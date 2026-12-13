@@ -343,3 +343,39 @@ Fermer	Close
 Actualiser	Refresh
 Mondes	Worlds
 Captures	Screenshots
+Nouveautés de YOUlauncher	What's new in YOUlauncher
+Tes instances, mondes, serveurs et réglages sont gardés.	Your instances, worlds, servers and settings are kept.
+Nintendo Switch	Nintendo Switch
+Joue sur les serveurs en ligne depuis la Switch avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis sur la Switch ouvre Compte > Recevoir la session du PC et entre ici l'adresse et le code affichés.	Play online servers from the Switch with your account: start “YOUlauncher Rust 26.3” once from the official launcher (YOUlauncher keeps its session, valid for about 24 h), then on the Switch open Compte > Recevoir la session du PC and enter here the address and code it shows.
+Session de	Session of
+encore	for
+Session expirée : relance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel.	Session expired: start “YOUlauncher Rust 26.3” once more from the official launcher.
+Aucune session : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel.	No session: start “YOUlauncher Rust 26.3” once from the official launcher.
+Adresse	Address
+Code	Code
+Envoyer à la Switch	Send to the Switch
+Session envoyée à la Switch : serveurs en ligne ouverts pour	Session sent to the Switch: online servers open for
+Avant d'aller en ligne avec la Switch, bloque les serveurs de Nintendo sur ton emuMMC (fichier hosts d'Atmosphère ou 90DNS) : sinon ta console risque un bannissement.	Before going online with the Switch, block Nintendo's servers on your emuMMC (Atmosphère's hosts file or 90DNS): otherwise your console risks a ban.
+Au premier lancement, la Switch vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.	At its first start, the Switch also checks that Minecraft Java Edition is on this PC: same address, same code.
+Minecraft Java Edition n'est pas sur ce PC : installe-le, connecte ton compte au launcher officiel et lance le jeu une fois.	Minecraft Java Edition isn't on this PC: install it, sign in to the official launcher and start the game once.
+Minecraft vérifié sur la Switch.	Minecraft verified on the Switch.
+Packs de ressources et mondes : sur la Switch, ouvre Captures et mondes > Échanger avec le PC, et entre l'adresse et le code affichés.	Resource packs and worlds: on the Switch, open Captures et mondes > Échanger avec le PC, and enter the address and code shown.
+Envoyer des packs…	Send packs…
+Pack de ressources (.zip)	Resource pack (.zip)
+Envoyer un monde…	Send a world…
+Le dossier d'un monde (celui qui contient level.dat).	A world's folder (the one holding level.dat).
+Dossier du monde à envoyer	World folder to send
+Récupérer un monde…	Get a world…
+Aucun monde sur la Switch.	No world on the Switch.
+Mondes de la Switch : choisis-en un, puis le dossier du PC où l'enregistrer.	The Switch's worlds: pick one, then the PC folder to save it in.
+Enregistrer sur le PC…	Save on the PC…
+Où enregistrer le monde	Where to save the world
+Monde enregistré :	World saved:
+Fermer la liste	Close the list
+Packs de ressources et mondes : sur la Switch, ouvre Captures et mondes > Échanger avec le PC (ou, dans le jeu, le dossier des packs), et entre l'adresse et le code affichés.	Resource packs and worlds: on the Switch, open Captures et mondes > Échanger avec le PC (or, in the game, the pack folder), and enter the address and code shown.
+Envoi du pack	Sending the pack
+packs envoyés à la Switch	packs to the Switch
+Dans le jeu, rouvre Options > Packs de ressources pour l'activer.	In the game, reopen Options > Resource Packs to turn it on.
+Envoi du monde	Sending the world
+la Switch prépare le monde…	the Switch is preparing the world…
+Récupération du monde	Getting the world

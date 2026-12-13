@@ -92,26 +92,6 @@ pub async fn launch(core: &Arc<Core>, job: &Job, inst: &Instance, session: Sessi
         core.games.lock().expect("games lock").push(game.clone());
         return Ok(game);
     }
-    if inst.is_rust189() {
-        let game = crate::rust189::launch(core, job, inst, session, opts).await?;
-        core.games.lock().expect("games lock").push(game.clone());
-        return Ok(game);
-    }
-    if inst.is_multi() {
-        let game = crate::multi::launch(core, job, inst, session, opts).await?;
-        core.games.lock().expect("games lock").push(game.clone());
-        return Ok(game);
-    }
-    if inst.is_rustcraft() {
-        let game = crate::rustcraft::launch(core, job, inst, session, opts).await?;
-        core.games.lock().expect("games lock").push(game.clone());
-        return Ok(game);
-    }
-    if inst.is_pomme() {
-        let game = crate::pomme::launch(core, job, inst, session, opts).await?;
-        core.games.lock().expect("games lock").push(game.clone());
-        return Ok(game);
-    }
     bail!("{}", JAVA_EDITION_REMOVED);
 }
 

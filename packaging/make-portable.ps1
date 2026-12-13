@@ -1,11 +1,13 @@
 # Builds YOUlauncher in release mode and prepares dist\YOUlauncher-portable-<version>\ :
-# YOUlauncher.exe, youlauncher-189.exe, portable.txt (data stays beside the exe), README and LICENSE, then a zip.
+# YOUlauncher.exe, the official launcher's bridge, the logo, portable.txt (data stays beside the exe), README and LICENSE, then a zip.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 # cargo reports progress on stderr, which Windows PowerShell would turn into errors under 'Stop'.
 $ErrorActionPreference = 'Continue'
+# The paths of this PC (the user's folder, the project's) never go into the programs.
+$env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE=/home --remap-path-prefix=$(Split-Path -Parent $PSScriptRoot)=/youlauncher"
 cargo build --release
 if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué" }
 $ErrorActionPreference = 'Stop'
@@ -19,43 +21,20 @@ if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force $out | Out-Null
 
 Copy-Item "$root\target\release\YOUlauncher.exe" $out
-# The Rust 1.8.9 engine is found next to YOUlauncher.exe.
-Copy-Item "$root\target\release\youlauncher-189.exe" $out
 # The official launcher's "Java" for the "YOUlauncher Rust 26.3" installation (Comptes page).
 Copy-Item "$root\target\release\youlauncher-java-bridge.exe" $out
-# The Rust multiplayer client (engine-multi, packaging\build-multi.ps1) and its licenses.
-if (Test-Path "$root\target\release\youlauncher-multi.exe") {
-    Copy-Item "$root\target\release\youlauncher-multi.exe" $out
-    New-Item -ItemType Directory -Force "$out\licences\leafish" | Out-Null
-    Copy-Item "$root\engine-multi\LICENSE-MIT", "$root\engine-multi\LICENSE-APACHE", "$root\engine-multi\NOTICE-YOULAUNCHER.md" "$out\licences\leafish"
-    # The Rust 1.19.2 solo world server (engine-server, on Valence) and its license.
-    if (Test-Path "$root\target\release\youlauncher-world.exe") {
-        Copy-Item "$root\target\release\youlauncher-world.exe" $out
-        New-Item -ItemType Directory -Force "$out\licences\valence" | Out-Null
-        Copy-Item "$root\engine-server\valence\LICENSE.txt", "$root\engine-server\NOTICE-YOULAUNCHER.md" "$out\licences\valence"
-    }
-} else { Write-Warning "youlauncher-multi.exe absent : lance packaging\build-multi.ps1" }
-# RustCraft (packaging\build-rustcraft.ps1): its folder, which holds its LICENSE. Its license
-# allows sharing a modified build only with its source public (the youlauncher-fixes branch).
-if ($env:YOULAUNCHER_NO_RUSTCRAFT) {
-    # A public release (packaging\release.ps1): RustCraft's licence lets a modified build be shared
-    # only with its source public; players build it themselves (packaging\build-rustcraft.ps1).
-    Write-Host "RustCraft laissé hors de cette version (YOULAUNCHER_NO_RUSTCRAFT)."
-} elseif (Test-Path "$root\target\release\rustcraft\rustcraft.exe") {
-    Copy-Item -Recurse "$root\target\release\rustcraft" "$out\rustcraft"
-    Write-Warning "RustCraft inclus : avant de partager ce zip, publie le code de la branche youlauncher-fixes (licence RustCraft)."
-} else { Write-Warning "RustCraft absent : lance packaging\build-rustcraft.ps1" }
-# The Rust 26.3 engine (packaging\build-engine.ps1's output), already installed in the portable data
-# folder, so the Rust 26.3 engine is there on the first start.
+# The logo, for the installer's shortcuts.
+Copy-Item "$root\assets\icons\youlauncher.ico" $out
+# The Rust 26.3 engine (packaging\build-engine.ps1's output) in engine\ beside the exe: YOUlauncher
+# installs it into its data folder at start (horizon::install_bundled) and moves the Rust 26.3
+# instances of an older engine to it, then removes this copy.
 $work = if ($env:YOULAUNCHER_ENGINE_WORK) { $env:YOULAUNCHER_ENGINE_WORK } else { 'D:\Projet\Minecraft\horizon-build' }
-$engine = Get-ChildItem (Join-Path $work 'dist') -Directory -Filter 'youlauncher-engine-*' -ErrorAction SilentlyContinue | Select-Object -First 1
+# The newest build: older ones (another commit) stay in dist\ and sort first by name.
+$engine = Get-ChildItem (Join-Path $work 'dist') -Directory -Filter 'youlauncher-engine-*' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($engine) {
-    $builds = Join-Path $out "data\horizon\builds\$($engine.Name)"
-    New-Item -ItemType Directory -Force $builds | Out-Null
-    Copy-Item -Recurse "$($engine.FullName)\*" $builds
-    $commit = (Get-Content (Join-Path $engine.FullName 'horizon-build.json') -Raw | ConvertFrom-Json).commit
-    $meta = [ordered]@{ minecraft = '26.3'; origin = [ordered]@{ kind = 'local'; commit = $commit }; java_major = 25; installed_at = [int][double]::Parse((Get-Date -UFormat %s)) }
-    [IO.File]::WriteAllText((Join-Path $builds 'youlauncher-build.json'), ($meta | ConvertTo-Json))
+    $bundled = Join-Path $out "engine\$($engine.Name)"
+    New-Item -ItemType Directory -Force $bundled | Out-Null
+    Copy-Item -Recurse "$($engine.FullName)\*" $bundled
 } else { Write-Warning "Moteur 26.3 absent : lance packaging\build-engine.ps1" }
 Copy-Item "$root\README.md", "$root\LICENSE", "$root\CHANGELOG.md" $out
 Set-Content -Path (Join-Path $out 'portable.txt') -Value 'Ce fichier active le mode portable : les données de YOUlauncher sont rangées dans le dossier data\ à côté de YOUlauncher.exe.' -Encoding utf8

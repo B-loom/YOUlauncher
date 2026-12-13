@@ -49,6 +49,8 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     });
     ui.add_space(14.0);
     official_card(app, ui);
+    ui.add_space(12.0);
+    switch_card(app, ui);
 }
 
 /// Playing the Rust 26.3 engine with the Microsoft account of the official launcher, which signs
@@ -62,7 +64,7 @@ fn official_card(app: &mut App, ui: &mut egui::Ui) {
         let inst = app.instances.iter().find(|i| i.horizon_build().is_some()).cloned();
         match inst {
             None => {
-                ui.label(RichText::new(crate::i18n::t("Crée d'abord une instance Rust 26.3 (Jouer > Horizon).")).color(theme::WARNING));
+                ui.label(RichText::new(crate::i18n::t("Crée d'abord une instance Rust 26.3 (Jouer > Horizon).")).color(theme::WARNING()));
             }
             Some(inst) => {
                 ui.label(theme::small(format!("Instance utilisée : {}. Ferme le launcher officiel avant de cliquer.", inst.name)));
@@ -83,7 +85,7 @@ fn official_card(app: &mut App, ui: &mut egui::Ui) {
 fn account_row(app: &mut App, ui: &mut egui::Ui, a: &Account, active: bool) {
     let mut frame = theme::card();
     if active {
-        frame = frame.stroke(egui::Stroke::new(1.0_f32, theme::ACCENT.linear_multiply(0.8)));
+        frame = frame.stroke(egui::Stroke::new(1.0_f32, theme::ACCENT().linear_multiply(0.8)));
     }
     frame.show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -94,15 +96,15 @@ fn account_row(app: &mut App, ui: &mut egui::Ui, a: &Account, active: bool) {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(&a.name).font(theme::bold(16.0)));
                     if active {
-                        theme::badge(ui, crate::i18n::t("Actif"), ACCENT2);
+                        theme::badge(ui, crate::i18n::t("Actif"), ACCENT2());
                     }
                 });
                 match a.kind {
                     AccountKind::Microsoft => {
-                        theme::badge(ui, crate::i18n::t("Compte Microsoft authentifié"), theme::SUCCESS);
+                        theme::badge(ui, crate::i18n::t("Compte Microsoft authentifié"), theme::SUCCESS());
                     }
                     AccountKind::Offline => {
-                        theme::badge(ui, crate::i18n::t("Hors ligne : non authentifié"), theme::WARNING)
+                        theme::badge(ui, crate::i18n::t("Hors ligne : non authentifié"), theme::WARNING())
                             .on_hover_text(crate::i18n::t("Pour jouer en solo et sur les serveurs qui autorisent explicitement le mode hors ligne. Ne permet pas de rejoindre les serveurs en ligne."));
                     }
                 }
@@ -112,7 +114,7 @@ fn account_row(app: &mut App, ui: &mut egui::Ui, a: &Account, active: bool) {
                 }
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button(RichText::new(crate::i18n::t("Déconnecter")).color(theme::DANGER)).clicked() {
+                if ui.button(RichText::new(crate::i18n::t("Déconnecter")).color(theme::DANGER())).clicked() {
                     let (uuid, name) = (a.uuid.clone(), a.name.clone());
                     app.ask(
                         format!("Retirer {name} ?"),
@@ -192,7 +194,7 @@ fn microsoft_card(app: &mut App, ui: &mut egui::Ui) {
         ui.label(theme::muted(crate::i18n::t("Connexion officielle : tu valides sur la page de Microsoft, YOUlauncher ne voit jamais ton mot de passe. Les jetons sont gardés dans le gestionnaire d'identifiants de Windows.")));
         ui.add_space(8.0);
         if app.core.settings().client_id().is_none() {
-            ui.label(RichText::new(crate::i18n::t("Identifiant d'application Microsoft requis")).color(theme::WARNING).strong());
+            ui.label(RichText::new(crate::i18n::t("Identifiant d'application Microsoft requis")).color(theme::WARNING()).strong());
             ui.label(theme::small(
                 crate::i18n::t("Mojang n'autorise la connexion qu'aux applications Azure qu'il a approuvées. Crée une application Azure (comptes personnels, flux public activé), demande son approbation à Mojang, puis colle son client ID ici. Guide : docs/microsoft-auth.md."),
             ));
@@ -251,8 +253,8 @@ fn microsoft_card(app: &mut App, ui: &mut egui::Ui) {
                     ui.label(crate::i18n::t("2. Saisis ce code :"));
                     ui.horizontal(|ui| {
                         let (rect, _) = ui.allocate_exact_size(Vec2::new(220.0, 52.0), egui::Sense::hover());
-                        ui.painter().rect_filled(rect, 10.0, theme::FIELD);
-                        ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, &code.user_code, theme::bold(26.0), ACCENT2);
+                        ui.painter().rect_filled(rect, 10.0, theme::FIELD());
+                        ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, &code.user_code, theme::bold(26.0), ACCENT2());
                         if ui.button(crate::i18n::t("Copier le code")).clicked() {
                             ui.ctx().copy_text(code.user_code.clone());
                         }
@@ -355,9 +357,201 @@ fn offline_card(app: &mut App, ui: &mut egui::Ui) {
             }
         });
         if !name.is_empty() && !valid {
-            ui.label(RichText::new(crate::i18n::t("Lettres, chiffres et _ uniquement, 3 à 16 caractères.")).color(theme::WARNING).size(12.5));
+            ui.label(RichText::new(crate::i18n::t("Lettres, chiffres et _ uniquement, 3 à 16 caractères.")).color(theme::WARNING()).size(12.5));
         }
         ui.add_space(4.0);
-        ui.label(RichText::new(crate::i18n::t("Ce profil n'est pas un compte Microsoft et ne contourne aucune authentification.")).size(12.0).color(MUTED));
+        ui.label(RichText::new(crate::i18n::t("Ce profil n'est pas un compte Microsoft et ne contourne aucune authentification.")).size(12.0).color(MUTED()));
     });
+}
+
+/// The Nintendo Switch's online account: the session the official launcher gave the bridge,
+/// sent over the Wi-Fi to the Switch's launcher (Compte > Recevoir la session du PC), which shows
+/// its address and a code (`youlauncher_core::switch`).
+fn switch_card(app: &mut App, ui: &mut egui::Ui) {
+    theme::card().show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.label(theme::section(crate::i18n::t("Nintendo Switch")));
+        ui.label(theme::muted(crate::i18n::t("Joue sur les serveurs en ligne depuis la Switch avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis sur la Switch ouvre Compte > Recevoir la session du PC et entre ici l'adresse et le code affichés.")));
+        ui.label(theme::muted(crate::i18n::t("Au premier lancement, la Switch vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.")));
+        match youlauncher_core::switch::minecraft_proof(&app.core) {
+            Some((versions, profile)) => {
+                ui.label(RichText::new(format!("✓ Minecraft Java Edition · {versions} {} · {profile}", crate::i18n::t("version(s) téléchargée(s)"))).color(theme::SUCCESS()));
+            }
+            None => {
+                ui.label(RichText::new(crate::i18n::t("Minecraft Java Edition n'est pas sur ce PC : installe-le, connecte ton compte au launcher officiel et lance le jeu une fois.")).color(theme::WARNING()));
+            }
+        }
+        ui.add_space(6.0);
+        match youlauncher_core::switch::kept() {
+            Ok(Some(s)) if s.hours_left() > 0 => {
+                ui.label(RichText::new(format!("{} {} · {} {} h", crate::i18n::t("Session de"), s.name, crate::i18n::t("encore"), s.hours_left())).color(theme::SUCCESS()));
+            }
+            Ok(Some(_)) => {
+                ui.label(RichText::new(crate::i18n::t("Session expirée : relance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel.")).color(theme::WARNING()));
+            }
+            Ok(None) => {
+                ui.label(RichText::new(crate::i18n::t("Aucune session : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel.")).color(theme::WARNING()));
+            }
+            Err(e) => {
+                ui.label(RichText::new(format!("{e:#}")).color(theme::WARNING()));
+            }
+        }
+        ui.add_space(6.0);
+        let code_id = ui.id().with("switch-code");
+        let mut code: String = ui.data_mut(|d| d.get_temp(code_id)).unwrap_or_default();
+        // The console's address stays for this session only, never saved: shown in the window
+        // after every start, it said where the player's console is on their network to anyone
+        // watching (a stream, a screenshot). An address saved by an earlier version is forgotten.
+        let address_id = ui.id().with("switch-address");
+        let mut address: String = ui.data_mut(|d| d.get_temp(address_id)).unwrap_or_default();
+        if !app.core.settings().switch_address.is_empty() {
+            if let Err(e) = app.core.update_settings(|s| s.switch_address.clear()) {
+                app.report(crate::i18n::t("Réglages"), &e);
+            }
+        }
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::t("Adresse"));
+            ui.add(egui::TextEdit::singleline(&mut address).hint_text("192.168.1.1").desired_width(150.0));
+            ui.label(crate::i18n::t("Code"));
+            ui.add(egui::TextEdit::singleline(&mut code).hint_text("1234").desired_width(60.0));
+            if ui.button(RichText::new(crate::i18n::t("Envoyer à la Switch")).strong()).clicked() {
+                let (to, with) = (address.trim().to_owned(), code.trim().to_owned());
+                let core = app.core.clone();
+                app.run(
+                    async move {
+                        let skin = match youlauncher_core::switch::player_name(&core) {
+                            Some(name) => youlauncher_core::accounts::public_skin(&core.http, &name).await,
+                            None => None,
+                        };
+                        tokio::task::spawn_blocking(move || youlauncher_core::switch::send(&core, &to, &with, skin)).await
+                    },
+                    |app, r| match r {
+                        Ok(Ok(youlauncher_core::switch::Sent::Session(name))) => app.notify(Level::Success, format!("{} {name}.", crate::i18n::t("Session envoyée à la Switch : serveurs en ligne ouverts pour"))),
+                        Ok(Ok(youlauncher_core::switch::Sent::Minecraft { .. })) => app.notify(Level::Success, crate::i18n::t("Minecraft vérifié sur la Switch.").to_owned()),
+                        Ok(Err(e)) => app.report(crate::i18n::t("Nintendo Switch"), &e),
+                        Err(e) => app.notify(Level::Error, format!("Nintendo Switch : {e}")),
+                    },
+                );
+            }
+        });
+        switch_files(app, ui, &address, &code);
+        ui.data_mut(|d| {
+            d.insert_temp(code_id, code);
+            d.insert_temp(address_id, address);
+        });
+        ui.add_space(4.0);
+        ui.label(theme::small(crate::i18n::t("Avant d'aller en ligne avec la Switch, bloque les serveurs de Nintendo sur ton emuMMC (fichier hosts d'Atmosphère ou 90DNS) : sinon ta console risque un bannissement.")));
+    });
+}
+
+/// The worlds on the Switch, as its last listing gave them (`switch_files`).
+static SWITCH_WORLDS: std::sync::Mutex<Option<Vec<youlauncher_core::switch::SwitchWorld>>> = std::sync::Mutex::new(None);
+
+/// The transfer with the Switch under way: what it is, and how far it is.
+static SWITCH_TRANSFER: std::sync::Mutex<Option<(String, std::sync::Arc<youlauncher_core::switch::Progress>)>> = std::sync::Mutex::new(None);
+
+/// Starts a transfer with the Switch on a blocking thread, its progress bar shown until it ends.
+fn transfer<T: Send + 'static>(
+    app: &mut App,
+    what: String,
+    work: impl FnOnce(&youlauncher_core::switch::Progress) -> anyhow::Result<T> + Send + 'static,
+    done: impl FnOnce(&mut App, T) + Send + 'static,
+) {
+    let progress = std::sync::Arc::new(youlauncher_core::switch::Progress::default());
+    *SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()) = Some((what, progress.clone()));
+    app.run(async move { tokio::task::spawn_blocking(move || work(&progress)).await }, move |app, r| {
+        SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()).take();
+        match r {
+            Ok(Ok(value)) => done(app, value),
+            Ok(Err(e)) => app.report(crate::i18n::t("Nintendo Switch"), &e),
+            Err(e) => app.notify(Level::Error, format!("Nintendo Switch : {e}")),
+        }
+    });
+}
+
+/// Resource packs and worlds to the Switch, worlds back from it: with the address and the code its
+/// "Échanger avec le PC" window shows (Captures et mondes), or the game's "Open Pack Folder".
+fn switch_files(app: &mut App, ui: &mut egui::Ui, address: &str, code: &str) {
+    ui.add_space(6.0);
+    ui.label(theme::small(crate::i18n::t("Packs de ressources et mondes : sur la Switch, ouvre Captures et mondes > Échanger avec le PC (ou, dans le jeu, le dossier des packs), et entre l'adresse et le code affichés.")));
+    let (to, with) = (address.trim().to_owned(), code.trim().to_owned());
+    let busy = SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(what, p)| (what.clone(), p.fraction()));
+    ui.add_enabled_ui(busy.is_none(), |ui| {
+        ui.horizontal(|ui| {
+            if ui.button(crate::i18n::t("Envoyer des packs…")).clicked() {
+                if let Some(packs) = rfd::FileDialog::new().add_filter(crate::i18n::t("Pack de ressources (.zip)"), &["zip"]).pick_files() {
+                    let (to, with) = (to.clone(), with.clone());
+                    let what = match packs.as_slice() {
+                        [one] => format!("{} {}", crate::i18n::t("Envoi du pack"), one.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+                        many => format!("{} {}", many.len(), crate::i18n::t("packs envoyés à la Switch")),
+                    };
+                    transfer(
+                        app,
+                        what,
+                        move |progress| packs.iter().map(|pack| youlauncher_core::switch::send_pack(&to, &with, pack, progress)).collect::<anyhow::Result<Vec<String>>>(),
+                        |app, done| app.notify(Level::Success, format!("{} {}", done.join(" "), crate::i18n::t("Dans le jeu, rouvre Options > Packs de ressources pour l'activer."))),
+                    );
+                }
+            }
+            if ui.button(crate::i18n::t("Envoyer un monde…")).on_hover_text(crate::i18n::t("Le dossier d'un monde (celui qui contient level.dat).")).clicked() {
+                if let Some(world) = rfd::FileDialog::new().set_title(crate::i18n::t("Dossier du monde à envoyer")).pick_folder() {
+                    let (to, with, core) = (to.clone(), with.clone(), app.core.clone());
+                    let what = format!("{} {}", crate::i18n::t("Envoi du monde"), world.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+                    transfer(app, what, move |progress| youlauncher_core::switch::send_world(&core, &to, &with, &world, progress), |app, done| app.notify(Level::Success, done));
+                }
+            }
+            if ui.button(crate::i18n::t("Récupérer un monde…")).clicked() {
+                let (to, with) = (to.clone(), with.clone());
+                app.run(
+                    async move { tokio::task::spawn_blocking(move || youlauncher_core::switch::switch_worlds(&to, &with)).await },
+                    |app, r| match r {
+                        Ok(Ok(worlds)) if worlds.is_empty() => app.notify(Level::Info, crate::i18n::t("Aucun monde sur la Switch.").to_owned()),
+                        Ok(Ok(worlds)) => *SWITCH_WORLDS.lock().unwrap_or_else(|e| e.into_inner()) = Some(worlds),
+                        Ok(Err(e)) => app.report(crate::i18n::t("Nintendo Switch"), &e),
+                        Err(e) => app.notify(Level::Error, format!("Nintendo Switch : {e}")),
+                    },
+                );
+            }
+        });
+    });
+    if let Some((what, fraction)) = busy {
+        ui.add_space(4.0);
+        let text = match fraction {
+            Some(f) => format!("{what} · {} %", (f * 100.0).round() as u32),
+            None => format!("{what} · {}", crate::i18n::t("la Switch prépare le monde…")),
+        };
+        let bar = egui::ProgressBar::new(fraction.unwrap_or(0.0)).text(text).desired_width(ui.available_width().min(520.0));
+        ui.add(if fraction.is_none() { bar.animate(true) } else { bar });
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(150));
+    }
+    let listed: Option<Vec<(String, u64)>> =
+        SWITCH_WORLDS.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|w| w.iter().map(|w| (w.folder.clone(), w.bytes)).collect());
+    let Some(worlds) = listed else { return };
+    ui.add_space(4.0);
+    ui.label(theme::small(crate::i18n::t("Mondes de la Switch : choisis-en un, puis le dossier du PC où l'enregistrer.")));
+    let mut close = false;
+    let idle = SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()).is_none();
+    for (folder, bytes) in worlds {
+        ui.horizontal(|ui| {
+            ui.label(format!("{folder} · {:.1} Mo", bytes as f64 / 1_048_576.0));
+            if ui.add_enabled(idle, egui::Button::new(crate::i18n::t("Enregistrer sur le PC…")).small()).clicked() {
+                if let Some(dest) = rfd::FileDialog::new().set_title(crate::i18n::t("Où enregistrer le monde")).pick_folder() {
+                    let (to, with, core) = (to.clone(), with.clone(), app.core.clone());
+                    let what = format!("{} {folder}", crate::i18n::t("Récupération du monde"));
+                    transfer(
+                        app,
+                        what,
+                        move |progress| youlauncher_core::switch::fetch_world(&core, &to, &with, &folder, &dest, progress),
+                        |app, path| app.notify(Level::Success, format!("{} {}", crate::i18n::t("Monde enregistré :"), path.display())),
+                    );
+                }
+            }
+        });
+    }
+    if ui.small_button(crate::i18n::t("Fermer la liste")).clicked() {
+        close = true;
+    }
+    if close {
+        SWITCH_WORLDS.lock().unwrap_or_else(|e| e.into_inner()).take();
+    }
 }

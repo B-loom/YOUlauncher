@@ -18,6 +18,33 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     let mut s = app.core.settings();
     let before = s.clone();
 
+    group(ui, crate::i18n::t("Apparence"), |ui| {
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::t("Thème"));
+            ui.selectable_value(&mut s.light_theme, false, crate::i18n::t("Sombre"));
+            ui.selectable_value(&mut s.light_theme, true, crate::i18n::t("Clair"));
+        });
+    });
+    group(ui, crate::i18n::t("Launcher officiel"), |ui| {
+        let dir = youlauncher_core::official::dir(&app.core);
+        ui.horizontal(|ui| {
+            ui.label(crate::i18n::t("Dossier Minecraft"));
+            ui.label(RichText::new(dir.as_ref().map(|d| d.display().to_string()).unwrap_or_default()).monospace().size(12.5));
+            if ui.button(crate::i18n::t("Changer…")).clicked() {
+                if let Some(p) = rfd::FileDialog::new().set_title(crate::i18n::t("Dossier Minecraft (.minecraft)")).pick_folder() {
+                    s.minecraft_dir = (Some(&p) != youlauncher_core::official::default_dir().as_ref()).then(|| p.display().to_string());
+                }
+            }
+            if s.minecraft_dir.is_some() && ui.button(crate::i18n::t("Par défaut")).clicked() {
+                s.minecraft_dir = None;
+            }
+        });
+        ui.label(theme::small(crate::i18n::t("Ses versions sont listées dans Versions officielles ; le moteur Rust y prend ta copie du jeu.")));
+        ui.checkbox(&mut s.horizon_in_official, crate::i18n::t("Ajouter automatiquement Horizon 26.3 au launcher officiel"));
+        if ui.button(crate::i18n::t("Revoir les réglages du premier lancement")).clicked() {
+            app.setup = Some(crate::pages::setup::State::new(&app.core));
+        }
+    });
     group(ui, crate::i18n::t("Jeu"), |ui| game(ui, &mut s));
     // The Rust engine's builds (formerly on the Versions page, removed with Java Edition in 1.0.1).
     crate::pages::horizon::section(app, ui);
@@ -107,6 +134,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
 
     if s != before {
         let animations_changed = s.animations != before.animations;
+        let s_theme_changed = s.light_theme != before.light_theme;
+        let light = s.light_theme;
+        let folder_changed = s.minecraft_dir != before.minecraft_dir;
+        let official_turned_on = s.horizon_in_official && !before.horizon_in_official;
         if s.language != before.language {
             youlauncher_core::i18n::apply(&s.language);
         }
@@ -115,6 +146,15 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         }
         if animations_changed {
             app.apply_animation_setting();
+        }
+        if s_theme_changed {
+            theme::apply(&app.ctx, light);
+        }
+        if folder_changed {
+            app.versions.invalidate();
+        }
+        if official_turned_on {
+            app.sync_official_launcher();
         }
     }
 }
@@ -139,7 +179,7 @@ fn game(ui: &mut egui::Ui, s: &mut Settings) {
         let warn = s.max_ram_mb > total * 3 / 4;
         ui.label(RichText::new(format!("Mémoire de l'ordinateur : {} Mo{}", total, if warn { crate::i18n::t(" — attention, il en faut pour Windows") } else { "" }))
             .size(12.5)
-            .color(if warn { theme::WARNING } else { MUTED }));
+            .color(if warn { theme::WARNING() } else { MUTED() }));
     }
     ui.horizontal(|ui| {
         ui.label(crate::i18n::t("Arguments JVM"));
@@ -193,13 +233,13 @@ fn java_section(app: &mut App, ui: &mut egui::Ui) {
         }
         for j in list {
             ui.horizontal(|ui| {
-                theme::badge(ui, &format!("Java {}", j.major), ACCENT2);
+                theme::badge(ui, &format!("Java {}", j.major), ACCENT2());
                 ui.label(RichText::new(&j.version).size(13.0));
                 match &j.source {
-                    JavaSource::System => theme::badge(ui, crate::i18n::t("Système"), MUTED),
-                    JavaSource::Mojang(c) => theme::badge(ui, &format!("Mojang · {c}"), theme::SUCCESS),
+                    JavaSource::System => theme::badge(ui, crate::i18n::t("Système"), MUTED()),
+                    JavaSource::Mojang(c) => theme::badge(ui, &format!("Mojang · {c}"), theme::SUCCESS()),
                 };
-                ui.add(egui::Label::new(RichText::new(j.path.display().to_string()).monospace().size(11.5).color(MUTED)).truncate())
+                ui.add(egui::Label::new(RichText::new(j.path.display().to_string()).monospace().size(11.5).color(MUTED())).truncate())
                     .on_hover_text(j.path.display().to_string());
             });
         }

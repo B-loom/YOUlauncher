@@ -52,44 +52,13 @@ fn main() {
     }
 }
 
-/// The window icon, drawn at start: the faceted "Y" on the accent gradient.
+/// YOUlauncher's logo (`assets/icons`, made by `packaging/make-icons.py`): the window's and the
+/// task bar's icon, and the one in the top bar.
+pub const LOGO_PNG: &[u8] = include_bytes!("../../../assets/icons/youlauncher-128.png");
+
+/// The window icon: the logo.
 fn window_icon() -> egui::IconData {
-    let size = 64u32;
-    let mut rgba = vec![0u8; (size * size * 4) as usize];
-    let (a, b) = ([124.0, 92.0, 255.0], [0.0, 200.0, 255.0]);
-    let radius = 14.0f32;
-    for y in 0..size {
-        for x in 0..size {
-            let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
-            // Rounded square mask.
-            let dx = (radius - fx).max(fx - (size as f32 - radius)).max(0.0);
-            let dy = (radius - fy).max(fy - (size as f32 - radius)).max(0.0);
-            let inside = (dx * dx + dy * dy).sqrt() <= radius;
-            if !inside {
-                continue;
-            }
-            let t = (fx + fy) / (2.0 * size as f32);
-            let i = ((y * size + x) * 4) as usize;
-            for c in 0..3 {
-                rgba[i + c] = (a[c] + (b[c] - a[c]) * t) as u8;
-            }
-            rgba[i + 3] = 255;
-            // The Y: two arms to the centre, a stem below.
-            let c = size as f32 / 2.0;
-            let on_arm = |x0: f32, y0: f32| {
-                let (vx, vy) = (c - x0, c - y0);
-                let len2 = vx * vx + vy * vy;
-                let t = (((fx - x0) * vx + (fy - y0) * vy) / len2).clamp(0.0, 1.0);
-                let (px, py) = (x0 + vx * t, y0 + vy * t);
-                ((fx - px).powi(2) + (fy - py).powi(2)).sqrt() < 4.2
-            };
-            let stem = (fx - c).abs() < 4.2 && fy >= c && fy <= c + 18.0;
-            if on_arm(c - 15.0, c - 17.0) || on_arm(c + 15.0, c - 17.0) || stem {
-                rgba[i] = 255;
-                rgba[i + 1] = 255;
-                rgba[i + 2] = 255;
-            }
-        }
-    }
-    egui::IconData { rgba, width: size, height: size }
+    let image = image::load_from_memory(LOGO_PNG).expect("the logo is a PNG").into_rgba8();
+    let (width, height) = image.dimensions();
+    egui::IconData { rgba: image.into_raw(), width, height }
 }

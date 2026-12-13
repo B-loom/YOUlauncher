@@ -28,18 +28,11 @@ pub enum Engine {
     Java,
     /// Horizon, Minecraft rewritten in Rust: a native program, no JVM while playing.
     Horizon { build: String },
-    /// YOUlauncher 1.8.9: Minecraft 1.8.9 rewritten in Rust (prototype), no JVM.
-    Rust189,
-    /// Real multiplayer client in Rust (Leafish), 1.7.10 to 1.16.5, no JVM.
-    RustMulti,
-    /// RustCraft, a third-party Minecraft 1.8.9 client in Rust (`crate::rustcraft`), no JVM.
-    RustCraft,
-    /// PommeMC, a third-party Minecraft client in Rust for servers 1.20 to 26.3 (`crate::pomme`).
-    Pomme,
 }
 
 /// The client an instance belongs to: its tab in the launcher and its folder under
-/// `instances/`. Clients are never mixed.
+/// `instances/`. Clients are never mixed. PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 were
+/// removed in 1.0.2: their folders (`instances/pomme`, ...) stay on disk, unread.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Category {
     /// Minecraft: Java Edition, vanilla or with Fabric / Quilt. No longer offered (1.0.1): its
@@ -48,29 +41,16 @@ pub enum Category {
     /// Horizon, Minecraft 26.3 in Rust. The tab shown first.
     #[default]
     Horizon,
-    /// PommeMC.
-    Pomme,
-    /// RustCraft 1.8.9.
-    RustCraft,
-    /// Leafish, the Rust multiplayer client (1.7.10 to 1.19.2).
-    Leafish,
-    /// YOUlauncher's own Minecraft 1.8.9 in Rust (prototype).
-    Rust189,
 }
 
 impl Category {
-    pub const ALL: [Category; 6] =
-        [Category::Official, Category::Horizon, Category::Pomme, Category::RustCraft, Category::Leafish, Category::Rust189];
+    pub const ALL: [Category; 2] = [Category::Official, Category::Horizon];
 
     /// Its folder under `instances/`.
     pub fn dir_name(self) -> &'static str {
         match self {
             Category::Official => "officiel",
             Category::Horizon => "horizon",
-            Category::Pomme => "pomme",
-            Category::RustCraft => "rustcraft",
-            Category::Leafish => "leafish",
-            Category::Rust189 => "youlauncher-189",
         }
     }
 
@@ -78,10 +58,6 @@ impl Category {
         match self {
             Category::Official => "Officiel",
             Category::Horizon => "Horizon",
-            Category::Pomme => "PommeMC",
-            Category::RustCraft => "RustCraft",
-            Category::Leafish => "Leafish",
-            Category::Rust189 => "YOUlauncher 1.8.9",
         }
     }
 
@@ -90,10 +66,6 @@ impl Category {
         match self {
             Category::Official => "toutes les versions de Mojang",
             Category::Horizon => "26.3",
-            Category::Pomme => "1.20 à 26.3",
-            Category::RustCraft => "1.8.9",
-            Category::Leafish => "1.7.10 à 1.19.2",
-            Category::Rust189 => "1.8.9",
         }
     }
 
@@ -137,10 +109,6 @@ pub struct Instance {
     /// their protocol (1.8.9). The game itself stays 26.3 (`minecraft`).
     #[serde(default)]
     pub servers: Option<String>,
-    /// A solo world for a client without single player of its own (RustCraft): the version's
-    /// official server runs on this computer while the game is open (`crate::local_server`).
-    #[serde(default)]
-    pub solo: bool,
 }
 
 impl Instance {
@@ -162,7 +130,6 @@ impl Instance {
             last_played: None,
             play_time_secs: 0,
             servers: None,
-            solo: false,
         }
     }
 
@@ -181,51 +148,11 @@ impl Instance {
         self.servers.as_deref().unwrap_or(&self.minecraft)
     }
 
-    /// A YOUlauncher 1.8.9 (Rust) instance.
-    pub fn new_rust189(name: &str) -> Instance {
-        Instance { engine: Engine::Rust189, ..Instance::new(name, "1.8.9", None) }
-    }
-
-    /// A Rust multiplayer client (Leafish) instance for one of [`crate::multi::VERSIONS`].
-    pub fn new_multi(name: &str, minecraft: &str) -> Instance {
-        Instance { engine: Engine::RustMulti, ..Instance::new(name, minecraft, None) }
-    }
-
-    /// A RustCraft 1.8.9 instance.
-    pub fn new_rustcraft(name: &str) -> Instance {
-        Instance { engine: Engine::RustCraft, ..Instance::new(name, crate::rustcraft::VERSION, None) }
-    }
-
-    /// A PommeMC instance on one of [`crate::pomme::VERSIONS`].
-    pub fn new_pomme(name: &str, minecraft: &str) -> Instance {
-        Instance { engine: Engine::Pomme, ..Instance::new(name, minecraft, None) }
-    }
-
-    pub fn is_pomme(&self) -> bool {
-        self.engine == Engine::Pomme
-    }
-
     pub fn category(&self) -> Category {
         match self.engine {
             Engine::Java => Category::Official,
             Engine::Horizon { .. } => Category::Horizon,
-            Engine::Pomme => Category::Pomme,
-            Engine::RustCraft => Category::RustCraft,
-            Engine::RustMulti => Category::Leafish,
-            Engine::Rust189 => Category::Rust189,
         }
-    }
-
-    pub fn is_rustcraft(&self) -> bool {
-        self.engine == Engine::RustCraft
-    }
-
-    pub fn is_rust189(&self) -> bool {
-        self.engine == Engine::Rust189
-    }
-
-    pub fn is_multi(&self) -> bool {
-        self.engine == Engine::RustMulti
     }
 
     /// Runs natively in Rust (no JVM while playing).
@@ -236,7 +163,7 @@ impl Instance {
     pub fn horizon_build(&self) -> Option<&str> {
         match &self.engine {
             Engine::Horizon { build } => Some(build),
-            Engine::Java | Engine::Rust189 | Engine::RustMulti | Engine::RustCraft | Engine::Pomme => None,
+            Engine::Java => None,
         }
     }
 
@@ -249,18 +176,6 @@ impl Instance {
     }
 
     pub fn loader_label(&self) -> String {
-        if self.is_rust189() {
-            return "Rust 1.8.9".into();
-        }
-        if self.is_multi() {
-            return "Rust multijoueur".into();
-        }
-        if self.is_rustcraft() {
-            return "RustCraft 1.8.9".into();
-        }
-        if self.is_pomme() {
-            return "PommeMC".into();
-        }
         if self.horizon_build().is_some() {
             return if self.servers.is_some() { "moteur Rust 26.3".into() } else { "Rust 26.3".into() };
         }
@@ -302,7 +217,7 @@ mod category_tests {
     fn old_instances_move_to_their_category_with_a_backup_and_nothing_lost() {
         let dirs = temp_dirs("migrate");
         write_old(&dirs, "Vanilla", &Instance::new("Vanilla", "1.20.4", None));
-        write_old(&dirs, "Craft", &Instance::new_rustcraft("Craft"));
+        write_old(&dirs, "Rust", &Instance::new_horizon("Rust", "26.3", "b1"));
         // Named like a category folder.
         write_old(&dirs, "horizon", &Instance::new_horizon("horizon", "26.3", "b1"));
 
@@ -312,11 +227,12 @@ mod category_tests {
         let all = list(&dirs);
         // The Java Edition instance is kept on disk but no longer listed (1.0.1).
         assert_eq!(all.len(), 2);
+        assert!(all.iter().all(|i| i.category() == Category::Horizon));
         let vanilla = load(&dirs, "Vanilla").unwrap();
         assert_eq!(vanilla.dir(&dirs), dirs.instances().join("officiel/Vanilla"));
         assert_eq!(std::fs::read_to_string(vanilla.game_dir(&dirs).join("saves/world/level.dat")).unwrap(), "Vanilla");
-        assert_eq!(load(&dirs, "Craft").unwrap().dir(&dirs), dirs.instances().join("rustcraft/Craft"));
-        let horizon = all.iter().find(|i| i.category() == Category::Horizon).unwrap();
+        assert_eq!(load(&dirs, "Rust").unwrap().dir(&dirs), dirs.instances().join("horizon/Rust"));
+        let horizon = all.iter().find(|i| i.name == "horizon").unwrap();
         assert_ne!(horizon.id, "horizon");
         assert_eq!(std::fs::read_to_string(horizon.game_dir(&dirs).join("saves/world/level.dat")).unwrap(), "horizon");
 
@@ -329,10 +245,10 @@ mod category_tests {
     fn an_interrupted_migration_resumes() {
         let dirs = temp_dirs("resume");
         // Left by a migration stopped between its two steps.
-        write_old(&dirs, ".migrating-Leaf", &Instance::new_multi("Leaf", "1.8.9"));
+        write_old(&dirs, ".migrating-Leaf", &Instance::new_horizon("Leaf", "26.3", "b1"));
         assert!(migrate_to_categories(&dirs).unwrap().is_some());
         let leaf = load(&dirs, "Leaf").unwrap();
-        assert_eq!(leaf.dir(&dirs), dirs.instances().join("leafish/Leaf"));
+        assert_eq!(leaf.dir(&dirs), dirs.instances().join("horizon/Leaf"));
         assert!(!dirs.instances().join(".migrating-Leaf").exists());
         std::fs::remove_dir_all(&dirs.root).ok();
     }
@@ -341,12 +257,12 @@ mod category_tests {
     fn ids_stay_unique_across_categories() {
         let dirs = temp_dirs("unique");
         let a = create(&dirs, Instance::new("Mon jeu", "1.20.4", None)).unwrap();
-        let b = create(&dirs, Instance::new_rustcraft("Mon jeu")).unwrap();
+        let b = create(&dirs, Instance::new_horizon("Mon jeu", "26.3", "b1")).unwrap();
         assert_ne!(a.id, b.id);
         assert_eq!(a.category(), Category::Official);
-        assert_eq!(b.category(), Category::RustCraft);
+        assert_eq!(b.category(), Category::Horizon);
         assert!(a.game_dir(&dirs).starts_with(dirs.instances().join("officiel")));
-        assert!(b.game_dir(&dirs).starts_with(dirs.instances().join("rustcraft")));
+        assert!(b.game_dir(&dirs).starts_with(dirs.instances().join("horizon")));
         std::fs::remove_dir_all(&dirs.root).ok();
     }
 }

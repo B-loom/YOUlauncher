@@ -205,6 +205,47 @@ pub fn import_folder(core: &Core, src: &Path, origin: Option<Origin>) -> Result<
     Ok(build)
 }
 
+/// The engine shipped with YOUlauncher (1.0.2): `engine\<build>` beside the executable (the
+/// installer puts it there). Installed into the data folder at start when that commit isn't
+/// there yet, whatever the data folder (`%APPDATA%`, portable, `YOULAUNCHER_HOME`), then the
+/// Rust 26.3 instances on an older YOUlauncher engine move to it. The bundled copy is removed
+/// once installed (it is 240 MB); the next installer brings the next one. `None`: nothing to do.
+pub fn install_bundled(core: &Core) -> Result<Option<Build>> {
+    let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("engine"))) else {
+        return Ok(None);
+    };
+    let Ok(rd) = std::fs::read_dir(&dir) else { return Ok(None) };
+    let bundled: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| validate(p).is_ok()).collect();
+    let mut newest = None;
+    for src in bundled {
+        let commit = util::read_json::<serde_json::Value>(&src.join("horizon-build.json"))
+            .ok()
+            .flatten()
+            .and_then(|v| v["commit"].as_str().map(str::to_string));
+        let have = list(core).into_iter().any(|b| matches!(&b.origin, Origin::Local { commit: c } if c.is_some() && *c == commit));
+        if !have {
+            newest = Some(import_folder(core, &src, None)?);
+        }
+        std::fs::remove_dir_all(&src).ok();
+    }
+    let Some(build) = newest else { return Ok(None) };
+    // Older YOUlauncher engines' instances take the new one (a release a player chose stays), and
+    // so do those whose engine is gone: a new portable copy takes the worlds and settings of the
+    // previous one but not its engines (`paths::adopt_previous_portable`).
+    for mut inst in crate::instance::list(&core.dirs) {
+        let Some(id) = inst.horizon_build() else { continue };
+        let take = match load(core, id) {
+            Ok(old) => old.id != build.id && old.is_developer() && old.installed_at < build.installed_at,
+            Err(_) => true,
+        };
+        if take {
+            inst.engine = crate::instance::Engine::Horizon { build: build.id.clone() };
+            crate::instance::save(&core.dirs, &inst)?;
+        }
+    }
+    Ok(Some(build))
+}
+
 pub fn delete(core: &Core, id: &str) -> Result<()> {
     let users: Vec<String> = crate::instance::list(&core.dirs)
         .into_iter()
@@ -313,20 +354,16 @@ pub async fn install_release(core: &Core, job: &Job, r: &Release) -> Result<Buil
 
 // ---- preparing --------------------------------------------------------------------------
 
-fn official_dir() -> Option<PathBuf> {
-    Some(if cfg!(windows) { dirs::data_dir()?.join(".minecraft") } else { dirs::home_dir()?.join(".minecraft") })
-}
-
 /// The official launcher's folder when it has this version (the player started it there).
-fn official_minecraft(version: &str) -> Option<PathBuf> {
-    let dir = official_dir()?;
+fn official_minecraft(core: &Core, version: &str) -> Option<PathBuf> {
+    let dir = crate::official::dir(core)?;
     dir.join("versions").join(version).join(format!("{version}.json")).is_file().then_some(dir)
 }
 
 /// Whether the official launcher has downloaded at least one Java Edition version: it only
 /// does so for an account that owns the game, so this stands for "the player's own copy".
-pub fn official_install_exists() -> bool {
-    let Some(dir) = official_dir() else { return false };
+pub fn official_install_exists(core: &Core) -> bool {
+    let Some(dir) = crate::official::dir(core) else { return false };
     std::fs::read_dir(dir.join("versions")).is_ok_and(|rd| {
         rd.flatten().any(|e| {
             let id = e.file_name().to_string_lossy().into_owned();
@@ -364,31 +401,18 @@ pub fn add_to_official_launcher(core: &Core, inst: &Instance) -> Result<PathBuf>
     });
     std::fs::write(bridge.with_file_name("youlauncher-bridge.json"), serde_json::to_string_pretty(&config)?)?;
 
-    let official = official_dir().context("Dossier du launcher officiel introuvable")?;
-    let profiles_path = official.join("launcher_profiles.json");
-    let text = std::fs::read_to_string(&profiles_path)
-        .context("Le launcher officiel n'est pas installé (launcher_profiles.json absent) : installe-le et lance-le une fois.")?;
-    let mut profiles: serde_json::Value = serde_json::from_str(&text).context("launcher_profiles.json illisible")?;
-    let backup = official.join("launcher_profiles.json.youlauncher-backup");
-    if !backup.exists() {
-        std::fs::write(&backup, &text)?;
-    }
-    let now = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string();
-    let entry = profiles["profiles"].as_object_mut().context("launcher_profiles.json sans « profiles »")?;
-    let created = entry.get(OFFICIAL_PROFILE).and_then(|p| p["created"].as_str()).map(str::to_owned).unwrap_or_else(|| now.clone());
-    entry.insert(
-        OFFICIAL_PROFILE.into(),
+    let official = crate::official::dir(core).context("Dossier du launcher officiel introuvable")?;
+    crate::official::set_profile(
+        &official,
+        OFFICIAL_PROFILE,
         serde_json::json!({
             "name": "YOUlauncher Rust 26.3",
             "type": "custom",
             "lastVersionId": build.minecraft,
             "javaDir": bridge,
             "icon": "Furnace_On",
-            "created": created,
-            "lastUsed": now,
         }),
-    );
-    std::fs::write(&profiles_path, serde_json::to_string_pretty(&profiles)?)?;
+    )?;
     Ok(official)
 }
 
@@ -435,7 +459,7 @@ pub fn not_ready(core: &Core, microsoft: bool) -> Option<String> {
     let Some(build) = builds.first() else {
         return Some("Aucun moteur Horizon importé : « Nouvelle instance » > Importer le moteur Rust…".into());
     };
-    if builds.iter().any(|b| is_prepared(core, b)) || microsoft || official_install_exists() || official_minecraft(&build.minecraft).is_some() {
+    if builds.iter().any(|b| is_prepared(core, b)) || microsoft || official_install_exists(core) || official_minecraft(core, &build.minecraft).is_some() {
         return None;
     }
     Some(format!(
@@ -453,9 +477,9 @@ pub async fn prepare(core: &Core, job: &Job, build: &Build, microsoft: bool) -> 
     // Horizon builds its resources from the player's own copy: the official launcher's 26.3 when
     // there is one, else (for a Microsoft account that owns the game) the copy YOUlauncher
     // installs from Mojang.
-    let mc_dir = match official_minecraft(&mc) {
+    let mc_dir = match official_minecraft(core, &mc) {
         Some(d) => d,
-        None if microsoft || official_install_exists() => {
+        None if microsoft || official_install_exists(core) => {
             job.set_stage(format!("Minecraft {mc} (fichiers de Mojang)…"));
             install::prepare(core, job, &Instance::new(&mc, &mc, None), Verify::Size).await?;
             core.dirs.root.clone()

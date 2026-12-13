@@ -1,0 +1,48 @@
+[package]
+name = "youlauncher-switch"
+description = "YOUlauncher Horizon for Nintendo Switch (homebrew): the Horizon engine on libnx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "youlauncher-switch"
+path = "src/main.rs"
+
+[target.'cfg(all(target_os = "horizon", target_arch = "aarch64"))'.dependencies]
+nx-sys = { path = "../nx-sys" }
+libc = "0.2"
+glow = "0.17"
+# The launcher before the game (src/switch/launcher/): egui on the console's GLES, as the PC's
+# YOUlauncher is egui, with the PC launcher's own theme.rs and icons.rs (through eframe-shim) and
+# its logo PNG. Its letters are the engine's Geist (horizon-theme), regular and semibold, as the
+# PC's are Segoe UI and Segoe UI Semibold.
+egui = { version = "0.31", default-features = false, features = ["default_fonts"] }
+eframe = { package = "eframe-shim", path = "../eframe-shim" }
+horizon-theme = { path = "../../../engine/crates/horizon-theme" }
+egui_glow = { version = "0.31", default-features = false }
+png = "0.18"
+# The game's control endpoint file (port and token, src/switch/remote.rs).
+serde_json = "1"
+# The proof that Minecraft is on the player's PC, tied to this console (launcher/mod.rs `proof`).
+sha2 = "0.10"
+# Updates from the console: GitHub's releases over HTTPS (src/switch/update.rs), as the engine.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+# Worlds to and from the PC (src/switch/transfer.rs), as the engine reads packs.
+zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+# The game's server list (servers.dat) and the server-list status ping, for the launcher's
+# Serveurs page.
+horizon-protocol = { path = "../../../engine/crates/horizon-protocol" }
+# The game: Horizon's client, with its sound (cpal's Switch host: libnx's audout,
+# switch/third_party/cpal-0.16.0) and without its PC-only extras (the controllers come through
+# libnx instead of gilrs).
+horizon-client = { path = "../../../engine/crates/horizon-client", default-features = false, features = ["audio"] }
+# What horizon-mod-host's main_with sets up before the engine starts, minus the mod loading.
+horizon-guest-stack = { path = "../../../engine/crates/horizon-guest-stack" }
+# The engine's hooks: the CPU boost ends when the world is shown (src/switch/boost.rs).
+horizon-hooks = { path = "../../../engine/crates/horizon-hooks" }
+horizon-engine-slots = { path = "../../../engine/crates/horizon-engine-slots" }
+horizon-mod-package = { path = "../../../engine/crates/horizon-mod-package", default-features = false, features = ["index"] }
+mod-api = { package = "horizon-mod-api", path = "../../../engine/crates/horizon-mod-api" }
+mod-render = { package = "horizon-mod-render", path = "../../../engine/crates/horizon-mod-render" }

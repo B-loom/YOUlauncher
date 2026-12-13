@@ -1,0 +1,10 @@
+[package]
+name = "cap-std"
+# Same version as the real cap-std the game's crates ask for (see README.md).
+version = "3.4.6"
+edition = "2021"
+license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+description = "cap-std's API over std::fs for the Nintendo Switch (YOUlauncher), where openat and its relatives do not exist"
+publish = false
+
+[dependencies]

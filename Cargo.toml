@@ -1,11 +1,11 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/app", "crates/rust189", "crates/bridge"]
+members = ["crates/core", "crates/app", "crates/bridge"]
 # engine/ is the game engine (a fork of Horizon) with its own Cargo workspace.
-exclude = ["engine", "engine-multi", "engine-server"]
+exclude = ["engine"]
 
 [workspace.package]
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 license = "MIT"
 authors = ["YOUlauncher contributors"]

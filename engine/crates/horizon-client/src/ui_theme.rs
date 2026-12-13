@@ -433,6 +433,10 @@ impl<'a> Ui<'a> {
             batch,
         }
     }
+    /// What turns the game's cursor (the HUD's units) into this drawing's units.
+    pub fn cursor_scale(&self) -> f32 {
+        self.scale / self.density
+    }
     /// Move rasterized glyphs into the batch's atlas uploads (real frames only).
     pub fn finish(self) {
         let pending = with_cache(self.atlas, |c| std::mem::take(&mut c.pending));

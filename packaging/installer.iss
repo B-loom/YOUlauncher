@@ -5,7 +5,7 @@
 ; Uninstalling removes the programs only: instances, worlds and settings stay.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\dist\YOUlauncher-portable-" + AppVersion
@@ -32,7 +32,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputDir}
 OutputBaseFilename=YOUlauncher-setup-{#AppVersion}
 SetupIconFile=..\assets\icons\youlauncher.ico
-UninstallDisplayIcon={app}\YOUlauncher.exe
+UninstallDisplayIcon={app}\youlauncher.ico
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -48,13 +48,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; The programs, licences and documents (the portable marker and data stay out: this copy is installed).
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "portable.txt,data,youlauncher-bridge.json"; Flags: ignoreversion recursesubdirs createallsubdirs
-; The Rust 26.3 engine, in the installed data folder (a newer one replaces it).
-Source: "{#SourceDir}\data\horizon\builds\*"; DestDir: "{userappdata}\YOUlauncher\horizon\builds"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "portable.txt,data,engine,youlauncher-bridge.json"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The Rust 26.3 engine beside the exe: YOUlauncher installs it into its data folder at start
+; (horizon::install_bundled), whatever that folder, then removes this copy.
+Source: "{#SourceDir}\engine\*"; DestDir: "{app}\engine"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\YOUlauncher"; Filename: "{app}\YOUlauncher.exe"
-Name: "{autodesktop}\YOUlauncher"; Filename: "{app}\YOUlauncher.exe"; Tasks: desktopicon
+Name: "{group}\YOUlauncher"; Filename: "{app}\YOUlauncher.exe"; IconFilename: "{app}\youlauncher.ico"
+Name: "{autodesktop}\YOUlauncher"; Filename: "{app}\YOUlauncher.exe"; IconFilename: "{app}\youlauncher.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\YOUlauncher.exe"; Description: "{cm:LaunchProgram,YOUlauncher}"; Flags: nowait postinstall skipifsilent

@@ -17,11 +17,11 @@ pub struct State {
 
 pub fn section(app: &mut App, ui: &mut egui::Ui) {
     let builds = horizon::list(&app.core);
-    theme::card().stroke(egui::Stroke::new(1.0_f32, theme::SUCCESS.linear_multiply(0.5))).show(ui, |ui| {
+    theme::card().stroke(egui::Stroke::new(1.0_f32, theme::SUCCESS().linear_multiply(0.5))).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             ui.label(theme::section(crate::i18n::t("Moteur Rust YOUlauncher — Minecraft en Rust natif")));
-            theme::badge(ui, crate::i18n::t("Sans JVM pendant le jeu"), theme::SUCCESS);
+            theme::badge(ui, crate::i18n::t("Sans JVM pendant le jeu"), theme::SUCCESS());
         });
         ui.label(theme::small(
             crate::i18n::t("Minecraft: Java Edition 26.3 réécrit en Rust (moteur YOUlauncher, LGPL). Ses ressources sont préparées une fois depuis ta propre copie de Minecraft 26.3 (le générateur de données de Mojang tourne sur Java pour cette étape seulement), puis le jeu tourne nativement."),
@@ -47,14 +47,14 @@ pub fn section(app: &mut App, ui: &mut egui::Ui) {
             if !builds.is_empty() && ui.button(RichText::new(crate::i18n::t("Créer une instance Rust")).strong()).clicked() {
                 crate::pages::play::open_new(app, Some(&builds[0].minecraft));
                 if let Some(n) = app.play.new.as_mut() {
-                    n.horizon = Some(builds[0].id.clone());
+                    n.horizon = builds[0].id.clone();
                 }
                 app.go(Page::Play);
             }
         });
         match app.horizon.releases.clone() {
             Some(Err(e)) => {
-                ui.label(RichText::new(e).color(theme::WARNING).size(12.5));
+                ui.label(RichText::new(e).color(theme::WARNING()).size(12.5));
             }
             Some(Ok(list)) if list.is_empty() => {
                 ui.label(theme::small(crate::i18n::t("Aucun build de jeu Windows x64 publié.")));
@@ -63,7 +63,7 @@ pub fn section(app: &mut App, ui: &mut egui::Ui) {
                 for r in list.iter().take(8) {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&r.tag).strong());
-                        theme::badge(ui, if r.prerelease { crate::i18n::t("Pré-version") } else { "Version" }, if r.prerelease { theme::WARNING } else { theme::SUCCESS });
+                        theme::badge(ui, if r.prerelease { crate::i18n::t("Pré-version") } else { "Version" }, if r.prerelease { theme::WARNING() } else { theme::SUCCESS() });
                         ui.label(theme::small(theme::iso_day(&r.published)));
                         if ui.small_button("Installer").clicked() {
                             let r = r.clone();
@@ -94,17 +94,17 @@ fn build_row(app: &mut App, ui: &mut egui::Ui, b: &Build) {
     let prepared = app.horizon.prepared.get(&b.id).copied().unwrap_or(false);
     ui.horizontal(|ui| {
         ui.label(RichText::new(b.label()).font(theme::bold(14.5)));
-        theme::badge(ui, &format!("Minecraft {}", b.minecraft), ACCENT2);
+        theme::badge(ui, &format!("Minecraft {}", b.minecraft), ACCENT2());
         if b.is_developer() {
-            theme::badge(ui, crate::i18n::t("Build développeur"), MUTED).on_hover_text("Compilé depuis les sources (engine\\). Autorise le solo sans compte.");
+            theme::badge(ui, crate::i18n::t("Build développeur"), MUTED()).on_hover_text("Compilé depuis les sources (engine\\). Autorise le solo sans compte.");
         }
         if prepared {
-            theme::badge(ui, crate::i18n::t("Ressources prêtes"), theme::SUCCESS);
+            theme::badge(ui, crate::i18n::t("Ressources prêtes"), theme::SUCCESS());
         } else {
-            theme::badge(ui, crate::i18n::t("À préparer (au premier lancement)"), theme::WARNING);
+            theme::badge(ui, crate::i18n::t("À préparer (au premier lancement)"), theme::WARNING());
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui.small_button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER)).clicked() {
+            if ui.small_button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER())).clicked() {
                 let (id, label) = (b.id.clone(), b.label());
                 app.ask(format!("Supprimer {label} ?"), crate::i18n::t("Le build et ses ressources préparées vont dans la corbeille."), crate::i18n::t("Supprimer"), move |app| {
                     match horizon::delete(&app.core, &id) {

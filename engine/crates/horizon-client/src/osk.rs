@@ -6,7 +6,8 @@
 //! never makes a line. Over chat, RT is Tab (fill in the suggestion, again for
 //! the next) and the right stick moves through the suggestions.
 //! It only produces [`Output`]s; the game feeds them to the focused field
-//! the way typed keys reach it.
+//! the way typed keys reach it. Its keys also take a click, or a finger on a
+//! touch screen (the Switch's is the mouse): [`Keyboard::press_at`].
 use crate::gamepad::{Button, MenuJob};
 use crate::hud_kit::hint::HintRow;
 use crate::pad_glyph::{Glyph, Glyphs};
@@ -235,6 +236,11 @@ fn wrap_hints(
 const STICK_PICK: f32 = 0.6;
 const STICK_REST: f32 = 0.3;
 
+/// A key's width unit, the gap between keys and a key's height.
+const UNIT: f32 = 50.0;
+const GAP: f32 = 6.0;
+const KEY_H: f32 = 38.0;
+
 /// The keyboard's state while open.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Keyboard {
@@ -250,6 +256,8 @@ pub struct Keyboard {
     suggests: bool,
     /// The right stick has picked and not come back to rest.
     stick_out: bool,
+    /// Where the keys were last drawn (their top left corner), for a click or a touch.
+    drawn_at: std::cell::Cell<Option<(f32, f32, f32)>>,
 }
 impl Default for Keyboard {
     fn default() -> Self {
@@ -263,6 +271,7 @@ impl Default for Keyboard {
             lines: false,
             suggests: false,
             stick_out: false,
+            drawn_at: std::cell::Cell::new(None),
         }
     }
 }
@@ -375,6 +384,30 @@ impl Keyboard {
             Key::Done => Some(Output::Done),
         }
     }
+    /// A click or a touch at `(x, y)` (the game's cursor, in the HUD's units): `None` outside the
+    /// keys; else the key under it takes the focus and is pressed, with its output if any.
+    pub fn press_at(&mut self, x: f32, y: f32) -> Option<Option<Output>> {
+        // The drawing's own units (`Ui::new`: the HUD's scale over the panel's density).
+        let (x0, y0, to_ui) = self.drawn_at.get()?;
+        let (dx, dy) = (x * to_ui - x0, y * to_ui - y0);
+        if dx < 0.0 || dy < 0.0 {
+            return None;
+        }
+        let row = (dy / (KEY_H + GAP)) as usize;
+        let rows = self.rows();
+        if row >= rows.len() || dy - row as f32 * (KEY_H + GAP) > KEY_H {
+            return None;
+        }
+        let col = (0..rows[row].len()).find(|&i| {
+            let (left, units) = Self::span(rows[row], i);
+            let x = left * (UNIT + GAP);
+            dx >= x && dx < x + units * UNIT + (units - 1.0) * GAP
+        })?;
+        self.row = row;
+        self.col = col;
+        Some(self.press())
+    }
+
     /// A pad button while the keyboard is open; `None` when it does nothing
     /// to the field (moving, Shift).
     /// Its jobs are menu jobs (`MenuJob`), the map its hint line's glyphs come from.
@@ -436,9 +469,6 @@ impl Keyboard {
     /// Draw the keyboard across the bottom of the screen, or the top when
     /// the field it types into is in the lower half.
     pub fn draw(&self, ui: &mut Ui, at_top: bool, glyphs: Glyphs) {
-        const UNIT: f32 = 50.0;
-        const GAP: f32 = 6.0;
-        const KEY_H: f32 = 38.0;
         const LABEL_PAD: f32 = 4.0;
         let width = 10.0 * UNIT + 9.0 * GAP;
         let hints = self.hint_lines(ui, glyphs, width);
@@ -447,6 +477,7 @@ impl Keyboard {
         let height = PANEL_PAD + keys_h + HINT_GAP + hints.len() as f32 * line_h + PANEL_PAD;
         let x0 = ((ui.w - width) / 2.0).round();
         let y0 = if at_top { 16.0 } else { ui.h - height - 16.0 };
+        self.drawn_at.set(Some((x0, y0, ui.cursor_scale())));
         ui.rounded(
             x0 - PANEL_PAD,
             y0 - PANEL_PAD,
@@ -482,7 +513,7 @@ impl Keyboard {
                 ui.rounded(x, y, w, KEY_H, ui_theme::radius(), plate);
                 let label = match key {
                     Key::Char(ch) => self.letter(*ch),
-                    Key::Shift if self.caps => "CAPS".into(),
+                    Key::Shift if self.caps => tr("horizon.osk.caps", "CAPS"),
                     Key::Shift => tr("horizon.osk.shift", "Shift"),
                     Key::Layer if self.symbols => "abc".into(),
                     Key::Layer => "&123".into(),

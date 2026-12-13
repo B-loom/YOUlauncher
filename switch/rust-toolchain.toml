@@ -1,0 +1,4 @@
+[toolchain]
+# -Zbuild-std builds std from rust-src for targets/aarch64-nintendo-switch-libnx.json.
+channel = "nightly-2026-08-21"
+components = ["rust-src"]

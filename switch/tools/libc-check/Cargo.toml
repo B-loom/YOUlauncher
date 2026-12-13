@@ -1,0 +1,11 @@
+[package]
+name = "libc-check"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Compile-time checks that switch/third_party/libc matches devkitA64/libnx (see gen_libc_check.py).
+[dependencies]
+libc = { path = "../../third_party/libc", default-features = false }
+
+[workspace]

@@ -1,9 +1,11 @@
-//! "Mods": installed mods of an instance (enable, disable, remove, update) and Modrinth search.
+//! "Mods": installed mods of an instance (enable, disable, remove, update), Horizon's mod
+//! catalogue for the Rust 26.3 engine (`horizon_catalog`) and Modrinth search.
 
 use std::collections::HashSet;
 
 use eframe::egui::{self, Align, Layout, RichText, Vec2};
 use youlauncher_core::modrinth::{self, Hit, ProjectType};
+use youlauncher_core::horizon_catalog;
 use youlauncher_core::mods::{self, Compatibility, InstalledMod, Update};
 
 use crate::app::{header, App, Level};
@@ -15,6 +17,8 @@ use crate::theme::{self, ACCENT, MUTED};
 enum Tab {
     #[default]
     Installed,
+    /// Horizon's catalogue (Rust 26.3 instances).
+    Catalog,
     Search,
     Updates,
 }
@@ -30,14 +34,17 @@ pub struct State {
     searched_for: Option<String>,
     updates: Option<Result<Vec<Update>, String>>,
     checking: bool,
+    catalog: Option<Result<Option<Vec<horizon_catalog::CatalogMod>>, String>>,
+    catalog_query: String,
+    installing: HashSet<String>,
 }
 
 pub fn show(app: &mut App, ui: &mut egui::Ui) {
-    header(ui, "Mods", crate::i18n::t("Mods Java pour Fabric et Quilt, depuis Modrinth. Ils tournent dans Minecraft: Java Edition (JVM) : aucun fichier .jar n'est converti."));
+    header(ui, "Mods", crate::i18n::t("Les mods natifs d'Horizon (.hmod) pour le moteur Rust 26.3 : ceux installés et le catalogue d'Horizon. Pour des mods Java (Fabric, Forge…), ajoute un loader sur une version officielle (page Versions officielles)."));
     ui.horizontal(|ui| {
         ui.label("Instance");
         let mut selected = app.mods.instance.clone();
-        instance_picker(ui, "mods-instance", &app.instances, &mut selected, |i| i.loader.is_some() || i.horizon_build().is_some());
+        instance_picker(ui, "mods-instance", &app.instances, &mut selected, |i| i.horizon_build().is_some());
         if selected != app.mods.instance {
             app.mods.instance = selected;
             app.mods.installed = None;
@@ -49,13 +56,21 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(theme::section(crate::i18n::t("Aucune instance moddable")));
-            ui.label(theme::muted(crate::i18n::t("Crée une instance Fabric, Quilt ou Rust natif (page Jouer › Nouvelle instance) pour gérer des mods.")));
+            ui.label(theme::muted(crate::i18n::t("Crée une instance Rust 26.3 (page Jouer › Nouvelle instance) pour gérer ses mods Horizon. Pour Fabric, Forge… : page Versions officielles.")));
         });
         return;
     };
     ui.add_space(8.0);
     ui.horizontal(|ui| {
-        for (tab, label) in [(Tab::Installed, crate::i18n::t("Installés")), (Tab::Search, crate::i18n::t("Rechercher sur Modrinth")), (Tab::Updates, crate::i18n::t("Mises à jour"))] {
+        let tabs = if inst.horizon_build().is_some() {
+            vec![(Tab::Installed, crate::i18n::t("Installés")), (Tab::Catalog, crate::i18n::t("Catalogue Horizon"))]
+        } else {
+            vec![(Tab::Installed, crate::i18n::t("Installés")), (Tab::Search, crate::i18n::t("Rechercher sur Modrinth")), (Tab::Updates, crate::i18n::t("Mises à jour"))]
+        };
+        if !tabs.iter().any(|(t, _)| *t == app.mods.tab) {
+            app.mods.tab = Tab::Installed;
+        }
+        for (tab, label) in tabs {
             ui.selectable_value(&mut app.mods.tab, tab, label);
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -67,21 +82,90 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         });
     });
     ui.add_space(8.0);
-    if inst.horizon_build().is_some() && app.mods.tab != Tab::Installed {
-        theme::card().show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.label(theme::section(crate::i18n::t("Mods natifs du moteur Rust")));
-            ui.label(theme::muted(
-                crate::i18n::t("Le moteur Rust charge ses propres mods (.hmod, écrits en Rust) depuis le dossier horizon-mods de l'instance. Le catalogue en ligne des mods .hmod n'est plus accessible : dépose les .hmod dans ce dossier."),
-            ));
-            ui.label(theme::small(crate::i18n::t("Les mods Fabric/Quilt (.jar) ne fonctionnent pas dans le moteur Rust : leur auteur doit les porter à la main vers son API.")));
-        });
-        return;
-    }
     match app.mods.tab {
         Tab::Installed => installed(app, ui, &inst),
+        Tab::Catalog => catalog(app, ui, &inst),
         Tab::Search => search(app, ui, &inst),
         Tab::Updates => updates(app, ui, &inst),
+    }
+}
+
+/// Horizon's catalogue, as the game last verified it, with an install button per mod.
+fn catalog(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::Instance) {
+    if app.mods.catalog.is_none() {
+        app.mods.catalog = Some(horizon_catalog::load(&app.core.dirs, &app.instances).map_err(|e| format!("{e:#}")));
+    }
+    ui.horizontal(|ui| {
+        ui.add(egui::TextEdit::singleline(&mut app.mods.catalog_query).hint_text(crate::i18n::t("Filtrer les mods")).desired_width(280.0));
+        if ui.small_button(crate::i18n::t("Actualiser")).clicked() {
+            app.mods.catalog = None;
+        }
+    });
+    ui.add_space(6.0);
+    let list = match app.mods.catalog.clone() {
+        Some(Ok(Some(list))) => list,
+        Some(Ok(None)) => {
+            theme::card().show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(theme::section(crate::i18n::t("Catalogue pas encore téléchargé")));
+                ui.label(theme::muted(crate::i18n::t("Lance une fois une instance Rust 26.3 et ouvre son menu Mods : le jeu télécharge et vérifie (signature) le catalogue d'Horizon. Il s'affiche ensuite ici.")));
+            });
+            return;
+        }
+        Some(Err(e)) => {
+            ui.label(RichText::new(e).color(theme::DANGER()));
+            return;
+        }
+        None => return,
+    };
+    let query = app.mods.catalog_query.to_lowercase();
+    let shown: Vec<_> = list.iter().filter(|m| query.is_empty() || m.name.to_lowercase().contains(&query) || m.summary.to_lowercase().contains(&query)).cloned().collect();
+    ui.label(theme::small(format!("{} mod(s)", shown.len())));
+    for m in shown {
+        let installed = horizon_catalog::is_installed(&app.core.dirs, inst, &m);
+        let busy = app.mods.installing.contains(&m.id);
+        let id = m.id.clone();
+        ui.push_id(id, |ui| {
+            theme::card().inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.horizontal(|ui| {
+                    icon(app, ui, m.icon.clone(), 40.0);
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(&m.name).font(theme::bold(14.5)));
+                        ui.label(theme::small(&m.summary));
+                        ui.horizontal(|ui| {
+                            theme::badge(ui, &format!("v{}", m.version), ACCENT());
+                            if !m.game.is_empty() {
+                                theme::badge(ui, &format!("Minecraft {}", m.game), theme::ACCENT2());
+                            }
+                            if !m.authors.is_empty() {
+                                ui.label(theme::small(format!("{} {}", crate::i18n::t("par"), m.authors.join(", "))));
+                            }
+                        });
+                    });
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if installed {
+                            theme::badge(ui, crate::i18n::t("Installé"), theme::SUCCESS());
+                        } else if busy {
+                            ui.spinner();
+                        } else if ui.button(crate::i18n::t("Installer")).clicked() {
+                            app.mods.installing.insert(m.id.clone());
+                            let (core, inst2, m2, m3) = (app.core.clone(), inst.clone(), m.clone(), m.clone());
+                            app.run(async move { horizon_catalog::install(&core, &inst2, &m2).await }, move |app, r| {
+                                let m = m3;
+                                app.mods.installing.remove(&m.id);
+                                app.mods.installed = None;
+                                match r {
+                                    Ok(_) => app.notify(crate::app::Level::Success, format!("{} {}", m.name, crate::i18n::t("est installé : il se charge au prochain lancement du jeu."))),
+                                    Err(e) => app.report(crate::i18n::t("Installation du mod"), &e),
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        });
+        ui.add_space(6.0);
     }
 }
 
@@ -114,13 +198,13 @@ fn installed(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance
                     icon(app, ui, m.meta.as_ref().and_then(|x| x.icon_url.clone()), 40.0);
                     ui.vertical(|ui| {
                         let title = m.meta.as_ref().map(|x| x.title.clone()).unwrap_or_else(|| m.file_name.clone());
-                        ui.label(RichText::new(title).font(theme::bold(14.5)).color(if m.enabled { theme::TEXT } else { MUTED }));
+                        ui.label(RichText::new(title).font(theme::bold(14.5)).color(if m.enabled { theme::TEXT() } else { MUTED() }));
                         ui.horizontal(|ui| {
                             match &m.compatibility {
-                                Compatibility::Java => theme::badge(ui, &format!("Mod Java · {}", m.loader.label()), theme::SUCCESS),
-                                Compatibility::Incompatible(why) => theme::badge(ui, &format!("Incompatible — {why}"), theme::DANGER),
-                                Compatibility::NativeRust => theme::badge(ui, crate::i18n::t("Mod natif Rust"), theme::SUCCESS),
-                                Compatibility::NeedsPort => theme::badge(ui, &format!("Mod Java {} · nécessite un portage", m.loader.label()), theme::WARNING)
+                                Compatibility::Java => theme::badge(ui, &format!("Mod Java · {}", m.loader.label()), theme::SUCCESS()),
+                                Compatibility::Incompatible(why) => theme::badge(ui, &format!("Incompatible — {why}"), theme::DANGER()),
+                                Compatibility::NativeRust => theme::badge(ui, crate::i18n::t("Mod natif Rust"), theme::SUCCESS()),
+                                Compatibility::NeedsPort => theme::badge(ui, &format!("Mod Java {} · nécessite un portage", m.loader.label()), theme::WARNING())
                                     .on_hover_text(crate::i18n::t("Le moteur Rust ne charge pas les .jar. Seul l'auteur du mod peut le porter vers son API de mods.")),
                             };
                             if let Some(meta) = &m.meta {
@@ -132,7 +216,7 @@ fn installed(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance
                         });
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(RichText::new(crate::i18n::t("Retirer")).color(theme::DANGER)).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Retirer")).color(theme::DANGER())).clicked() {
                             match mods::remove(&app.core.dirs, inst, m) {
                                 Ok(()) => app.notify(Level::Success, format!("{} est dans la corbeille.", m.file_name)),
                                 Err(e) => app.report(crate::i18n::t("Retrait du mod"), &e),
@@ -166,8 +250,8 @@ fn icon(app: &mut App, ui: &mut egui::Ui, url: Option<String>, size: f32) {
             ui.painter().add(egui::epaint::RectShape::filled(rect, 8.0, egui::Color32::WHITE).with_texture(t.id(), egui::Rect::from_min_max(egui::Pos2::ZERO, egui::Pos2::new(1.0, 1.0))));
         }
         None => {
-            ui.painter().rect_filled(rect, 8.0, theme::FIELD);
-            crate::icons::paint(ui.painter(), rect.shrink(size * 0.25), crate::icons::Icon::Mods, MUTED);
+            ui.painter().rect_filled(rect, 8.0, theme::FIELD());
+            crate::icons::paint(ui.painter(), rect.shrink(size * 0.25), crate::icons::Icon::Mods, MUTED());
         }
     }
 }
@@ -215,7 +299,7 @@ fn search(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::I
     let installed: HashSet<String> = mods::read_index(&app.core.dirs, inst).values().map(|m| m.project_id.clone()).collect();
     match app.mods.results.clone() {
         Some(Err(e)) => {
-            ui.label(RichText::new(e).color(theme::DANGER));
+            ui.label(RichText::new(e).color(theme::DANGER()));
         }
         Some(Ok(hits)) => {
             if hits.is_empty() {
@@ -240,17 +324,17 @@ fn hit_row(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::
                     ui.label(RichText::new(&h.title).font(theme::bold(15.0)));
                     ui.label(theme::small(format!("par {}", h.author)));
                 });
-                ui.label(RichText::new(&h.description).size(13.0).color(MUTED));
+                ui.label(RichText::new(&h.description).size(13.0).color(MUTED()));
                 ui.horizontal(|ui| {
                     ui.label(theme::small(format!("{} téléchargements", compact(h.downloads))));
                     for c in h.categories.iter().take(4) {
-                        theme::badge(ui, c, ACCENT);
+                        theme::badge(ui, c, ACCENT());
                     }
                 });
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if installed {
-                    theme::badge(ui, crate::i18n::t("Installé"), theme::SUCCESS);
+                    theme::badge(ui, crate::i18n::t("Installé"), theme::SUCCESS());
                 } else if ui.button(RichText::new("Installer").strong()).clicked() {
                     install(app, inst, &h.project_id, &h.title);
                 }
@@ -303,7 +387,7 @@ fn updates(app: &mut App, ui: &mut egui::Ui, inst: &youlauncher_core::instance::
     match app.mods.updates.clone() {
         None => {}
         Some(Err(e)) => {
-            ui.label(RichText::new(e).color(theme::DANGER));
+            ui.label(RichText::new(e).color(theme::DANGER()));
         }
         Some(Ok(list)) if list.is_empty() => {
             ui.label(theme::muted(crate::i18n::t("Tout est à jour.")));

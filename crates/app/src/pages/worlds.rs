@@ -139,7 +139,7 @@ fn elsewhere_dialog(app: &mut App, ctx: &egui::Context, inst: &Instance) {
                             ui.horizontal(|ui| {
                                 ui.label(&f.world.name);
                                 if let Some(v) = &f.world.version {
-                                    theme::badge(ui, &format!("Minecraft {v}"), ACCENT2);
+                                    theme::badge(ui, &format!("Minecraft {v}"), ACCENT2());
                                 }
                                 ui.label(theme::small(format!("{} · {}", theme::ago(f.world.modified), human_size(f.world.size))));
                                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -221,19 +221,19 @@ fn worlds_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[World])
                         });
                         ui.horizontal(|ui| {
                             if let Some(v) = &w.version {
-                                theme::badge(ui, &format!("Minecraft {v}"), ACCENT2);
+                                theme::badge(ui, &format!("Minecraft {v}"), ACCENT2());
                             }
                             if let Some(m) = w.game_mode {
-                                theme::badge(ui, m, ACCENT);
+                                theme::badge(ui, m, ACCENT());
                             }
                             if w.hardcore {
-                                theme::badge(ui, "Hardcore", theme::DANGER);
+                                theme::badge(ui, "Hardcore", theme::DANGER());
                             }
                             ui.label(theme::small(format!("modifié {} · {}", theme::ago(w.modified), human_size(w.size))));
                         });
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER)).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER())).clicked() {
                             let world = w.clone();
                             let inst2 = inst.clone();
                             app.ask(
@@ -289,7 +289,7 @@ fn backups_tab(app: &mut App, ui: &mut egui::Ui, inst: &Instance, list: &[Backup
                         ui.label(theme::small(format!("{} · {}", theme::ago(b.modified), human_size(b.size))));
                     });
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER)).clicked() {
+                        if ui.button(RichText::new(crate::i18n::t("Supprimer")).color(theme::DANGER())).clicked() {
                             let path = b.path.clone();
                             let inst2 = inst.clone();
                             app.ask(crate::i18n::t("Supprimer cette sauvegarde ?"), crate::i18n::t("L'archive part dans la corbeille."), crate::i18n::t("Mettre à la corbeille"), move |app| {
@@ -334,13 +334,13 @@ fn shots_tab(app: &mut App, ui: &mut egui::Ui, list: &[Screenshot]) {
                         ui.painter().add(egui::epaint::RectShape::filled(img, 10.0, egui::Color32::WHITE).with_texture(t.id(), egui::Rect::from_min_max(egui::Pos2::ZERO, egui::Pos2::new(1.0, 1.0))));
                     }
                     None => {
-                        ui.painter().rect_filled(img, 10.0, theme::FIELD);
+                        ui.painter().rect_filled(img, 10.0, theme::FIELD());
                     }
                 }
                 if resp.hovered() {
-                    ui.painter().rect_stroke(img, 10.0, egui::Stroke::new(2.0_f32, ACCENT), egui::StrokeKind::Inside);
+                    ui.painter().rect_stroke(img, 10.0, egui::Stroke::new(2.0_f32, ACCENT()), egui::StrokeKind::Inside);
                 }
-                ui.painter().text(img.left_bottom() + Vec2::new(2.0, 6.0), egui::Align2::LEFT_TOP, &s.name, egui::FontId::proportional(12.0), MUTED);
+                ui.painter().text(img.left_bottom() + Vec2::new(2.0, 6.0), egui::Align2::LEFT_TOP, &s.name, egui::FontId::proportional(12.0), MUTED());
                 let resp = resp.on_hover_text(crate::i18n::t("Clic : ouvrir · clic droit : options"));
                 if resp.clicked() {
                     let _ = open::that_detached(&s.path);
@@ -354,7 +354,7 @@ fn shots_tab(app: &mut App, ui: &mut egui::Ui, list: &[Screenshot]) {
                         ui.ctx().copy_text(s.path.display().to_string());
                         ui.close_menu();
                     }
-                    if ui.button(RichText::new(crate::i18n::t("Mettre à la corbeille")).color(theme::DANGER)).clicked() {
+                    if ui.button(RichText::new(crate::i18n::t("Mettre à la corbeille")).color(theme::DANGER())).clicked() {
                         match worlds::delete_screenshot(s) {
                             Ok(()) => app.worlds.cache = None,
                             Err(e) => app.report("Capture", &e),

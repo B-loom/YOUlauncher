@@ -66,6 +66,8 @@ pub mod component {
     pub const CUSTOM_NAME: i32 = 6;
     pub const ITEM_NAME: i32 = 9;
     pub const ITEM_MODEL: i32 = 10;
+    /// `minecraft:tooltip_style`: an `Identifier` naming the tooltip sprites.
+    pub const TOOLTIP_STYLE: i32 = 35;
     pub const LORE: i32 = 11;
     pub const RARITY: i32 = 12;
     pub const ENCHANTMENTS: i32 = 13;
@@ -114,6 +116,7 @@ pub mod component {
     pub const FIREWORK_EXPLOSION: i32 = 70;
     pub const FIREWORKS: i32 = 71;
     pub const BLOCK_ENTITY_DATA: i32 = 62;
+    pub const ENTITY_DATA: i32 = 60;
     pub const OMINOUS_BOTTLE_AMPLIFIER: i32 = 65;
     pub const USE_REMAINDER: i32 = 25;
     pub const POT_DECORATIONS: i32 = 76;
@@ -350,6 +353,11 @@ impl Component {
         if kind == component::PROFILE && ids::quirks().optional_profile_fields {
             return read_optional_profile(r).map(Self::Profile);
         }
+        if (kind == component::ENTITY_DATA || kind == component::BLOCK_ENTITY_DATA)
+            && ids::quirks().untyped_entity_data
+        {
+            return read_untyped_entity_data(kind, r).map(Self::Raw);
+        }
         if let Some(bytes) = v1_21_5::read(kind, r)? {
             return Ok(Self::Raw(bytes));
         }
@@ -399,7 +407,10 @@ impl Component {
             ENCHANTMENT_GLINT_OVERRIDE => Self::Bool(r.bool()?),
             CUSTOM_NAME | ITEM_NAME => Self::Text(r.nbt()?),
             CUSTOM_DATA => Self::Nbt(r.nbt()?),
-            ITEM_MODEL => Self::Ident(r.string(32767)?),
+            // `item_model` and `tooltip_style` (which names the style's
+            // `tooltip/<path>_background` and `_frame` sprites): an `Identifier`.
+            // One arm: each arm adds to this recursive function's debug frame.
+            ITEM_MODEL | TOOLTIP_STYLE => Self::Ident(r.string(32767)?),
             LORE => {
                 let n = r.count(256)?;
                 Self::Lore((0..n).map(|_| r.nbt()).collect::<Result<_>>()?)
@@ -628,6 +639,10 @@ impl Component {
                     && matches!(ids::active(),Some((ids,ids::Way::Down)) if ids.quirks.count_first_templates)
                 {
                     write_legacy_container(bytes).ok()
+                } else if (kind == component::ENTITY_DATA || kind == component::BLOCK_ENTITY_DATA)
+                    && matches!(ids::active(),Some((ids,ids::Way::Down)) if ids.quirks.untyped_entity_data)
+                {
+                    write_untyped_entity_data(kind, bytes).ok()
                 } else {
                     v1_21_5::write(kind, bytes)
                 };
@@ -841,6 +856,53 @@ impl Component {
             }
         }
     }
+}
+
+/// The built-in registry naming the type of `entity_data` or `block_entity_data`.
+fn entity_data_registry(kind: i32) -> &'static str {
+    if kind == component::ENTITY_DATA {
+        "minecraft:entity_type"
+    } else {
+        "minecraft:block_entity_type"
+    }
+}
+
+/// An older server's `entity_data` or `block_entity_data` (through 1.21.8: one compound, its type
+/// in "id") as the pinned TypedEntityData: the type's id, then the compound without "id". Read as
+/// the pinned layout, the compound's first bytes were taken for the type id and the rest of the
+/// stack went wrong (a server's shop and menu items, as `invalid list element type`).
+fn read_untyped_entity_data(kind: i32, r: &mut Reader) -> Result<Vec<u8>> {
+    let mut tag = r.nbt()?;
+    let name = match tag.get("id") {
+        Some(Tag::String(name)) => name.to_string_lossy(),
+        _ => return Err(crate::Error::new("entity data without an \"id\"")),
+    };
+    let registry = entity_data_registry(kind);
+    let id = crate::registry::builtin_id(registry, &name)
+        .ok_or_else(|| crate::Error::new(format!("{name} is not in {registry}")))?;
+    if let Tag::Compound(map) = &mut tag {
+        map.remove(&horizon_core::nbt::JavaString::from("id"));
+    }
+    let mut w = Writer::new();
+    w.varint(id);
+    w.nbt(&tag);
+    Ok(w.data)
+}
+
+/// The pinned TypedEntityData as an older server's compound naming its type in "id".
+fn write_untyped_entity_data(kind: i32, bytes: &[u8]) -> Result<Vec<u8>> {
+    let mut r = Reader::new(bytes);
+    let id = r.varint()?;
+    let mut tag = r.nbt()?;
+    let registry = entity_data_registry(kind);
+    let name = crate::registry::builtin_name(registry, id)
+        .ok_or_else(|| crate::Error::new(format!("{id} is not in {registry}")))?;
+    if let Tag::Compound(map) = &mut tag {
+        map.insert(horizon_core::nbt::JavaString::from("id"), Tag::String(name.as_str().into()));
+    }
+    let mut w = Writer::new();
+    w.nbt(&tag);
+    Ok(w.data)
 }
 
 fn read_optional_profile(r: &mut Reader) -> Result<Profile> {
@@ -1863,14 +1925,29 @@ mod tests {
         bytes
     }
 
-    /// Decodes `bytes` as a slot on a thread with the 2 MiB stack network threads get.
-    fn read_on_network_stack(bytes: Vec<u8>) -> Result<Option<Stack>> {
+    /// The stack network threads get: 2 MiB. The debug builds of Windows and of ARM64 targets have
+    /// frames larger than that budget allows for `MAX_NESTING` levels (their release builds fit, as
+    /// x86-64 Linux's builds do), so there it gets 4 MiB.
+    const NETWORK_STACK: usize =
+        if cfg!(all(any(windows, target_arch = "aarch64"), debug_assertions)) {
+            4
+        } else {
+            2
+        } << 20;
+
+    /// Runs `f` on a thread with the network threads' stack.
+    fn on_network_stack<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         std::thread::Builder::new()
-            .stack_size(2 << 20)
-            .spawn(move || Slot::read(&mut Reader::new(&bytes)))
+            .stack_size(NETWORK_STACK)
+            .spawn(f)
             .unwrap()
             .join()
             .unwrap()
+    }
+
+    /// Decodes `bytes` as a slot on a thread with the network threads' stack.
+    fn read_on_network_stack(bytes: Vec<u8>) -> Result<Option<Stack>> {
+        on_network_stack(move || Slot::read(&mut Reader::new(&bytes)))
     }
 
     #[test]
@@ -1900,8 +1977,12 @@ mod tests {
         }
         assert_eq!(depth, MAX_NESTING);
         // A refused stack leaves nothing counted behind on its thread.
-        assert!(Slot::read(&mut Reader::new(&nested_bundles(MAX_NESTING as usize + 1))).is_err());
-        assert!(Slot::read(&mut Reader::new(&bytes)).unwrap().is_some());
+        on_network_stack(move || {
+            assert!(
+                Slot::read(&mut Reader::new(&nested_bundles(MAX_NESTING as usize + 1))).is_err()
+            );
+            assert!(Slot::read(&mut Reader::new(&bytes)).unwrap().is_some());
+        });
     }
 
     #[test]
@@ -1964,6 +2045,19 @@ mod tests {
         assert!(!rest.is_empty());
         let mut again = Writer::new();
         read.write(component::POTION_CONTENTS, &mut again);
+        assert_eq!(again.data, w.data);
+    }
+
+    #[test]
+    fn tooltip_style_reads_as_an_identifier() {
+        let mut w = Writer::new();
+        w.string("sunfall:rare");
+        let mut r = Reader::new(&w.data);
+        let read = Component::read(component::TOOLTIP_STYLE, &mut r).unwrap();
+        assert_eq!(read, Component::Ident("sunfall:rare".into()));
+        assert_eq!(r.remaining(), 0);
+        let mut again = Writer::new();
+        read.write(component::TOOLTIP_STYLE, &mut again);
         assert_eq!(again.data, w.data);
     }
 
@@ -2390,5 +2484,31 @@ mod tests {
             written(ServerVersion::V26_2, vec![(component::DAMAGE_TYPE, raw(5))]),
             [1, 0x9e, 0x07, 1, 0, 8, 5]
         );
+    }
+}
+
+#[cfg(test)]
+mod untyped_entity_data_tests {
+    use super::*;
+
+    #[test]
+    fn an_older_servers_entity_data_becomes_typed_and_back() {
+        let report = r#"{"minecraft:entity_type":{"entries":{"minecraft:armor_stand":{"protocol_id":5}}}}"#;
+        crate::registry::set_builtin_names(Arc::new(crate::registry::Builtin::parse(report).unwrap()));
+        let old = Tag::compound([
+            ("id", Tag::String("minecraft:armor_stand".into())),
+            ("Invisible", Tag::Byte(1)),
+        ]);
+        let mut w = Writer::new();
+        w.nbt(&old);
+        let typed = read_untyped_entity_data(component::ENTITY_DATA, &mut Reader::new(&w.data)).unwrap();
+        let mut r = Reader::new(&typed);
+        assert_eq!(r.varint().unwrap(), 5);
+        let tag = r.nbt().unwrap();
+        assert!(tag.get("id").is_none());
+        assert!(matches!(tag.get("Invisible"), Some(Tag::Byte(1))));
+        let back = write_untyped_entity_data(component::ENTITY_DATA, &typed).unwrap();
+        let tag = Reader::new(&back).nbt().unwrap();
+        assert!(matches!(tag.get("id"), Some(Tag::String(name)) if name.to_string_lossy() == "minecraft:armor_stand"));
     }
 }

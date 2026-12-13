@@ -2,12 +2,11 @@
 
 # YOUlauncher
 
-**A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust.**
+**A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust — on PC and on Nintendo Switch.**
 
-![Version](https://img.shields.io/badge/version-1.0.1-8b5cf6)
+![Version](https://img.shields.io/badge/Windows-1.0.2-8b5cf6?logo=windows)
+![Switch](https://img.shields.io/badge/Switch-1.0.0-e60012?logo=nintendoswitch)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
-![Windows](https://img.shields.io/badge/Windows-available-0078d4?logo=windows)
-![Switch](https://img.shields.io/badge/Switch-coming%20soon-e60012?logo=nintendoswitch)
 ![Android](https://img.shields.io/badge/Android-coming%20soon-3ddc84?logo=android)
 
 🌌 **Website / Site : [b-loom.github.io/YOUlauncher](https://b-loom.github.io/YOUlauncher/)**
@@ -22,35 +21,36 @@
 
 ## 🇬🇧 English
 
-YOUlauncher plays **Minecraft 26.3 rewritten in Rust**: the game runs natively, **without the Java
-virtual machine**. It also launches other Rust Minecraft clients (in beta). Official Minecraft: Java
-Edition versions are not offered: play them with Mojang's official launcher and your account. Native interface (egui), asynchronous core (Tokio): no
-Electron, no web page, no Python.
+YOUlauncher plays **Minecraft 26.3 rewritten in Rust** (the Horizon engine): the game runs natively,
+**without the Java virtual machine**, on **Windows** and on a **Nintendo Switch** (homebrew).
+Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no Python.
 
-> **YOUlauncher 1.0.1** — Minecraft: Java Edition versions removed (1.0.0 is withdrawn). The launcher will keep getting better: more
-> settings, a full English interface, more Rust versions. **The Nintendo Switch and Android versions
-> are coming very soon.**
+> [!IMPORTANT]
+> **You must own Minecraft: Java Edition.** YOUlauncher ships **no Mojang file** (textures, sounds,
+> game data): the Rust engine builds them from **your own copy** of the game. Without the game
+> bought on your Microsoft account, you cannot play the Rust version, neither on PC nor on Switch.
+
+> **YOUlauncher 1.0.2 (Windows) and YOUlauncher 1.0.0 for Nintendo Switch** — the launcher is
+> redesigned, and Minecraft Java now runs on the Switch, with its own launcher, servers, worlds and
+> resource packs shared with the PC.
+
+### A word from Bloom
+
+> Hello! I'm Bloom. I created this project first because there was no Minecraft Java on the
+> Switch, and then because it was a dream I had always wanted to make come true: playing Minecraft
+> Java on my Switch. And here it is! A huge thank you to **Horizon** and to **Claude** (Anthropic's
+> AI): without them, this project would never have existed. Thank you from the bottom of my heart
+> for helping me make a dream I have had since I was little come true.
 
 ### Progress
 
-**🖥️ Windows (PC)** — ✅ available now, in this repository
+**🖥️ Windows (PC)** — ✅ available: YOUlauncher 1.0.2
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — 🚧 separate project, **90 % → 95 %** (updated 12/12/2026): a homebrew (Atmosphère) that runs the Rust 26.3 engine on a real console
+**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.0 for Switch (homebrew, Atmosphère)
 
-- the game runs smoothly: no freeze, the controller works, back to the HOME menu without an error;
-- **the YOUlauncher launcher on the Switch**, before the game;
-- **TV mode (dock)** works, up to 60 frames per second, with a sharper picture;
-- **servers**: with the PC's Microsoft session or offline, chosen in the Account page without
-  signing out; servers with a big resource pack (evolucraft) load it;
-- **worlds and resource packs between the PC and the Switch** over the Wi-Fi, with a % on both sides;
-- the game follows the console's language (French, English, Spanish…).
-
-Coming next, probably finished on Sunday 13/12/2026: the Switch launcher in the console's language
-and a smoother game on servers with a big pack.
-
-<img src="assets/readme/progress-switch-2026-12-12.svg" width="460" alt="Nintendo Switch: 95 %">
+<img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch: 100 %">
 
 **📱 Android** — 🔜 not started yet, coming soon
 
@@ -62,97 +62,191 @@ and a smoother game on servers with a big pack.
 
 ### Screenshots
 
+**🖥️ PC (Windows)**
+
 <table>
 <tr>
-<td width="50%"><img src="assets/screenshots/launcher-home.png" alt="Launcher home page"></td>
-<td width="50%"><img src="assets/screenshots/launcher-play.png" alt="Play page with the Horizon instance"></td>
+<td width="50%"><img src="assets/screenshots/pc-1-launcher-home.webp" alt="Launcher home page on PC"></td>
+<td width="50%"><img src="assets/screenshots/pc-2-launcher-play.png" alt="Play page with the Rust instances"></td>
 </tr>
 <tr>
-<td width="50%"><img src="assets/screenshots/game-title.webp" alt="Title screen of the Rust 26.3 engine"></td>
-<td width="50%"><img src="assets/screenshots/game-world.webp" alt="A world in the Rust 26.3 engine, 118 fps"></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><img src="assets/screenshots/game-multiplayer.webp" width="70%" alt="Multiplayer server list"></td>
+<td width="50%"><img src="assets/screenshots/pc-3-title.webp" alt="Title screen of the Rust 26.3 engine on PC"></td>
+<td width="50%"><img src="assets/screenshots/pc-4-world.webp" alt="A world in the Rust 26.3 engine on PC, 107 fps"></td>
 </tr>
 </table>
 
-<sub>Captured on Windows, with YOUlauncher 1.0.0 and the Horizon Rust 26.3 engine.</sub>
+**🎮 Nintendo Switch**
 
-### Download
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/switch-1-title.webp" alt="Title screen on the Switch"></td>
+<td width="50%"><img src="assets/screenshots/switch-2-world.webp" alt="A LAN world on the Switch, with a PC player"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/switch-3-hypixel.webp" alt="Hypixel on the Switch"></td>
+<td width="50%"><img src="assets/screenshots/switch-4-launcher.png" alt="The YOUlauncher launcher on the Switch"></td>
+</tr>
+</table>
 
-1. Open the **[Releases](../../releases)** page.
-2. Take **`YOUlauncher-setup-1.0.1.exe`** (installer) or **`YOUlauncher-portable-1.0.1.zip`**
+---
+
+## 🖥️ PC (Windows)
+
+### Download and install
+
+1. Open the **[Releases](../../releases/latest)** page.
+2. Take **`YOUlauncher-setup-1.0.2.exe`** (installer) or **`YOUlauncher-portable-1.0.2.zip`**
    (portable: everything stays in its folder, a USB stick works too).
 3. Windows 10 or 11, 64-bit.
 
-When a new version is released, **YOUlauncher shows a window at startup** to download and install
-it in one click. A portable copy keeps its settings, accounts and worlds: the new version takes them
-over on its first start.
+**Already have YOUlauncher?** When a new version is out, **YOUlauncher shows a window at startup**
+to download and install it in one click. Please install it: older versions are no longer fixed.
 
 ### Before playing the Rust 26.3 engine
 
-The Rust engine ships **no Mojang file** (textures, sounds, game data): nobody may redistribute them.
-On its first launch it builds them **from your own copy of Minecraft 26.3**:
+1. In the **official Minecraft Launcher**, launch **Minecraft 26.3 once** with the account that
+   owns the game, then close it.
+2. In YOUlauncher, create a **Rust 26.3** instance (Play › New instance) and play. The first launch
+   prepares the game's resources from your copy (2 to 5 minutes); the next ones start right away.
 
-1. In the **official Minecraft Launcher**, launch **Minecraft 26.3 once** with an account that owns
-   the game, then close it.
-2. In YOUlauncher, create a **Rust 26.3** instance (Play › Horizon › New instance) and play. The
-   first launch prepares the resources (2 to 5 minutes); the next ones start right away.
+### Add your account
 
-### Playing with a premium (paid) account
+- **Microsoft account (premium)**, for online servers (Hypixel…) and your real skin. Signing in
+  directly inside YOUlauncher needs an application approved by Mojang, which YOUlauncher does not
+  have yet, so it goes through the **official launcher**:
+  1. Close the official Minecraft Launcher.
+  2. In YOUlauncher: **Accounts › Your official launcher account › Add to the official launcher**.
+  3. Open the official launcher, pick the **YOUlauncher Rust 26.3** installation and click **Play**.
 
-To join online servers (Hypixel, etc.) and have your skin seen by everyone, the game needs your
-**Microsoft account**. Signing in **directly inside YOUlauncher** needs an application approved by
-Mojang (the way Lunar Client has one); YOUlauncher's is not approved yet. Until then, go through
-the **official launcher**, which signs you in itself:
+  The official launcher signs you in as usual and hands your session to the Rust engine. Your
+  password and tokens never go through YOUlauncher.
+- **Offline profile** (Accounts › Offline profile): single player, LAN and the servers that accept
+  offline players. You can give it your own skin; only you see it.
 
-1. Close the official Minecraft Launcher.
-2. In YOUlauncher: **Accounts › Your official launcher account › Add to the official launcher**.
-3. Open the official launcher, pick the **YOUlauncher Rust 26.3** installation and click **Play**.
+### Resource packs
 
-The official launcher signs you in as usual and hands your session to YOUlauncher's Rust engine,
-exactly as it hands it to the normal game. You get online servers and your real skin, on the same
-worlds and settings as your YOUlauncher instance. Your password and tokens never go through
-YOUlauncher.
+In the game: **Options › Resource Packs › Open Pack Folder**, drop the pack's `.zip` in it, then
+turn it on in the list. Servers with their own pack (evolucraft…) load it by themselves.
 
-**Without a Microsoft account**, an **offline profile** (Accounts › Offline profile) plays single
-player, LAN and the servers that accept offline players. Its skin is only seen by you.
+### Mods
+
+- **Horizon mods (`.hmod`)**: the **Mods** page shows Horizon's catalogue and installs a mod in one
+  click into the chosen Rust instance.
+- **Official versions with Fabric, Quilt, Forge or NeoForge**: the **Official versions** page lists
+  the versions of your Minecraft folder and adds a mod loader; mods and modpacks come from
+  [Modrinth](https://modrinth.com).
 
 ### Features
 
-- **Minecraft 26.3 in Rust** (engine based on Horizon), without the JVM.
-- **Servers from 1.20.2 to 26.3**, and 1.8.9, with the 26.3 engine: pick the version in
-  Options › YOUlauncher Options › YOUlauncher › Server version (or Auto), like ViaFabricPlus.
-- **Homes** in single player: `/sethome`, `/home`, `/homelist`, `/delhome`.
-- **`/spec`**: spectator mode without cheats, to show your world on stream.
-- **Twitch chat in game** (Options › YOUlauncher Options › Streamer, then `/twitch <channel>`): only
-  you see it, in single player and on servers.
-- **Zoom** (V, YOUlauncher category in Controls), **windowed fullscreen** (no more black screen),
-  **your own skin** on an offline profile.
-- **Other Rust clients**: Leafish (servers 1.7.10 to 1.19.2), PommeMC, RustCraft.
-- **Verified downloads**, automatic Java, independent instances, servers, worlds (import from the
-  official launcher or another version), screenshots, backups.
-- **Language**: follows Windows (French or English), or chosen in Settings. The English interface
-  is still being finished: a few sentences are still in French.
+- **Minecraft 26.3 in Rust** (Horizon engine), without the JVM.
+- **Servers from 1.20.2 to 26.3, and 1.8.9**: Options › YOUlauncher Options › YOUlauncher › Server
+  version (or Auto), like ViaFabricPlus.
+- **Homes** in single player (`/sethome`, `/home`, `/homelist`, `/delhome`), **`/spec`** without
+  cheats, **Twitch chat in game**, **zoom**, **windowed fullscreen**.
+- **Light or dark theme**, verified downloads, automatic Java, independent instances, servers,
+  worlds, screenshots, backups.
+- **The Switch** from the PC (Accounts › Nintendo Switch): send your session, resource packs and
+  worlds to the console, and get your Switch worlds back.
+- **Language**: follows Windows (French or English), or chosen in Settings.
+
+---
+
+## 🎮 Nintendo Switch
+
+YOUlauncher for Switch is a **homebrew**: it needs a Switch that runs **custom firmware
+(Atmosphère)**. It runs the same Rust 26.3 engine as on PC, with its own launcher.
 
 > [!WARNING]
-> **The other clients are betas: expect A LOT of bugs and crashes.** PommeMC, RustCraft, Leafish
-> and YOUlauncher 1.8.9 (the tabs next to Rust 26.3 on the Play page) have not been improved or
-> really tested yet. **Play with the Rust 26.3 engine (Horizon) first**: it is the version
-> YOUlauncher is built around and the one that is tested.
-> **These clients are removed in YOUlauncher 1.0.2.**
+> Play on an **emuMMC** and **block Nintendo's servers** on it (Atmosphère's hosts file or 90DNS)
+> before going online: a console that reaches Nintendo with homebrew can be **banned**. Modifying
+> your console is at your own risk.
 
-### Coming in 1.0.2
+### What you need
 
-- A **redesigned launcher** (icon bar, big Play button, light or dark theme) and a **new logo**.
-- **Official versions** with Fabric, Quilt, Forge or NeoForge, and **Horizon mods** in one click.
-- Your **worlds, servers and settings kept** at every update, and a news window after each one.
-- PommeMC, RustCraft, Leafish and YOUlauncher 1.8.9 **removed**.
+- A Switch with **Atmosphère** and the **Homebrew Menu** (hbmenu).
+- **Minecraft: Java Edition** on your account, and a **Windows PC** with YOUlauncher 1.0.2: the
+  game's resources are prepared on the PC, from your copy.
+- The Switch and the PC on the **same Wi-Fi** (for the account, the packs and the worlds).
+
+### Install
+
+1. On the PC, play the **Rust 26.3** instance once (see *Before playing* above): YOUlauncher
+   prepares the resources in `%APPDATA%\YOUlauncher\horizon\resources\<version>\`.
+2. Copy **the content** of that folder to the SD card, in `sdmc:/switch/YOUlauncher/resources/`
+   (it must contain `horizon-resources.json`).
+3. Download **`YOUlauncher-Horizon-1.0.0.nro`** from the **[Releases](../../releases/latest)** page,
+   rename it **`YOUlauncher-Horizon.nro`** and put it in `sdmc:/switch/YOUlauncher/`.
+4. Start the Homebrew Menu **by holding R while launching a game** (application mode, the game needs
+   all its memory: not from the Album), then open **YOUlauncher**.
+5. At its first start, the Switch checks that Minecraft Java Edition is on your PC: on the PC, open
+   **Accounts › Nintendo Switch**, type the address and the code the Switch shows, then **Send to
+   the Switch**.
+
+### Add your account
+
+- **Microsoft account**: on the PC, launch « YOUlauncher Rust 26.3 » once from the official
+  launcher (YOUlauncher keeps the session, about 24 h). On the Switch, open **Accounts › Receive the
+  session from the PC**; on the PC, **Accounts › Nintendo Switch**, type the address and the code,
+  **Send to the Switch**.
+- **Offline**: choose it in the Switch's **Accounts** page (single player, LAN, servers that accept
+  offline players). You can switch between both without signing out.
+
+### Resource packs and worlds
+
+On the Switch, open **Screenshots and worlds › Exchange with the PC** (or, in the game, **Open Pack
+Folder**): it shows an address and a code. On the PC, in **Accounts › Nintendo Switch**, type them,
+then **Send packs…**, **Send a world…** or **Get a world…**. A % is shown on both sides. In the
+game, open **Options › Resource Packs** again to turn the pack on.
+
+### Mods
+
+Not on the Switch for now: the console cannot load native mods (`.dll`) and cannot compile wasm mods
+while the game runs. Resource packs work.
+
+### Controls
+
+| Controller | In game | In menus |
+|---|---|---|
+| Left stick | move | move the cursor |
+| Right stick | look | scroll |
+| ZR | break, hit | left click |
+| ZL | place, use | right click |
+| A | jump | left click |
+| B | sneak | back |
+| X | inventory | Shift |
+| Y | drop the item | right click |
+| L / R | previous / next item | |
+| Left stick click | sprint | |
+| Right stick click | change view (F5) | |
+| + | pause | back |
+
+The touch screen works as a mouse; a USB keyboard and mouse work too.
+
+### Updates
+
+The Switch looks for new versions itself: **Settings › Check for an update**. It downloads the new
+`.nro` from this page and starts it next time. A new version is also announced on the launcher's
+home page. Please install it: older versions are no longer fixed.
+
+### Known issues
+
+- On some **1.21.8 servers** (Hypixel, Pika), picking up items, clicking NPCs and some chunks
+  loading can still fail. Fixing it is the next step.
+- The game's resources are prepared on a PC (the Switch cannot run Mojang's Java tools).
+- No mods on the Switch yet.
+
+---
+
+## 🐞 Found a bug?
+
+Please tell us on GitHub: **[open an issue](../../issues/new)**, with what you did, what happened,
+your version (Windows 1.0.2 / Switch 1.0.0) and a screenshot if you can. **Never post** your
+password, your tokens or your console's keys.
 
 > [!CAUTION]
-> **Use YOUlauncher at your own risk.** The author is **not responsible** for bans (on servers or
-> anywhere else), crashes, lost worlds or data, or any other problem caused by YOUlauncher or the
-> clients it launches. The software is provided "as is", without any warranty (see the licences).
+> **Use YOUlauncher at your own risk.** The author is **not responsible** for bans (on servers,
+> on Nintendo's network or anywhere else), crashes, lost worlds or data, or any other problem caused
+> by YOUlauncher. The software is provided "as is", without any warranty (see the licences).
 
 ### Credits
 
@@ -160,13 +254,14 @@ YOUlauncher stands on the work of these projects. Thank you to their authors.
 
 | Project | What YOUlauncher uses | Licence |
 | --- | --- | --- |
-| [Horizon](https://github.com/horizon-rust/horizon) — Ludovic Marie and the Horizon team | The Minecraft 26.3 engine rewritten in Rust (`engine/`), modified by YOUlauncher | LGPL-3.0-or-later |
-| [Leafish](https://github.com/Lea-fish/Leafish) — Thinkofdeath, iceiix, terrarier2111 and contributors (fork of [Stevenarella](https://github.com/iceiix/stevenarella)) | The Rust multiplayer client (`engine-multi/`) | MIT or Apache-2.0 |
-| [Valence](https://github.com/valence-rs/valence) — Ryan Johnson and contributors | The Rust 1.19.2 single-player server (`engine-server/`) | MIT |
-| [PommeMC](https://github.com/PommeMC/Client) — the PommeMC team (with SteelMC) | A Rust 26.3 client, launched as a separate program | GPL-3.0 |
-| [RustCraft](https://github.com/RustCraftMC/RustCraft-Public) — the RustCraft team | A Rust 1.8.9 client, launched as a separate program (build it yourself: `packaging\build-rustcraft.ps1`) | Non-commercial licence |
-| [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs) and every crate in `Cargo.lock` | Interface, async core, network, rendering | MIT / Apache-2.0 |
+| [Horizon](https://gitlab.com/horizon-rust/horizon) — Ludovic Marie and the Horizon team | The Minecraft 26.3 engine rewritten in Rust (`engine/`), modified by YOUlauncher | LGPL-3.0-or-later |
+| [Lciarallo/horizon-nx](https://github.com/Lciarallo/horizon-nx) | The Switch sound backend of cpal, the idea of sending files over FTP | GPL-3.0 |
+| [KoHaku743/horizon-nx](https://github.com/KoHaku743/horizon-nx) (Horizon NX) | When to boost the CPU while loading, the distance limits measured on a console | LGPL-3.0 |
+| [OverkillLabs3/horizon-nx2](https://github.com/OverkillLabs3/horizon-nx2) | Faster resizing of animated sprites | LGPL-3.0 |
+| [devkitPro](https://devkitpro.org) — devkitA64, libnx, switch-mesa, switch-tools | Building the Switch homebrew, the Switch system library, OpenGL ES | ISC / MIT / GPL tools |
+| [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs), [cpal](https://github.com/RustAudio/cpal) and every crate in `Cargo.lock` | Interface, async core, network, rendering, sound | MIT / Apache-2.0 |
 | [Modrinth](https://modrinth.com) | Mods and modpacks API | — |
+| [Claude](https://claude.ai) (Anthropic) | Helped write and test the code of this project | — |
 
 YOUlauncher is not affiliated with or endorsed by these projects.
 
@@ -174,19 +269,19 @@ YOUlauncher is not affiliated with or endorsed by these projects.
 
 - Launcher: `cargo build --release` → `target\release\YOUlauncher.exe`.
 - Rust engine: `packaging\build-engine.ps1` (about 1 hour the first time).
-- Portable version: `packaging\make-portable.ps1`; installer and GitHub release:
-  `packaging\release.ps1`.
-- Microsoft sign-in inside YOUlauncher: an Azure application approved by Mojang,
-  [docs/microsoft-auth.md](docs/microsoft-auth.md).
+- Portable version and installer: `packaging\make-portable.ps1`, `packaging\release.ps1`.
+- Switch homebrew: `switch\build.ps1` (devkitPro and Rust nightly, see [switch/README.md](switch/README.md)).
 
 ### Licence
 
 - `crates/` (the launcher): MIT, see [LICENSE](LICENSE).
 - `engine/` (the engine, derived from Horizon): LGPL-3.0-or-later, see `engine/LICENSE`.
-- `engine-multi/` (Leafish): MIT or Apache-2.0. `engine-server/` (Valence): MIT.
+- `switch/` (the Switch homebrew): it contains GPL-3.0 code (Lciarallo/horizon-nx), so the `.nro`
+  is distributed under GPL-3.0, with its sources in this repository.
 
-Minecraft is a trademark of Mojang AB and Microsoft. YOUlauncher is not affiliated with or endorsed
-by Mojang or Microsoft, and ships no game file: they come from Mojang or from your own copy.
+Minecraft is a trademark of Mojang AB and Microsoft. Nintendo Switch is a trademark of Nintendo.
+YOUlauncher is not affiliated with or endorsed by Mojang, Microsoft or Nintendo, and ships no game
+file: they come from your own copy.
 
 ---
 
@@ -194,36 +289,38 @@ by Mojang or Microsoft, and ships no game file: they come from Mojang or from yo
 
 ## 🇫🇷 Français
 
-YOUlauncher fait jouer à **Minecraft 26.3 réécrit en Rust** : le jeu tourne nativement, **sans la
-machine virtuelle Java**. Il lance aussi d'autres clients Minecraft en Rust (en bêta). Les versions
-officielles de Minecraft: Java Edition ne sont pas proposées : joue-y avec le launcher officiel de
-Mojang et ton compte. Interface native (egui), cœur
-asynchrone (Tokio) : pas d'Electron, pas de page web, pas de Python.
+YOUlauncher fait jouer à **Minecraft 26.3 réécrit en Rust** (le moteur Horizon) : le jeu tourne
+nativement, **sans la machine virtuelle Java**, sur **Windows** et sur une **Nintendo Switch**
+(homebrew). Interface native (egui), cœur asynchrone (Tokio) : pas d'Electron, pas de page web, pas
+de Python.
 
-> **YOUlauncher 1.0.1** — versions de Minecraft: Java Edition retirées (la 1.0.0 est retirée). Le launcher va continuer de s'améliorer : plus
-> de réglages, une interface anglaise complète, d'autres versions en Rust. **Les versions Nintendo
-> Switch et Android arrivent très bientôt.**
+> [!IMPORTANT]
+> **Il faut posséder Minecraft: Java Edition.** YOUlauncher ne contient **aucun fichier de Mojang**
+> (textures, sons, données du jeu) : le moteur Rust les fabrique à partir de **ta propre copie** du
+> jeu. Sans le jeu acheté sur ton compte Microsoft, il est impossible de jouer à la version Rust, ni
+> sur PC ni sur Switch.
+
+> **YOUlauncher 1.0.2 (Windows) et YOUlauncher 1.0.0 pour Nintendo Switch** — le launcher est
+> refait, et Minecraft Java tourne maintenant sur la Switch, avec son propre launcher, les serveurs,
+> les mondes et les packs de ressources partagés avec le PC.
+
+### Le mot de Bloom
+
+> Bonjour ! Je suis Bloom. J'ai voulu créer ce projet d'abord parce qu'il n'existait pas de
+> Minecraft Java sur Switch, et ensuite parce que c'est un rêve que j'ai toujours voulu réaliser :
+> jouer à Minecraft Java sur ma Switch. Et voilà, ce projet est né ! Un immense merci à **Horizon**
+> et à **Claude** (l'IA d'Anthropic) : sans eux, ce projet n'aurait jamais vu le jour. Merci du fond
+> du cœur de m'avoir aidé à réaliser un rêve que j'ai depuis tout petit.
 
 ### Avancement
 
-**🖥️ Windows (PC)** — ✅ disponible maintenant, dans ce dépôt
+**🖥️ Windows (PC)** — ✅ disponible : YOUlauncher 1.0.2
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — 🚧 projet à part, **90 % → 95 %** (mis à jour le 12/12/2026) : un homebrew (Atmosphère) qui fait tourner le moteur Rust 26.3 sur une vraie console
+**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.0 pour Switch (homebrew, Atmosphère)
 
-- le jeu est fluide : plus de gel, la manette marche, retour au menu HOME sans erreur ;
-- **le launcher YOUlauncher sur la Switch**, avant le jeu ;
-- le **mode TV (dock)** marche, jusqu'à 60 images par seconde, avec une image plus nette ;
-- **les serveurs** : avec la session Microsoft du PC ou hors ligne, au choix dans la page Compte sans
-  se déconnecter ; les serveurs avec un gros pack de ressources (evolucraft) le chargent ;
-- **mondes et packs de ressources entre le PC et la Switch** par le Wi-Fi, avec un % des deux côtés ;
-- le jeu suit la langue de la console (français, anglais, espagnol…).
-
-Prochainement, sûrement fini le dimanche 13/12/2026 : le launcher de la Switch dans la langue de la
-console et un jeu plus fluide sur les serveurs avec un gros pack.
-
-<img src="assets/readme/progress-switch-2026-12-12.svg" width="460" alt="Nintendo Switch : 95 %">
+<img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch : 100 %">
 
 **📱 Android** — 🔜 pas encore commencé, bientôt
 
@@ -235,100 +332,197 @@ console et un jeu plus fluide sur les serveurs avec un gros pack.
 
 ### Captures d'écran
 
+**🖥️ PC (Windows)**
+
 <table>
 <tr>
-<td width="50%"><img src="assets/screenshots/launcher-home.png" alt="Accueil du launcher"></td>
-<td width="50%"><img src="assets/screenshots/launcher-play.png" alt="Page Jouer avec l'instance Horizon"></td>
+<td width="50%"><img src="assets/screenshots/pc-1-launcher-home.webp" alt="Accueil du launcher sur PC"></td>
+<td width="50%"><img src="assets/screenshots/pc-2-launcher-play.png" alt="Page Jouer avec les instances Rust"></td>
 </tr>
 <tr>
-<td width="50%"><img src="assets/screenshots/game-title.webp" alt="Écran titre du moteur Rust 26.3"></td>
-<td width="50%"><img src="assets/screenshots/game-world.webp" alt="Un monde dans le moteur Rust 26.3, 118 images/s"></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><img src="assets/screenshots/game-multiplayer.webp" width="70%" alt="Liste des serveurs multijoueur"></td>
+<td width="50%"><img src="assets/screenshots/pc-3-title.webp" alt="Écran titre du moteur Rust 26.3 sur PC"></td>
+<td width="50%"><img src="assets/screenshots/pc-4-world.webp" alt="Un monde dans le moteur Rust 26.3 sur PC, 107 images/s"></td>
 </tr>
 </table>
 
-<sub>Capturées sur Windows, avec YOUlauncher 1.0.0 et le moteur Horizon Rust 26.3.</sub>
+**🎮 Nintendo Switch**
 
-### Télécharger
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/switch-1-title.webp" alt="Écran titre sur la Switch"></td>
+<td width="50%"><img src="assets/screenshots/switch-2-world.webp" alt="Un monde en LAN sur la Switch, avec un joueur du PC"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/switch-3-hypixel.webp" alt="Hypixel sur la Switch"></td>
+<td width="50%"><img src="assets/screenshots/switch-4-launcher.png" alt="Le launcher YOUlauncher sur la Switch"></td>
+</tr>
+</table>
 
-1. Ouvre la page **[Releases](../../releases)**.
-2. Prends **`YOUlauncher-setup-1.0.1.exe`** (installateur) ou **`YOUlauncher-portable-1.0.1.zip`**
+---
+
+## 🖥️ PC (Windows)
+
+### Télécharger et installer
+
+1. Ouvre la page **[Releases](../../releases/latest)**.
+2. Prends **`YOUlauncher-setup-1.0.2.exe`** (installateur) ou **`YOUlauncher-portable-1.0.2.zip`**
    (portable : tout reste dans son dossier, ça marche aussi sur une clé USB).
 3. Windows 10 ou 11, 64 bits.
 
-Quand une nouvelle version sort, **YOUlauncher affiche une fenêtre au démarrage** pour la
-télécharger et l'installer en un clic. Une copie portable garde ses réglages, comptes et mondes : la
-nouvelle version les reprend à son premier démarrage.
+**Tu as déjà YOUlauncher ?** Quand une nouvelle version sort, **YOUlauncher affiche une fenêtre au
+démarrage** pour la télécharger et l'installer en un clic. Installe-la : les anciennes versions ne
+sont plus corrigées.
 
 ### Avant de jouer au moteur Rust 26.3
 
-Le moteur Rust ne contient **aucun fichier de Mojang** (textures, sons, données du jeu) : personne
-n'a le droit de les redistribuer. À son premier lancement, il les prépare **à partir de ta propre
-copie de Minecraft 26.3** :
+1. Dans le **launcher officiel de Minecraft**, lance **la 26.3 une fois** avec le compte qui
+   possède le jeu, puis ferme-la.
+2. Dans YOUlauncher, crée une instance **Rust 26.3** (Jouer › Nouvelle instance) et joue. Le premier
+   lancement prépare les ressources du jeu à partir de ta copie (2 à 5 minutes) ; les suivants
+   démarrent tout de suite.
 
-1. Dans le **launcher officiel de Minecraft**, lance **la 26.3 une fois** avec un compte qui possède
-   le jeu, puis ferme-la.
-2. Dans YOUlauncher, crée une instance **Rust 26.3** (Jouer › Horizon › Nouvelle instance) et joue.
-   Le premier lancement prépare les ressources (2 à 5 minutes) ; les suivants démarrent tout de suite.
+### Ajouter ton compte
 
-### Jouer avec un compte premium (payant)
+- **Compte Microsoft (premium)**, pour les serveurs en ligne (Hypixel…) et ton vrai skin. Se
+  connecter directement dans YOUlauncher demande une application approuvée par Mojang, que
+  YOUlauncher n'a pas encore : on passe donc par le **launcher officiel** :
+  1. Ferme le launcher officiel de Minecraft.
+  2. Dans YOUlauncher : **Comptes › Ton compte du launcher officiel › Ajouter au launcher officiel**.
+  3. Ouvre le launcher officiel, choisis l'installation **YOUlauncher Rust 26.3** et clique **Jouer**.
 
-Pour rejoindre les serveurs en ligne (Hypixel, etc.) et que ton skin soit vu par tout le monde, le
-jeu a besoin de ton **compte Microsoft**. La connexion **directement dans YOUlauncher** demande une
-application approuvée par Mojang (comme celle de Lunar Client) ; celle de YOUlauncher ne l'est pas
-encore. En attendant, passe par le **launcher officiel**, qui te connecte lui-même :
+  Le launcher officiel te connecte comme d'habitude et donne ta session au moteur Rust. Ton mot de
+  passe et tes jetons ne passent jamais par YOUlauncher.
+- **Profil hors ligne** (Comptes › Profil hors ligne) : solo, LAN et serveurs qui acceptent les
+  joueurs hors ligne. Tu peux lui donner ton propre skin ; toi seul le vois.
 
-1. Ferme le launcher officiel de Minecraft.
-2. Dans YOUlauncher : **Comptes › Ton compte du launcher officiel › Ajouter au launcher officiel**.
-3. Ouvre le launcher officiel, choisis l'installation **YOUlauncher Rust 26.3** et clique **Jouer**.
+### Packs de ressources
 
-Le launcher officiel te connecte comme d'habitude et donne ta session au moteur Rust de YOUlauncher,
-exactement comme il la donne au jeu normal. Tu as les serveurs en ligne et ton vrai skin, sur les
-mêmes mondes et réglages que ton instance YOUlauncher. Ton mot de passe et tes jetons ne passent
-jamais par YOUlauncher.
+Dans le jeu : **Options › Packs de ressources › Ouvrir le dossier des packs**, dépose le `.zip` du
+pack dedans, puis active-le dans la liste. Les serveurs qui ont leur propre pack (evolucraft…) le
+chargent tout seuls.
 
-**Sans compte Microsoft**, un **profil hors ligne** (Comptes › Profil hors ligne) joue en solo, en
-LAN et sur les serveurs qui acceptent les joueurs hors ligne. Son skin n'est vu que par toi.
+### Mods
+
+- **Mods Horizon (`.hmod`)** : la page **Mods** affiche le catalogue d'Horizon et installe un mod
+  en un clic dans l'instance Rust choisie.
+- **Versions officielles avec Fabric, Quilt, Forge ou NeoForge** : la page **Versions officielles**
+  liste les versions de ton dossier Minecraft et y ajoute un chargeur de mods ; mods et modpacks
+  viennent de [Modrinth](https://modrinth.com).
 
 ### Fonctionnalités
 
-- **Minecraft 26.3 en Rust** (moteur basé sur Horizon), sans JVM.
-- **Serveurs de 1.20.2 à 26.3**, et 1.8.9, avec le moteur 26.3 : choisis la version dans
-  Options › Options YOUlauncher › YOUlauncher › Version des serveurs (ou Auto), comme ViaFabricPlus.
-- **Homes** en solo : `/sethome`, `/home`, `/homelist`, `/delhome`.
-- **`/spec`** : mode spectateur sans triches, pour montrer ton monde en live.
-- **Chat Twitch dans le jeu** (Options › Options YOUlauncher › Streamer, puis `/twitch <chaîne>`) :
-  toi seul le vois, en solo comme sur un serveur.
-- **Zoom** (V, catégorie YOUlauncher dans Contrôles), **plein écran fenêtré** (fini l'écran noir),
-  **ton propre skin** sur un profil hors ligne.
-- **D'autres clients en Rust** : Leafish (serveurs 1.7.10 à 1.19.2), PommeMC, RustCraft.
-- **Téléchargements vérifiés**, Java automatique, instances indépendantes, serveurs, mondes (import
-  depuis le launcher officiel ou une autre version), captures, sauvegardes.
+- **Minecraft 26.3 en Rust** (moteur Horizon), sans JVM.
+- **Serveurs de 1.20.2 à 26.3, et 1.8.9** : Options › Options YOUlauncher › YOUlauncher › Version
+  des serveurs (ou Auto), comme ViaFabricPlus.
+- **Homes** en solo (`/sethome`, `/home`, `/homelist`, `/delhome`), **`/spec`** sans triches,
+  **chat Twitch dans le jeu**, **zoom**, **plein écran fenêtré**.
+- **Thème clair ou sombre**, téléchargements vérifiés, Java automatique, instances indépendantes,
+  serveurs, mondes, captures, sauvegardes.
+- **La Switch** depuis le PC (Comptes › Nintendo Switch) : envoie ta session, tes packs de
+  ressources et tes mondes à la console, et récupère les mondes de ta Switch.
 - **Langue** : suit celle de Windows (français ou anglais), ou se choisit dans Paramètres.
-  L'interface anglaise est encore en cours : quelques phrases restent en français.
+
+---
+
+## 🎮 Nintendo Switch
+
+YOUlauncher pour Switch est un **homebrew** : il faut une Switch avec un **firmware modifié
+(Atmosphère)**. Il fait tourner le même moteur Rust 26.3 que sur PC, avec son propre launcher.
 
 > [!WARNING]
-> **Les autres clients sont des bêtas : attends-toi à ÉNORMÉMENT de bugs et de crashs.** PommeMC,
-> RustCraft, Leafish et YOUlauncher 1.8.9 (les onglets à côté de Rust 26.3 dans la page Jouer)
-> n'ont pas encore été améliorés ni vraiment testés. **Joue surtout avec le moteur Rust 26.3
-> (Horizon)** : c'est la version autour de laquelle YOUlauncher est construit, et celle qui est
-> testée. **Ces clients sont supprimés dans YOUlauncher 1.0.2.**
+> Joue sur une **emuMMC** et **bloque les serveurs de Nintendo** dessus (fichier hosts d'Atmosphère
+> ou 90DNS) avant d'aller en ligne : une console qui contacte Nintendo avec des homebrews risque
+> d'être **bannie**. Modifier ta console se fait à tes propres risques.
 
-### À venir dans la 1.0.2
+### Ce qu'il faut
 
-- Un **launcher refait** (barre d'icônes, grand bouton Jouer, thème clair ou sombre) et un
-  **nouveau logo**.
-- Les **versions officielles** avec Fabric, Quilt, Forge ou NeoForge, et les **mods Horizon** en un
-  clic.
-- Tes **mondes, serveurs et réglages gardés** à chaque mise à jour, et une fenêtre des nouveautés.
-- PommeMC, RustCraft, Leafish et YOUlauncher 1.8.9 **supprimés**.
+- Une Switch avec **Atmosphère** et le **Homebrew Menu** (hbmenu).
+- **Minecraft: Java Edition** sur ton compte, et un **PC Windows** avec YOUlauncher 1.0.2 : les
+  ressources du jeu sont préparées sur le PC, à partir de ta copie.
+- La Switch et le PC sur le **même Wi-Fi** (pour le compte, les packs et les mondes).
+
+### Installer
+
+1. Sur le PC, lance une fois l'instance **Rust 26.3** (voir *Avant de jouer* plus haut) :
+   YOUlauncher prépare les ressources dans `%APPDATA%\YOUlauncher\horizon\resources\<version>\`.
+2. Copie **le contenu** de ce dossier sur la carte SD, dans `sdmc:/switch/YOUlauncher/resources/`
+   (il doit contenir `horizon-resources.json`).
+3. Télécharge **`YOUlauncher-Horizon-1.0.0.nro`** sur la page **[Releases](../../releases/latest)**,
+   renomme-le **`YOUlauncher-Horizon.nro`** et mets-le dans `sdmc:/switch/YOUlauncher/`.
+4. Lance le Homebrew Menu **en maintenant R au lancement d'un jeu** (mode application : le jeu a
+   besoin de toute sa mémoire ; pas depuis l'Album), puis ouvre **YOUlauncher**.
+5. À son premier démarrage, la Switch vérifie que Minecraft Java Edition est sur ton PC : sur le
+   PC, ouvre **Comptes › Nintendo Switch**, entre l'adresse et le code affichés par la Switch, puis
+   **Envoyer à la Switch**.
+
+### Ajouter ton compte
+
+- **Compte Microsoft** : sur le PC, lance une fois « YOUlauncher Rust 26.3 » depuis le launcher
+  officiel (YOUlauncher garde la session, environ 24 h). Sur la Switch, ouvre **Comptes › Recevoir la
+  session du PC** ; sur le PC, **Comptes › Nintendo Switch**, entre l'adresse et le code, puis
+  **Envoyer à la Switch**.
+- **Hors ligne** : choisis-le dans la page **Comptes** de la Switch (solo, LAN, serveurs qui acceptent
+  les joueurs hors ligne). Tu passes de l'un à l'autre sans te déconnecter.
+
+### Packs de ressources et mondes
+
+Sur la Switch, ouvre **Captures et mondes › Échanger avec le PC** (ou, dans le jeu, **Ouvrir le
+dossier des packs**) : une adresse et un code s'affichent. Sur le PC, dans **Comptes › Nintendo
+Switch**, entre-les, puis **Envoyer des packs…**, **Envoyer un monde…** ou **Récupérer un monde…**.
+Un % s'affiche des deux côtés. Dans le jeu, rouvre **Options › Packs de ressources** pour activer
+le pack.
+
+### Mods
+
+Pas sur la Switch pour l'instant : la console ne peut pas charger de mods natifs (`.dll`) ni
+compiler de mods wasm pendant le jeu. Les packs de ressources, eux, marchent.
+
+### Contrôles
+
+| Manette | En jeu | Dans les menus |
+|---|---|---|
+| Stick gauche | se déplacer | déplacer le curseur |
+| Stick droit | regarder | faire défiler |
+| ZR | casser, frapper | clic gauche |
+| ZL | poser, utiliser | clic droit |
+| A | sauter | clic gauche |
+| B | s'accroupir | retour |
+| X | inventaire | Maj |
+| Y | jeter l'objet | clic droit |
+| L / R | objet précédent / suivant | |
+| Clic stick gauche | courir | |
+| Clic stick droit | changer de vue (F5) | |
+| + | pause | retour |
+
+L'écran tactile sert de souris ; un clavier et une souris USB marchent aussi.
+
+### Mises à jour
+
+La Switch cherche elle-même les nouvelles versions : **Paramètres › Chercher une mise à jour**. Elle
+télécharge le nouveau `.nro` depuis cette page et le lance la fois suivante. Une nouvelle version
+est aussi annoncée sur l'accueil du launcher. Installe-la : les anciennes versions ne sont plus
+corrigées.
+
+### Problèmes connus
+
+- Sur certains **serveurs 1.21.8** (Hypixel, Pika), ramasser des objets, cliquer sur les NPC et le
+  chargement de certains chunks peuvent encore échouer. C'est la prochaine étape.
+- Les ressources du jeu se préparent sur un PC (la Switch ne peut pas faire tourner les outils Java
+  de Mojang).
+- Pas encore de mods sur la Switch.
+
+---
+
+## 🐞 Un bug ?
+
+Dis-le-nous sur GitHub : **[ouvre une issue](../../issues/new)**, avec ce que tu as fait, ce qui
+s'est passé, ta version (Windows 1.0.2 / Switch 1.0.0) et une capture si tu peux. **Ne poste
+jamais** ton mot de passe, tes jetons ni les clés de ta console.
 
 > [!CAUTION]
 > **Tu utilises YOUlauncher à tes propres risques.** L'auteur n'est **pas responsable** des bans
-> (sur des serveurs ou ailleurs), des crashs, des mondes ou données perdus, ni de tout autre problème
-> causé par YOUlauncher ou par les clients qu'il lance. Le logiciel est fourni « tel quel », sans
+> (sur des serveurs, sur le réseau de Nintendo ou ailleurs), des crashs, des mondes ou données
+> perdus, ni de tout autre problème causé par YOUlauncher. Le logiciel est fourni « tel quel », sans
 > aucune garantie (voir les licences).
 
 ### Crédits
@@ -337,13 +531,14 @@ YOUlauncher repose sur le travail de ces projets. Merci à leurs auteurs.
 
 | Projet | Ce que YOUlauncher utilise | Licence |
 | --- | --- | --- |
-| [Horizon](https://github.com/horizon-rust/horizon) — Ludovic Marie et l'équipe Horizon | Le moteur Minecraft 26.3 réécrit en Rust (`engine/`), modifié par YOUlauncher | LGPL-3.0 ou ultérieure |
-| [Leafish](https://github.com/Lea-fish/Leafish) — Thinkofdeath, iceiix, terrarier2111 et contributeurs (fork de [Stevenarella](https://github.com/iceiix/stevenarella)) | Le client multijoueur en Rust (`engine-multi/`) | MIT ou Apache-2.0 |
-| [Valence](https://github.com/valence-rs/valence) — Ryan Johnson et contributeurs | Le serveur solo 1.19.2 en Rust (`engine-server/`) | MIT |
-| [PommeMC](https://github.com/PommeMC/Client) — l'équipe PommeMC (avec SteelMC) | Un client 26.3 en Rust, lancé comme programme à part | GPL-3.0 |
-| [RustCraft](https://github.com/RustCraftMC/RustCraft-Public) — l'équipe RustCraft | Un client 1.8.9 en Rust, lancé comme programme à part (à compiler soi-même : `packaging\build-rustcraft.ps1`) | Licence non commerciale |
-| [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs) et toutes les crates de `Cargo.lock` | Interface, cœur asynchrone, réseau, rendu | MIT / Apache-2.0 |
+| [Horizon](https://gitlab.com/horizon-rust/horizon) — Ludovic Marie et l'équipe Horizon | Le moteur Minecraft 26.3 réécrit en Rust (`engine/`), modifié par YOUlauncher | LGPL-3.0 ou ultérieure |
+| [Lciarallo/horizon-nx](https://github.com/Lciarallo/horizon-nx) | Le moteur de son de cpal pour la Switch, l'idée de l'envoi par FTP | GPL-3.0 |
+| [KoHaku743/horizon-nx](https://github.com/KoHaku743/horizon-nx) (Horizon NX) | Quand accélérer le processeur pendant les chargements, les limites de distance mesurées sur console | LGPL-3.0 |
+| [OverkillLabs3/horizon-nx2](https://github.com/OverkillLabs3/horizon-nx2) | Le redimensionnement plus rapide des sprites animés | LGPL-3.0 |
+| [devkitPro](https://devkitpro.org) — devkitA64, libnx, switch-mesa, switch-tools | La compilation du homebrew, la bibliothèque système de la Switch, OpenGL ES | ISC / MIT / outils GPL |
+| [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs), [cpal](https://github.com/RustAudio/cpal) et toutes les crates de `Cargo.lock` | Interface, cœur asynchrone, réseau, rendu, son | MIT / Apache-2.0 |
 | [Modrinth](https://modrinth.com) | API des mods et modpacks | — |
+| [Claude](https://claude.ai) (Anthropic) | A aidé à écrire et tester le code de ce projet | — |
 
 YOUlauncher n'est ni affilié à ces projets ni approuvé par eux.
 
@@ -351,16 +546,16 @@ YOUlauncher n'est ni affilié à ces projets ni approuvé par eux.
 
 - Launcher : `cargo build --release` → `target\release\YOUlauncher.exe`.
 - Moteur Rust : `packaging\build-engine.ps1` (environ 1 h la première fois).
-- Version portable : `packaging\make-portable.ps1` ; installateur et release GitHub :
-  `packaging\release.ps1`.
-- Connexion Microsoft dans YOUlauncher : une application Azure approuvée par Mojang,
-  [docs/microsoft-auth.md](docs/microsoft-auth.md).
+- Version portable et installateur : `packaging\make-portable.ps1`, `packaging\release.ps1`.
+- Homebrew Switch : `switch\build.ps1` (devkitPro et Rust nightly, voir [switch/README.md](switch/README.md)).
 
 ### Licence
 
 - `crates/` (le launcher) : MIT, voir [LICENSE](LICENSE).
 - `engine/` (le moteur, dérivé d'Horizon) : LGPL-3.0 ou ultérieure, voir `engine/LICENSE`.
-- `engine-multi/` (Leafish) : MIT ou Apache-2.0. `engine-server/` (Valence) : MIT.
+- `switch/` (le homebrew Switch) : il contient du code GPL-3.0 (Lciarallo/horizon-nx), le `.nro` est
+  donc distribué sous GPL-3.0, avec ses sources dans ce dépôt.
 
-Minecraft est une marque de Mojang AB et Microsoft. YOUlauncher n'est ni affilié ni approuvé par
-Mojang ou Microsoft, et ne distribue aucun fichier du jeu : ils viennent de Mojang ou de ta copie.
+Minecraft est une marque de Mojang AB et Microsoft. Nintendo Switch est une marque de Nintendo.
+YOUlauncher n'est ni affilié ni approuvé par Mojang, Microsoft ou Nintendo, et ne distribue aucun
+fichier du jeu : ils viennent de ta propre copie.

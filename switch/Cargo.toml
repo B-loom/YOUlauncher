@@ -1,0 +1,71 @@
+# YOUlauncher Horizon for Nintendo Switch (homebrew). Its own workspace: it builds for the custom
+# target targets/aarch64-nintendo-switch-libnx.json with a std built from source (see build.ps1).
+# On the PC, `cargo check` builds the same crates for the host, where the Switch code is cfg'd out.
+[workspace]
+resolver = "2"
+members = ["crates/nx-sys", "crates/eframe-shim", "crates/youlauncher-switch"]
+exclude = ["tools/libc-check", "third_party/libc"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["YOUlauncher contributors"]
+
+# The Switch port of libc (aarch64 Horizon, libnx): std is built against the same copy.
+# The engine's own patches come along, since this workspace is the root that builds it.
+[patch.crates-io]
+libc = { path = "third_party/libc" }
+wgpu-hal = { path = "../engine/third_party/wgpu-hal" }
+naga = { path = "../engine/third_party/naga" }
+libmimalloc-sys = { path = "../engine/third_party/libmimalloc-sys" }
+# winit with a Nintendo Switch platform (src/platform_impl/switch).
+winit = { path = "third_party/winit" }
+# System crates that took Horizon OS for the 3DS: the Switch has libnx's BSD socket layout.
+rustix = { path = "third_party/rustix-1.1.5" }
+mio = { path = "third_party/mio-1.2.4" }
+os_pipe = { path = "third_party/os_pipe-1.2.3" }
+socket2 = { path = "third_party/socket2-0.5.10" }
+fs4 = { path = "third_party/fs4-1.1.0" }
+fs-set-times = { path = "third_party/fs-set-times-0.20.3" }
+# The clipboard stays inside the process on the Switch (src/platform/switch.rs).
+arboard = { path = "third_party/arboard-3.7.0" }
+# cap-std's API over std::fs: the Switch has no openat (third_party/README.md).
+cap-std = { path = "third_party/cap-std-switch" }
+cap-fs-ext = { path = "third_party/cap-fs-ext-switch" }
+# ring's aarch64 assembly for Horizon OS (it knew the 3DS only).
+ring = { path = "third_party/ring-0.17.14" }
+# cpal with a Nintendo Switch host (src/host/horizon: libnx's audout, from Lciarallo/horizon-nx).
+cpal = { path = "third_party/cpal-0.16.0" }
+# wgpu with its OpenGL ES backend on the Switch (it allowed Windows, Linux, Android, FreeBSD).
+wgpu = { path = "third_party/wgpu-30.0.1" }
+wgpu-core = { path = "third_party/wgpu-core-30.0.1" }
+wgpu-core-deps-windows-linux-android = { path = "third_party/wgpu-core-deps-windows-linux-android-30.0.1" }
+
+[profile.dev]
+panic = "abort"
+opt-level = 1
+
+# As in engine/Cargo.toml: horizon-client's build script parses the game's sources with syn.
+[profile.dev.package.horizon-mod-api-gen]
+opt-level = 3
+[profile.dev.package.syn]
+opt-level = 3
+[profile.dev.package.proc-macro2]
+opt-level = 3
+[profile.release.package.horizon-mod-api-gen]
+opt-level = 3
+[profile.release.package.syn]
+opt-level = 3
+[profile.release.package.proc-macro2]
+opt-level = 3
+
+# The whole Horizon client: no LTO and 16 codegen units keep a build under the hour; LTO is for
+# the optimisation step, once everything runs.
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = false
+codegen-units = 16
+incremental = true
+debug = "line-tables-only"

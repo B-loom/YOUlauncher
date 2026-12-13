@@ -1,30 +1,140 @@
-//! YOUlauncher's look: a dark, slightly blue night with a violet-to-cyan accent, soft depth
-//! (thin borders, faint shadows) and rounded corners. Fonts come from the system (Segoe UI on
-//! Windows) so nothing is bundled; egui's own fonts stay as fallback for symbols.
+//! YOUlauncher's look (1.0.2): the colours of its logo (grass green, sky blue, a night navy),
+//! a dark theme and a light one (`Settings::light_theme`), soft depth (thin borders, faint
+//! shadows) and rounded corners. Fonts come from the system (Segoe UI on Windows) so nothing is
+//! bundled; egui's own fonts stay as fallback for symbols.
+//!
+//! Every colour is a function of the theme in use, so a page never holds a colour of the other
+//! theme: `theme::TEXT()`, `theme::CARD()`...
+
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use eframe::egui::{
     self, epaint::Shadow, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Margin, Rect,
     RichText, Stroke, StrokeKind, TextStyle, Vec2,
 };
 
-pub const BG: Color32 = Color32::from_rgb(10, 12, 18);
-pub const SIDEBAR: Color32 = Color32::from_rgb(14, 17, 25);
-pub const CARD: Color32 = Color32::from_rgb(21, 25, 36);
-pub const CARD_HOVER: Color32 = Color32::from_rgb(27, 32, 46);
-pub const FIELD: Color32 = Color32::from_rgb(12, 15, 22);
-pub const BORDER: Color32 = Color32::from_rgb(36, 42, 58);
-pub const TEXT: Color32 = Color32::from_rgb(230, 234, 242);
-pub const MUTED: Color32 = Color32::from_rgb(138, 147, 166);
-pub const ACCENT: Color32 = Color32::from_rgb(124, 92, 255);
-pub const ACCENT2: Color32 = Color32::from_rgb(0, 200, 255);
-pub const SUCCESS: Color32 = Color32::from_rgb(46, 212, 122);
-pub const WARNING: Color32 = Color32::from_rgb(255, 176, 32);
-pub const DANGER: Color32 = Color32::from_rgb(255, 84, 112);
+/// The colours of one theme.
+struct Palette {
+    bg: Color32,
+    sidebar: Color32,
+    card: Color32,
+    card_hover: Color32,
+    field: Color32,
+    border: Color32,
+    text: Color32,
+    muted: Color32,
+    /// A button at rest, hovered.
+    widget: Color32,
+    widget_hover: Color32,
+    /// The empty part of a progress bar, a disabled button.
+    track: Color32,
+    accent: Color32,
+    accent2: Color32,
+    success: Color32,
+    warning: Color32,
+    danger: Color32,
+    shadow: u8,
+}
+
+const DARK: Palette = Palette {
+    bg: Color32::from_rgb(13, 17, 26),
+    sidebar: Color32::from_rgb(17, 22, 33),
+    card: Color32::from_rgb(23, 29, 43),
+    card_hover: Color32::from_rgb(29, 37, 54),
+    field: Color32::from_rgb(12, 16, 24),
+    border: Color32::from_rgb(37, 46, 65),
+    text: Color32::from_rgb(232, 236, 243),
+    muted: Color32::from_rgb(139, 150, 170),
+    widget: Color32::from_rgb(31, 39, 57),
+    widget_hover: Color32::from_rgb(41, 51, 73),
+    track: Color32::from_rgb(34, 42, 60),
+    accent: Color32::from_rgb(76, 182, 92),
+    accent2: Color32::from_rgb(52, 152, 230),
+    success: Color32::from_rgb(56, 205, 120),
+    warning: Color32::from_rgb(255, 180, 50),
+    danger: Color32::from_rgb(255, 92, 112),
+    shadow: 70,
+};
+
+const LIGHT: Palette = Palette {
+    bg: Color32::from_rgb(242, 244, 248),
+    sidebar: Color32::from_rgb(255, 255, 255),
+    card: Color32::from_rgb(255, 255, 255),
+    card_hover: Color32::from_rgb(246, 248, 252),
+    field: Color32::from_rgb(236, 239, 244),
+    border: Color32::from_rgb(220, 225, 233),
+    text: Color32::from_rgb(21, 26, 38),
+    muted: Color32::from_rgb(102, 112, 130),
+    widget: Color32::from_rgb(236, 239, 245),
+    widget_hover: Color32::from_rgb(225, 230, 239),
+    track: Color32::from_rgb(222, 227, 235),
+    accent: Color32::from_rgb(46, 150, 70),
+    accent2: Color32::from_rgb(28, 120, 205),
+    success: Color32::from_rgb(24, 150, 80),
+    warning: Color32::from_rgb(196, 120, 0),
+    danger: Color32::from_rgb(210, 44, 70),
+    shadow: 22,
+};
+
+static LIGHT_THEME: AtomicBool = AtomicBool::new(false);
+
+/// Whether the light theme is in use.
+pub fn is_light() -> bool {
+    LIGHT_THEME.load(Ordering::Relaxed)
+}
+
+fn palette() -> &'static Palette {
+    if is_light() { &LIGHT } else { &DARK }
+}
+
+macro_rules! colours {
+    ($($name:ident => $field:ident),* $(,)?) => {
+        $(
+            #[allow(non_snake_case)]
+            pub fn $name() -> Color32 {
+                palette().$field
+            }
+        )*
+    };
+}
+
+colours! {
+    BG => bg,
+    SIDEBAR => sidebar,
+    CARD => card,
+    CARD_HOVER => card_hover,
+    FIELD => field,
+    BORDER => border,
+    TEXT => text,
+    MUTED => muted,
+    WIDGET => widget,
+    WIDGET_HOVER => widget_hover,
+    TRACK => track,
+    ACCENT => accent,
+    ACCENT2 => accent2,
+    SUCCESS => success,
+    WARNING => warning,
+    DANGER => danger,
+}
+
+/// A white veil on the dark theme, a black one on the light: hover highlights.
+pub fn veil(alpha: u8) -> Color32 {
+    if is_light() { Color32::from_black_alpha(alpha / 2) } else { Color32::from_white_alpha(alpha) }
+}
 
 pub const RADIUS: u8 = 10;
 
-pub fn install(ctx: &egui::Context) {
+/// Fonts and the theme (`light` or dark) for the whole interface. Called again when the player
+/// switches theme.
+pub fn install(ctx: &egui::Context, light: bool) {
     install_fonts(ctx);
+    apply(ctx, light);
+}
+
+/// The theme's colours on every egui widget.
+pub fn apply(ctx: &egui::Context, light: bool) {
+    LIGHT_THEME.store(light, Ordering::Relaxed);
+    let p = palette();
     ctx.style_mut(|style| {
         style.text_styles = [
             (TextStyle::Small, FontId::proportional(12.0)),
@@ -43,43 +153,47 @@ pub fn install(ctx: &egui::Context) {
         s.slider_width = 220.0;
 
         let v = &mut style.visuals;
-        *v = egui::Visuals::dark();
-        v.panel_fill = BG;
-        v.window_fill = CARD;
-        v.extreme_bg_color = FIELD;
-        v.faint_bg_color = Color32::from_rgb(17, 20, 29);
-        v.code_bg_color = FIELD;
-        v.window_stroke = Stroke::new(1.0_f32, BORDER);
-        v.window_corner_radius = CornerRadius::same(14);
-        v.window_shadow = Shadow { offset: [0, 10], blur: 30, spread: 0, color: Color32::from_black_alpha(140) };
-        v.popup_shadow = Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(120) };
+        *v = if light { egui::Visuals::light() } else { egui::Visuals::dark() };
+        v.panel_fill = p.bg;
+        v.window_fill = p.card;
+        v.extreme_bg_color = p.field;
+        v.faint_bg_color = p.card_hover;
+        v.code_bg_color = p.field;
+        v.window_stroke = Stroke::new(1.0_f32, p.border);
+        v.window_corner_radius = CornerRadius::same(16);
+        v.window_shadow = Shadow { offset: [0, 10], blur: 30, spread: 0, color: Color32::from_black_alpha(p.shadow * 2) };
+        v.popup_shadow = Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(p.shadow + 30) };
         v.menu_corner_radius = CornerRadius::same(RADIUS);
-        v.selection.bg_fill = ACCENT.linear_multiply(0.55);
-        v.selection.stroke = Stroke::new(1.0_f32, TEXT);
-        v.hyperlink_color = ACCENT2;
+        v.selection.bg_fill = p.accent.linear_multiply(if light { 0.35 } else { 0.55 });
+        v.selection.stroke = Stroke::new(1.0_f32, p.text);
+        v.hyperlink_color = p.accent2;
+        v.override_text_color = None;
         let radius = CornerRadius::same(8);
         for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
             w.corner_radius = radius;
         }
-        v.widgets.noninteractive.bg_fill = CARD;
-        v.widgets.noninteractive.weak_bg_fill = CARD;
-        v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, BORDER);
-        v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, TEXT);
-        v.widgets.inactive.bg_fill = Color32::from_rgb(30, 36, 51);
-        v.widgets.inactive.weak_bg_fill = Color32::from_rgb(30, 36, 51);
-        v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, BORDER);
-        v.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, TEXT);
-        v.widgets.hovered.bg_fill = Color32::from_rgb(40, 47, 66);
-        v.widgets.hovered.weak_bg_fill = Color32::from_rgb(40, 47, 66);
-        v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, ACCENT.linear_multiply(0.8));
-        v.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
-        v.widgets.active.bg_fill = ACCENT.linear_multiply(0.7);
-        v.widgets.active.weak_bg_fill = ACCENT.linear_multiply(0.7);
-        v.widgets.active.bg_stroke = Stroke::new(1.0_f32, ACCENT);
-        v.widgets.open.bg_fill = Color32::from_rgb(34, 40, 57);
-        v.widgets.open.weak_bg_fill = Color32::from_rgb(34, 40, 57);
+        v.widgets.noninteractive.bg_fill = p.card;
+        v.widgets.noninteractive.weak_bg_fill = p.card;
+        v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, p.border);
+        v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, p.text);
+        v.widgets.inactive.bg_fill = p.widget;
+        v.widgets.inactive.weak_bg_fill = p.widget;
+        v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, p.border);
+        v.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, p.text);
+        v.widgets.hovered.bg_fill = p.widget_hover;
+        v.widgets.hovered.weak_bg_fill = p.widget_hover;
+        v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, p.accent.linear_multiply(0.8));
+        v.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, p.text);
+        v.widgets.active.bg_fill = p.accent.linear_multiply(0.7);
+        v.widgets.active.weak_bg_fill = p.accent.linear_multiply(0.7);
+        v.widgets.active.bg_stroke = Stroke::new(1.0_f32, p.accent);
+        // Also egui's "strong" text colour (`RichText::strong`), so the text colour in both themes.
+        v.widgets.active.fg_stroke = Stroke::new(1.0_f32, p.text);
+        v.widgets.open.bg_fill = p.widget_hover;
+        v.widgets.open.weak_bg_fill = p.widget_hover;
     });
 }
+
 
 fn install_fonts(ctx: &egui::Context) {
     let mut fonts = FontDefinitions::default();
@@ -98,6 +212,13 @@ fn install_fonts(ctx: &egui::Context) {
         let regular = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
         fonts.families.insert(FontFamily::Name("bold".into()), regular);
     }
+    // Symbols Segoe UI lacks (✓ ▾ ▶ …), last in every family so letters keep their font.
+    if let Some(bytes) = load("seguisym.ttf") {
+        fonts.font_data.insert("segoe-symbol".into(), FontData::from_owned(bytes).into());
+        for family in fonts.families.values_mut() {
+            family.push("segoe-symbol".into());
+        }
+    }
     if let Some(bytes) = load("consola.ttf") {
         fonts.font_data.insert("consolas".into(), FontData::from_owned(bytes).into());
         fonts.families.entry(FontFamily::Monospace).or_default().insert(0, "consolas".into());
@@ -110,29 +231,29 @@ pub fn bold(size: f32) -> FontId {
 }
 
 pub fn title(text: impl Into<String>) -> RichText {
-    RichText::new(text).font(bold(26.0)).color(TEXT)
+    RichText::new(text).font(bold(26.0)).color(TEXT())
 }
 
 pub fn section(text: impl Into<String>) -> RichText {
-    RichText::new(text).font(bold(16.5)).color(TEXT)
+    RichText::new(text).font(bold(16.5)).color(TEXT())
 }
 
 pub fn muted(text: impl Into<String>) -> RichText {
-    RichText::new(text).color(MUTED)
+    RichText::new(text).color(MUTED())
 }
 
 pub fn small(text: impl Into<String>) -> RichText {
-    RichText::new(text).size(12.5).color(MUTED)
+    RichText::new(text).size(12.5).color(MUTED())
 }
 
 /// The rounded panel every block of content sits in.
 pub fn card() -> egui::Frame {
     egui::Frame::new()
-        .fill(CARD)
-        .stroke(Stroke::new(1.0_f32, BORDER))
+        .fill(CARD())
+        .stroke(Stroke::new(1.0_f32, BORDER()))
         .corner_radius(CornerRadius::same(RADIUS + 2))
         .inner_margin(Margin::same(16))
-        .shadow(Shadow { offset: [0, 4], blur: 14, spread: 0, color: Color32::from_black_alpha(60) })
+        .shadow(Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(palette().shadow) })
 }
 
 /// A primary action: accent gradient, white bold text, lights up on hover.
@@ -140,13 +261,13 @@ pub fn primary_button(ui: &mut egui::Ui, text: &str, size: Vec2, enabled: bool) 
     let (rect, resp) = ui.allocate_exact_size(size, if enabled { egui::Sense::click() } else { egui::Sense::hover() });
     let hover = ui.ctx().animate_bool(resp.id, enabled && resp.hovered());
     let radius = CornerRadius::same(RADIUS);
-    let (a, b) = if enabled { (ACCENT, ACCENT2) } else { (Color32::from_rgb(52, 56, 70), Color32::from_rgb(52, 56, 70)) };
+    let (a, b) = if enabled { (ACCENT(), ACCENT2()) } else { (TRACK(), TRACK()) };
     if hover > 0.0 {
-        ui.painter().rect_filled(rect.expand(3.0 * hover), CornerRadius::same(RADIUS + 3), ACCENT.linear_multiply(0.18 * hover));
+        ui.painter().rect_filled(rect.expand(3.0 * hover), CornerRadius::same(RADIUS + 3), ACCENT().linear_multiply(0.18 * hover));
     }
     gradient_rect(ui.painter(), rect, a, b, radius);
     let font = bold((size.y * 0.36).clamp(14.0, 22.0));
-    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, font, if enabled { Color32::WHITE } else { MUTED });
+    ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, text, font, if enabled { Color32::WHITE } else { MUTED() });
     if enabled {
         resp.on_hover_cursor(egui::CursorIcon::PointingHand)
     } else {
@@ -187,11 +308,11 @@ pub fn badge(ui: &mut egui::Ui, text: &str, color: Color32) -> egui::Response {
 /// A thin progress bar with the accent gradient.
 pub fn progress(ui: &mut egui::Ui, fraction: f32, width: f32) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 6.0), egui::Sense::hover());
-    ui.painter().rect_filled(rect, CornerRadius::same(3), Color32::from_rgb(32, 37, 52));
+    ui.painter().rect_filled(rect, CornerRadius::same(3), TRACK());
     let f = fraction.clamp(0.0, 1.0);
     if f > 0.0 {
         let fill = Rect::from_min_size(rect.min, Vec2::new((rect.width() * f).max(6.0), rect.height()));
-        gradient_rect(ui.painter(), fill, ACCENT, ACCENT2, CornerRadius::same(3));
+        gradient_rect(ui.painter(), fill, ACCENT(), ACCENT2(), CornerRadius::same(3));
     }
 }
 

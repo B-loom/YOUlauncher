@@ -29,9 +29,21 @@ pub struct Settings {
     /// Azure application (client) ID used for Microsoft sign-in. See docs/microsoft-auth.md.
     pub msa_client_id: String,
     pub last_instance: Option<String>,
-    /// The player accepted the Minecraft EULA in the launcher (needed to run Mojang's server
-    /// for a solo world, see `local_server`).
-    pub minecraft_eula_accepted: bool,
+    /// The light theme instead of the dark one.
+    pub light_theme: bool,
+    /// The first-launch setup was gone through (1.0.2): until then it opens at start.
+    pub setup_done: bool,
+    /// The official launcher's game folder (`.minecraft`), when not the usual one
+    /// (`crate::official::dir`).
+    pub minecraft_dir: Option<String>,
+    /// Keep the "YOUlauncher Rust 26.3" installation in the official launcher up to date: it is
+    /// added (or refreshed) each time a Rust 26.3 instance is ready.
+    pub horizon_in_official: bool,
+    /// The YOUlauncher version whose news the player has seen: a newer one shows its CHANGELOG
+    /// section once, at start (`pages::changelog`).
+    pub seen_version: String,
+    /// The Nintendo Switch's Wi-Fi address the session went to last (Comptes page).
+    pub switch_address: String,
 }
 
 impl Default for Settings {
@@ -54,7 +66,12 @@ impl Default for Settings {
             show_historical: false,
             msa_client_id: String::new(),
             last_instance: None,
-            minecraft_eula_accepted: false,
+            light_theme: false,
+            setup_done: false,
+            minecraft_dir: None,
+            horizon_in_official: true,
+            seen_version: String::new(),
+            switch_address: String::new(),
         }
     }
 }

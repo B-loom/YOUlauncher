@@ -5,7 +5,8 @@
 //! for every game it launches. This program starts YOUlauncher's Rust 26.3 engine instead, on the
 //! YOUlauncher instance that `youlauncher-bridge.json` (beside it) names, with that session: the
 //! player's own account, online servers and their skin. The session goes to the engine through
-//! `--session-file`, which the engine deletes once read; it is never written anywhere else.
+//! `--session-file`, which the engine deletes once read; a copy goes to the system's credential
+//! store only, for the Nintendo Switch (`youlauncher_core::switch`).
 #![windows_subsystem = "windows"]
 
 use std::path::{Path, PathBuf};
@@ -54,6 +55,10 @@ fn run(args: &[String]) -> Result<u8, String> {
     )?;
 
     let session = serde_json::json!({ "name": name, "uuid": uuid.replace('-', ""), "access_token": token, "user_type": "msa" });
+    // A copy in the system's credential store, for the Nintendo Switch (Comptes > Nintendo Switch).
+    if let Err(e) = youlauncher_core::switch::keep(&session) {
+        eprintln!("YOUlauncher: session pour la Switch non gardée : {e:#}");
+    }
     let file = session_file();
     write_private(&file, session.to_string().as_bytes()).map_err(|e| format!("session : {e}"))?;
 

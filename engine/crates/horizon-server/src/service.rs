@@ -101,8 +101,8 @@ pub fn systemd_unit(program: &Path, dir: &Path, user: Option<&str>) -> String {
     };
     format!(
         "[Unit]
-Description=YOUlauncher server in {dir}
-Documentation=https://github.com/horizon-rust/horizon/blob/main/docs/server.md
+Description=Horizon server in {dir}
+Documentation=https://gitlab.com/horizon-rust/horizon/-/blob/main/docs/server.md
 Wants=network-online.target
 After=network-online.target
 

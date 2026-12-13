@@ -41,10 +41,10 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 let state = job.state();
                 ui.horizontal(|ui| {
                     let (color, label) = match &state {
-                        JobState::Running => (theme::ACCENT2, crate::i18n::t("En cours")),
-                        JobState::Done => (theme::SUCCESS, crate::i18n::t("Terminé")),
-                        JobState::Cancelled => (theme::WARNING, if job.resume.is_some() { crate::i18n::t("En pause") } else { crate::i18n::t("Annulé") }),
-                        JobState::Failed(_) => (theme::DANGER, crate::i18n::t("Échec")),
+                        JobState::Running => (theme::ACCENT2(), crate::i18n::t("En cours")),
+                        JobState::Done => (theme::SUCCESS(), crate::i18n::t("Terminé")),
+                        JobState::Cancelled => (theme::WARNING(), if job.resume.is_some() { crate::i18n::t("En pause") } else { crate::i18n::t("Annulé") }),
+                        JobState::Failed(_) => (theme::DANGER(), crate::i18n::t("Échec")),
                     };
                     ui.label(RichText::new(&job.title).font(theme::bold(15.0)));
                     theme::badge(ui, label, color);
@@ -84,7 +84,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                         JobState::Failed(e) => e.clone(),
                         _ => format!("{} téléchargés · {} fichiers · {}", human_size(done), files.0, theme::duration(job.elapsed_secs() as u64)),
                     };
-                    ui.label(RichText::new(detail).size(12.5).color(if matches!(state, JobState::Failed(_)) { theme::DANGER } else { MUTED }));
+                    ui.label(RichText::new(detail).size(12.5).color(if matches!(state, JobState::Failed(_)) { theme::DANGER() } else { MUTED() }));
                 }
             });
         });
@@ -142,9 +142,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         for h in history.iter().take(40) {
             ui.horizontal(|ui| {
                 let (color, text) = match h.result.as_str() {
-                    "ok" => (theme::SUCCESS, crate::i18n::t("Terminé").to_string()),
-                    "cancelled" => (theme::WARNING, crate::i18n::t("Annulé").to_string()),
-                    e => (theme::DANGER, format!("Échec : {e}")),
+                    "ok" => (theme::SUCCESS(), crate::i18n::t("Terminé").to_string()),
+                    "cancelled" => (theme::WARNING(), crate::i18n::t("Annulé").to_string()),
+                    e => (theme::DANGER(), format!("Échec : {e}")),
                 };
                 theme::dot(ui, color);
                 ui.label(RichText::new(&h.title).size(13.5));

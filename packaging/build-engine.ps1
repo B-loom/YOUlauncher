@@ -16,10 +16,12 @@ if (-not $jdk -or -not (Test-Path "$Work\tools\mingw64\bin\gcc.exe")) { Write-Ho
 $env:PATH = "$Work\tools\mingw64\bin;$jdk\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
 $env:JAVA_HOME = $jdk
 $env:CC = 'gcc'; $env:CXX = 'g++'
-$env:RUSTFLAGS = '-C target-feature=+crt-static'
+# The paths of this PC (the user's folder, the project's) never go into the programs: Rust keeps
+# the source paths of what it compiles for its error messages.
+$env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$env:USERPROFILE=/home --remap-path-prefix=$root=/youlauncher"
 $env:CARGO_BUILD_JOBS = '2'
 $env:CARGO_TARGET_DIR = Join-Path $Work 'target'
-$commit = '09a272db1959ec570ef2c79f2c3c6836a3840ad5'
+$commit = '7fc2a3d3f2bdd3dfc1516c8d0e3c92de5fdc02ba'
 # The source has no .git: horizon-mod-host takes the build identity from here.
 $env:HORIZON_GAME_BUILD_ID = $commit
 Set-Location $src
