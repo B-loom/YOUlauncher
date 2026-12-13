@@ -92,6 +92,18 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 ## 🖥️ PC (Windows)
 
+### Versions
+
+| Version | Released | Minecraft supported | Download | Status |
+|:--|:--|:--|:--|:--|
+| **YOUlauncher 1.0.2** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.1** | 04/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 | 🟢 Available | 🟡 Update recommended (can wait) |
+| **YOUlauncher 1.0.0** | 30/11/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · Vanilla, Fabric, Quilt | ⚪ Not available | 🔴 Update required |
+| **YOUlauncher 0.1.0 → 0.9.0** | 21/11 → 30/11/2026 | Rust engine **26.3** (development versions) | ⚪ Not available | 🔴 Update required |
+
+💜 latest version · 🟡 still works, update when you want · 🔴 no longer supported: update now.
+YOUlauncher offers the update itself at its next start.
+
 ### Download and install
 
 1. Open the **[Releases](../../releases/latest)** page.
@@ -160,6 +172,15 @@ YOUlauncher for Switch is a **homebrew**: it needs a Switch that runs **custom f
 > Play on an **emuMMC** and **block Nintendo's servers** on it (Atmosphère's hosts file or 90DNS)
 > before going online: a console that reaches Nintendo with homebrew can be **banned**. Modifying
 > your console is at your own risk.
+
+### Versions
+
+| Version | Released | Minecraft supported | Download | Status |
+|:--|:--|:--|:--|:--|
+| **YOUlauncher 1.0.1 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.0 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | ⚪ Not available (replaced by 1.0.1) | 🔴 Update required |
+
+On the Switch: **Settings › Check for an update** installs the latest version.
 
 ### What you need
 
@@ -367,6 +388,18 @@ de Python.
 
 ## 🖥️ PC (Windows)
 
+### Versions
+
+| Version | Sortie | Minecraft supporté | Téléchargement | Statut |
+|:--|:--|:--|:--|:--|
+| **YOUlauncher 1.0.2** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.1** | 04/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 | 🟢 Disponible | 🟡 Mise à jour conseillée (peut attendre) |
+| **YOUlauncher 1.0.0** | 30/11/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · Vanilla, Fabric, Quilt | ⚪ Non disponible | 🔴 Mise à jour obligatoire |
+| **YOUlauncher 0.1.0 → 0.9.0** | 21/11 → 30/11/2026 | Moteur Rust **26.3** (versions de développement) | ⚪ Non disponible | 🔴 Mise à jour obligatoire |
+
+💜 dernière version · 🟡 marche encore, mets à jour quand tu veux · 🔴 plus supportée : mets à jour
+maintenant. YOUlauncher propose lui-même la mise à jour à son prochain démarrage.
+
 ### Télécharger et installer
 
 1. Ouvre la page **[Releases](../../releases/latest)**.
@@ -438,6 +471,15 @@ YOUlauncher pour Switch est un **homebrew** : il faut une Switch avec un **firmw
 > Joue sur une **emuMMC** et **bloque les serveurs de Nintendo** dessus (fichier hosts d'Atmosphère
 > ou 90DNS) avant d'aller en ligne : une console qui contacte Nintendo avec des homebrews risque
 > d'être **bannie**. Modifier ta console se fait à tes propres risques.
+
+### Versions
+
+| Version | Sortie | Minecraft supporté | Téléchargement | Statut |
+|:--|:--|:--|:--|:--|
+| **YOUlauncher 1.0.1 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.0 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | ⚪ Non disponible (remplacée par la 1.0.1) | 🔴 Mise à jour obligatoire |
+
+Sur la Switch : **Paramètres › Chercher une mise à jour** installe la dernière version.
 
 ### Ce qu'il faut
 
