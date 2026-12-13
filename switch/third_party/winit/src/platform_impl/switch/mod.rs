@@ -85,6 +85,20 @@ pub struct MonitorHandle;
 /// The frame the window takes: `YOULAUNCHER_SWITCH_FRAME` (`<width>x<height>`, set by
 /// YOULAUNCHER's homebrew for its picture quality, youlauncher-switch quality.rs), else the
 /// screen's. It stays for the whole run (event_loop.rs): the system scales it to either screen.
+/// The frame's size while YOUlauncher's launcher still holds the screen (`claim_screen`).
+pub(crate) static PENDING_SIZE: std::sync::Mutex<Option<(u32, u32)>> = std::sync::Mutex::new(None);
+
+/// Takes the screen from YOUlauncher's launcher, if it still holds it, and gives the frame the
+/// window's size: before the first EGL surface on the window.
+pub(crate) fn claim_screen() {
+    let Some((width, height)) = PENDING_SIZE.lock().unwrap().take() else { return };
+    nx_sys::handover::request();
+    let rc = unsafe { nx_sys::nwindowSetDimensions(nx_sys::nwindowGetDefault(), width, height) };
+    if rc != 0 {
+        eprintln!("winit: nwindowSetDimensions({width}x{height}) failed ({rc:#x})");
+    }
+}
+
 pub(crate) fn frame_size() -> (u32, u32) {
     std::env::var("YOULAUNCHER_SWITCH_FRAME")
         .ok()

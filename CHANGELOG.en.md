@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versi
 
 ## [1.0.2] — 2026-12-13
 
+### Nintendo Switch: YOUlauncher 1.0.1
+
+- **First start in 30 s**: the `horizon-data.bin` copied from the PC with the resources works
+  directly on the Switch (it used to refuse it and read the 23,000 files one by one: several
+  minutes on a black screen).
+- **A message** during a long first loading (without `horizon-data.bin`): do not turn the
+  console off.
+- **The “The game is starting…” screen stays until the game shows** (it used to vanish after a
+  second, leaving a black screen while the shaders were prepared). A black screen at start anyway:
+  wait, the game is loading.
+- **The new logo** in the Homebrew Menu.
+
 ### Nintendo Switch: YOUlauncher 1.0.0
 
 First public version of YOUlauncher for Nintendo Switch, to download with this release

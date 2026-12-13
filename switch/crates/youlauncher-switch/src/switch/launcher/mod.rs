@@ -292,6 +292,9 @@ struct Launcher {
     /// The game starting, and egui's time when Jouer was pressed: the loading screen shows until
     /// the game takes the screen.
     starting: Option<(std::thread::JoinHandle<()>, f64)>,
+    /// The game starting without a usable `horizon-data.bin`: it reads the resources' files one by
+    /// one, several minutes on the SD card (the loading screen says so).
+    pub slow_start: bool,
     /// The player's skin face (skin.png, which the PC sent with its proof or the session).
     face: Option<egui::TextureHandle>,
     /// Updates from GitHub's releases (update.rs), looked for once at start.
@@ -306,6 +309,29 @@ struct Launcher {
 
 /// Shows the launcher until the player plays or quits. The game's folder already holds its first
 /// settings (`game::prepare`).
+/// Whether the resources' `horizon-data.bin` is one the game uses (horizon-core's prepared_files.rs,
+/// as on the Switch): its header, then the copy of `horizon-resources.json` it was written from,
+/// the same as the folder's. Without it, the game reads about 22,000 files one by one.
+fn data_file_ready(resources: &std::path::Path) -> bool {
+    use std::io::Read;
+    let check = || -> std::io::Result<bool> {
+        let mut file = std::fs::File::open(resources.join("horizon-data.bin"))?;
+        let mut header = [0u8; 40];
+        file.read_exact(&mut header)?;
+        let u64_at = |at: usize| u64::from_le_bytes(header[at..at + 8].try_into().unwrap());
+        if &header[..8] != b"HZDATA\0\0" || u32::from_le_bytes(header[8..12].try_into().unwrap()) != 2 {
+            return Ok(false);
+        }
+        let (root_len, source_len) = (u64_at(16), u64_at(24));
+        let mut skip = vec![0u8; root_len.next_multiple_of(8) as usize];
+        file.read_exact(&mut skip)?;
+        let mut source = vec![0u8; source_len as usize];
+        file.read_exact(&mut source)?;
+        Ok(source == std::fs::read(resources.join("horizon-resources.json"))?)
+    };
+    check().unwrap_or(false)
+}
+
 pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
     let game_dir = paths.game_dir.as_path();
     let saved = Saved::load();
@@ -394,6 +420,7 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
         pad: true,
         last_focus: None,
         starting: None,
+        slow_start: false,
         face: None,
         updater: super::update::Updater::new(),
         update_told: false,
@@ -490,6 +517,10 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
         match launcher.outcome.take() {
             // The game starts on its own thread; the loading screen shows meanwhile.
             Some(Outcome::Play(session, args)) => {
+                launcher.slow_start = !data_file_ready(&paths.resources);
+                if launcher.slow_start {
+                    log!("launcher: no usable horizon-data.bin, the resources are read file by file");
+                }
                 nx::handover::begin();
                 match super::game::start(paths, session, args) {
                     Some(thread) => launcher.starting = Some((thread, ctx.input(|i| i.time))),

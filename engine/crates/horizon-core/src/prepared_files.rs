@@ -10,7 +10,8 @@
 //! A reader asks it first and falls back to the folder for what it doesn't hold
 //! (sounds, the top-level tables), and for everything when it is missing,
 //! written for another root (a resource pack's or a content mod's mirror of
-//! this one), from another preparation (its copy of `horizon-resources.json`
+//! this one; not checked on the Switch, whose folder is the PC's copied), from
+//! another preparation (its copy of `horizon-resources.json`
 //! differs), or damaged. `HORIZON_NO_DATA_FILE=1` turns it off.
 //!
 //! Layout, little-endian, every part 8-aligned:
@@ -133,9 +134,14 @@ impl PreparedFiles {
         let (written_root, rest) = index.split_at(pad(root_len) as usize);
         let (source, rest) = rest.split_at(pad(source_len) as usize);
         let (raw_entries, pool) = rest.split_at(index_len as usize);
-        if written_root[..root_len as usize]
-            != *fs::canonicalize(root)?.as_os_str().as_encoded_bytes()
-            || source[..source_len as usize] != *fs::read(root.join(SOURCE))?
+        // On the Switch (YOUlauncher), the folder is a copy of the one prepared on
+        // the PC, its file included: written there for the PC's path, it holds the
+        // same bytes. Only the preparation tells them apart there (mirrors never
+        // get this file: `mod_content.rs`, `packs.rs`).
+        let other_root = !cfg!(target_os = "horizon")
+            && written_root[..root_len as usize]
+                != *fs::canonicalize(root)?.as_os_str().as_encoded_bytes();
+        if other_root || source[..source_len as usize] != *fs::read(root.join(SOURCE))?
         {
             return Ok(None);
         }

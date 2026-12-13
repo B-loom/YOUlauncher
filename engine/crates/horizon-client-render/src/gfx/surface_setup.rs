@@ -69,7 +69,11 @@ pub(super) fn set_up_surface(
     if log_step {
         log_configured(&config, Some("device ready; "));
     }
-    Renderer::configure(device, surface, &config, None, device_lost)?;
+    // On the Switch, YOUlauncher's launcher keeps the screen until the window's surface is
+    // made: the first frame configures it (`surface_unconfigured`), after the pipelines.
+    if !(cfg!(target_os = "horizon") && log_step) {
+        Renderer::configure(device, surface, &config, None, device_lost)?;
+    }
     Ok((config, caps))
 }
 /// The swapchain's size, format and present mode as last logged.

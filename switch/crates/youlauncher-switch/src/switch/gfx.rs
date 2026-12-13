@@ -135,7 +135,9 @@ impl Drop for Gfx {
             eglMakeCurrent(self.display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
             eglDestroyContext(self.display, self.context);
             eglDestroySurface(self.display, self.surface);
-            eglTerminate(self.display);
+            // The game may already use the same display (it set up its device while this drew):
+            // terminating it would take the game's context with it.
+            eglReleaseThread();
         }
     }
 }

@@ -2999,6 +2999,8 @@ impl Renderer {
         let offscreen = surface
             .is_none()
             .then(|| Self::offscreen_target(&device, &config));
+        // On the Switch the first frame configures the window's surface (`set_up_surface`).
+        let surface_unconfigured = cfg!(target_os = "horizon") && surface.is_some();
         let float_ok = draws_frame(adapter.get_texture_format_features(LINEAR_FRAME));
         if request.linear_pack && !float_ok {
             log::warn!(
@@ -5405,7 +5407,7 @@ impl Renderer {
             not_drawn: None,
             refusal: None,
             acquire_validation_failures: 0,
-            surface_unconfigured: false,
+            surface_unconfigured,
             drawn_sections: 0,
             section_draws: 0,
             section_draw_calls: 0,
@@ -7150,6 +7152,8 @@ impl Renderer {
             let _queries = output_apply::SURFACE_QUERY
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
+            #[cfg(target_os = "horizon")]
+            winit::platform::switch::claim_screen();
             surface.configure(device, config);
         }
         let memory = pollster::block_on(memory.pop());

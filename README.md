@@ -5,7 +5,7 @@
 **A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust — on PC and on Nintendo Switch.**
 
 ![Version](https://img.shields.io/badge/Windows-1.0.2-8b5cf6?logo=windows)
-![Switch](https://img.shields.io/badge/Switch-1.0.0-e60012?logo=nintendoswitch)
+![Switch](https://img.shields.io/badge/Switch-1.0.1-e60012?logo=nintendoswitch)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
 ![Android](https://img.shields.io/badge/Android-coming%20soon-3ddc84?logo=android)
 
@@ -30,7 +30,7 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 > game data): the Rust engine builds them from **your own copy** of the game. Without the game
 > bought on your Microsoft account, you cannot play the Rust version, neither on PC nor on Switch.
 
-> **YOUlauncher 1.0.2 (Windows) and YOUlauncher 1.0.0 for Nintendo Switch** — the launcher is
+> **YOUlauncher 1.0.2 (Windows) and YOUlauncher 1.0.1 for Nintendo Switch** — the launcher is
 > redesigned, and Minecraft Java now runs on the Switch, with its own launcher, servers, worlds and
 > resource packs shared with the PC.
 
@@ -48,7 +48,7 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.0 for Switch (homebrew, Atmosphère)
+**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.1 for Switch (homebrew, Atmosphère)
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch: 100 %">
 
@@ -173,8 +173,10 @@ YOUlauncher for Switch is a **homebrew**: it needs a Switch that runs **custom f
 1. On the PC, play the **Rust 26.3** instance once (see *Before playing* above): YOUlauncher
    prepares the resources in `%APPDATA%\YOUlauncher\horizon\resources\<version>\`.
 2. Copy **the content** of that folder to the SD card, in `sdmc:/switch/YOUlauncher/resources/`
-   (it must contain `horizon-resources.json`).
-3. Download **`YOUlauncher-Horizon-1.0.0.nro`** from the **[Releases](../../releases/latest)** page,
+   (it must contain `horizon-resources.json`). Copy **everything**, `horizon-data.bin` included:
+   with it, the game loads in about 30 s; without it, the first start reads every file one by one
+   and stays several minutes on a black screen (do not turn the console off).
+3. Download **`YOUlauncher-Horizon-1.0.1.nro`** from the **[Releases](../../releases/latest)** page,
    rename it **`YOUlauncher-Horizon.nro`** and put it in `sdmc:/switch/YOUlauncher/`.
 4. Start the Homebrew Menu **by holding R while launching a game** (application mode, the game needs
    all its memory: not from the Album), then open **YOUlauncher**.
@@ -230,6 +232,9 @@ home page. Please install it: older versions are no longer fixed.
 
 ### Known issues
 
+- **A black screen at start?** Sometimes the game stays on a black screen for a while when it
+  starts: **wait**, it is loading. Do not turn the console off. Without `horizon-data.bin` in the
+  resources, the first start can take several minutes.
 - On some **1.21.8 servers** (Hypixel, Pika), picking up items, clicking NPCs and some chunks
   loading can still fail. Fixing it is the next step.
 - The game's resources are prepared on a PC (the Switch cannot run Mojang's Java tools).
@@ -240,7 +245,7 @@ home page. Please install it: older versions are no longer fixed.
 ## 🐞 Found a bug?
 
 Please tell us on GitHub: **[open an issue](../../issues/new)**, with what you did, what happened,
-your version (Windows 1.0.2 / Switch 1.0.0) and a screenshot if you can. **Never post** your
+your version (Windows 1.0.2 / Switch 1.0.1) and a screenshot if you can. **Never post** your
 password, your tokens or your console's keys.
 
 > [!CAUTION]
@@ -300,7 +305,7 @@ de Python.
 > jeu. Sans le jeu acheté sur ton compte Microsoft, il est impossible de jouer à la version Rust, ni
 > sur PC ni sur Switch.
 
-> **YOUlauncher 1.0.2 (Windows) et YOUlauncher 1.0.0 pour Nintendo Switch** — le launcher est
+> **YOUlauncher 1.0.2 (Windows) et YOUlauncher 1.0.1 pour Nintendo Switch** — le launcher est
 > refait, et Minecraft Java tourne maintenant sur la Switch, avec son propre launcher, les serveurs,
 > les mondes et les packs de ressources partagés avec le PC.
 
@@ -318,7 +323,7 @@ de Python.
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.0 pour Switch (homebrew, Atmosphère)
+**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.1 pour Switch (homebrew, Atmosphère)
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch : 100 %">
 
@@ -446,8 +451,10 @@ YOUlauncher pour Switch est un **homebrew** : il faut une Switch avec un **firmw
 1. Sur le PC, lance une fois l'instance **Rust 26.3** (voir *Avant de jouer* plus haut) :
    YOUlauncher prépare les ressources dans `%APPDATA%\YOUlauncher\horizon\resources\<version>\`.
 2. Copie **le contenu** de ce dossier sur la carte SD, dans `sdmc:/switch/YOUlauncher/resources/`
-   (il doit contenir `horizon-resources.json`).
-3. Télécharge **`YOUlauncher-Horizon-1.0.0.nro`** sur la page **[Releases](../../releases/latest)**,
+   (il doit contenir `horizon-resources.json`). Copie **tout**, `horizon-data.bin` compris :
+   avec lui, le jeu se charge en 30 s environ ; sans lui, le premier lancement relit chaque fichier
+   un par un et reste plusieurs minutes sur un écran noir (n'éteins pas la console).
+3. Télécharge **`YOUlauncher-Horizon-1.0.1.nro`** sur la page **[Releases](../../releases/latest)**,
    renomme-le **`YOUlauncher-Horizon.nro`** et mets-le dans `sdmc:/switch/YOUlauncher/`.
 4. Lance le Homebrew Menu **en maintenant R au lancement d'un jeu** (mode application : le jeu a
    besoin de toute sa mémoire ; pas depuis l'Album), puis ouvre **YOUlauncher**.
@@ -505,6 +512,9 @@ corrigées.
 
 ### Problèmes connus
 
+- **Un écran noir au démarrage ?** Il arrive que le jeu reste un moment sur un écran noir quand il
+  démarre : **attends**, il charge. N'éteins pas la console. Sans `horizon-data.bin` dans les
+  ressources, le premier lancement peut prendre plusieurs minutes.
 - Sur certains **serveurs 1.21.8** (Hypixel, Pika), ramasser des objets, cliquer sur les NPC et le
   chargement de certains chunks peuvent encore échouer. C'est la prochaine étape.
 - Les ressources du jeu se préparent sur un PC (la Switch ne peut pas faire tourner les outils Java
@@ -516,7 +526,7 @@ corrigées.
 ## 🐞 Un bug ?
 
 Dis-le-nous sur GitHub : **[ouvre une issue](../../issues/new)**, avec ce que tu as fait, ce qui
-s'est passé, ta version (Windows 1.0.2 / Switch 1.0.0) et une capture si tu peux. **Ne poste
+s'est passé, ta version (Windows 1.0.2 / Switch 1.0.1) et une capture si tu peux. **Ne poste
 jamais** ton mot de passe, tes jetons ni les clés de ta console.
 
 > [!CAUTION]

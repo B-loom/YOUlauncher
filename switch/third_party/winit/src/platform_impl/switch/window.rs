@@ -25,9 +25,16 @@ impl Window {
         if shared.window_open.swap(true, Ordering::AcqRel) {
             return Err(os_error!(OsError("the Switch has a single window".to_owned())));
         }
-        // YOUlauncher's launcher shows its loading screen until now: it lets go of the screen.
-        nx_sys::handover::request();
         let mut size = super::frame_size();
+        // YOUlauncher's launcher shows its loading screen: it keeps the screen until the game
+        // configures its surface (`platform::switch::claim_screen`), after its shaders.
+        if nx_sys::handover::held() {
+            *super::PENDING_SIZE.lock().unwrap() = Some(size);
+            *shared.size.lock().unwrap() = size;
+            shared.created.store(true, Ordering::Release);
+            shared.wake();
+            return Ok(Self { shared });
+        }
         // Before any EGL surface: the framebuffer takes this size. YOUlauncher's launcher drew on
         // the window first (youlauncher-switch launcher.rs): then the frame keeps the size it had,
         // which the system scales to the screen, as when the console is docked later.

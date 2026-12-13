@@ -244,7 +244,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
       </div>
       <div class="panel plat">
         <h3>🎮 Nintendo Switch</h3>
-        <span class="state ok"><span class="fr">✅ Disponible · 1.0.0</span><span class="en">✅ Available · 1.0.0</span></span>
+        <span class="state ok"><span class="fr">✅ Disponible · 1.0.1</span><span class="en">✅ Available · 1.0.1</span></span>
         <img class="bar" src="img/progress-switch.svg?v=100-1213" alt="100 %">
         <p><span class="fr">Un homebrew (Atmosphère) : le moteur Rust 26.3 sur la console, avec son propre launcher, jusqu'à 60 images/s, les serveurs (compte Microsoft ou hors ligne), les mondes et les packs de ressources échangés avec le PC par le Wi-Fi, et le launcher dans la langue de la console.</span><span class="en">A homebrew (Atmosphère): the Rust 26.3 engine on the console, with its own launcher, up to 60 frames per second, servers (Microsoft account or offline), worlds and resource packs exchanged with the PC over Wi-Fi, and the launcher in the console's language.</span></p>
       </div>
@@ -347,12 +347,12 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
         <h3 class="pixel" style="font-size:12px"><span class="fr">Installer</span><span class="en">Install</span></h3>
         <ol class="steps">
           <li><span class="fr">Sur le PC, lance une fois l'instance <b>Rust 26.3</b> : les ressources sont prêtes dans <code>%APPDATA%\YOUlauncher\horizon\resources\&lt;version&gt;\</code>.</span><span class="en">On the PC, play the <b>Rust 26.3</b> instance once: the resources are ready in <code>%APPDATA%\YOUlauncher\horizon\resources\&lt;version&gt;\</code>.</span></li>
-          <li><span class="fr">Copie <b>le contenu</b> de ce dossier dans <code>sdmc:/switch/YOUlauncher/resources/</code>.</span><span class="en">Copy <b>the content</b> of that folder to <code>sdmc:/switch/YOUlauncher/resources/</code>.</span></li>
-          <li><span class="fr">Mets <code>YOUlauncher-Horizon-1.0.0.nro</code>, renommé <code>YOUlauncher-Horizon.nro</code>, dans <code>sdmc:/switch/YOUlauncher/</code>.</span><span class="en">Put <code>YOUlauncher-Horizon-1.0.0.nro</code>, renamed <code>YOUlauncher-Horizon.nro</code>, in <code>sdmc:/switch/YOUlauncher/</code>.</span></li>
+          <li><span class="fr">Copie <b>le contenu</b> de ce dossier dans <code>sdmc:/switch/YOUlauncher/resources/</code>, <code>horizon-data.bin</code> compris (chargement en 30 s).</span><span class="en">Copy <b>the content</b> of that folder to <code>sdmc:/switch/YOUlauncher/resources/</code>, <code>horizon-data.bin</code> included (30 s loading).</span></li>
+          <li><span class="fr">Mets <code>YOUlauncher-Horizon-1.0.1.nro</code>, renommé <code>YOUlauncher-Horizon.nro</code>, dans <code>sdmc:/switch/YOUlauncher/</code>.</span><span class="en">Put <code>YOUlauncher-Horizon-1.0.1.nro</code>, renamed <code>YOUlauncher-Horizon.nro</code>, in <code>sdmc:/switch/YOUlauncher/</code>.</span></li>
           <li><span class="fr">Ouvre le Homebrew Menu <b>en maintenant R au lancement d'un jeu</b> (pas depuis l'Album), puis YOUlauncher.</span><span class="en">Open the Homebrew Menu <b>by holding R while launching a game</b> (not from the Album), then YOUlauncher.</span></li>
           <li><span class="fr">Au premier démarrage, la Switch vérifie que Minecraft est sur ton PC : sur le PC, <b>Comptes › Nintendo Switch</b>, entre l'adresse et le code affichés, puis <b>Envoyer à la Switch</b>.</span><span class="en">At its first start, the Switch checks that Minecraft is on your PC: on the PC, <b>Accounts › Nintendo Switch</b>, type the address and the code shown, then <b>Send to the Switch</b>.</span></li>
         </ol>
-        <a class="mc-btn go" id="dl-switch" href="https://github.com/B-loom/YOUlauncher/releases/latest">⬇ YOUlauncher-Horizon-1.0.0.nro</a>
+        <a class="mc-btn go" id="dl-switch" href="https://github.com/B-loom/YOUlauncher/releases/latest">⬇ YOUlauncher-Horizon-1.0.1.nro</a>
       </div>
       <div class="panel">
         <h3 class="pixel" style="font-size:12px"><span class="fr">Ajouter ton compte</span><span class="en">Add your account</span></h3>
@@ -366,6 +366,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
         <p><span class="fr"><b>Paramètres › Chercher une mise à jour</b> : la Switch télécharge la nouvelle version elle-même. Une nouvelle version est aussi annoncée sur l'accueil. Installe-la : les anciennes ne sont plus corrigées.</span><span class="en"><b>Settings › Check for an update</b>: the Switch downloads the new version itself. A new version is also announced on the home page. Please install it: older ones are no longer fixed.</span></p>
       </div>
     </div>
+    <div class="note"><span class="fr">Un écran noir au démarrage ? Il arrive que le jeu reste un moment sur un écran noir : <b>attends</b>, il charge. N'éteins pas la console.</span><span class="en">A black screen at start? Sometimes the game stays on a black screen for a while: <b>wait</b>, it is loading. Do not turn the console off.</span></div>
     <div class="note"><span class="fr">Problème connu : sur certains serveurs 1.21.8 (Hypixel, Pika), ramasser des objets, cliquer sur les NPC et le chargement de certains chunks peuvent encore échouer. C'est la prochaine étape.</span><span class="en">Known issue: on some 1.21.8 servers (Hypixel, Pika), picking up items, clicking NPCs and some chunks loading can still fail. Fixing it is the next step.</span></div>
   </section>
 
@@ -388,6 +389,7 @@ footer .grass { height: 18px; background: repeating-linear-gradient(90deg, #5fae
     <div class="grid g2">
       <div class="panel">
         <ul class="timeline">
+          <li><b>Switch 1.0.1</b><span class="d">13/12/2026</span><p><span class="fr">Premier lancement en 30 s avec les ressources copiées du PC, et un message quand il est plus long.</span><span class="en">First start in 30 s with the resources copied from the PC, and a message when it takes longer.</span></p></li>
           <li><b>Switch 1.0.0</b><span class="d">13/12/2026</span><p><span class="fr">Minecraft Java sur la Nintendo Switch, avec le launcher YOUlauncher, les serveurs, les mondes et les packs échangés avec le PC.</span><span class="en">Minecraft Java on the Nintendo Switch, with the YOUlauncher launcher, servers, worlds and packs exchanged with the PC.</span></p></li>
           <li><b>1.0.2</b><span class="d">13/12/2026</span><p><span class="fr">Launcher refait, nouveau logo, thème clair, versions officielles avec Fabric/Forge/Quilt/NeoForge, mods Horizon, la Switch depuis le PC.</span><span class="en">Redesigned launcher, new logo, light theme, official versions with Fabric/Forge/Quilt/NeoForge, Horizon mods, the Switch from the PC.</span></p></li>
           <li><b>1.0.1</b><span class="d">04/12/2026</span><p><span class="fr">Minecraft: Java Edition retiré (plus de téléchargement des versions officielles avec un profil hors ligne).</span><span class="en">Minecraft: Java Edition removed (no more downloading official versions with an offline profile).</span></p></li>

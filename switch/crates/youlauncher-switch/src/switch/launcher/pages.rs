@@ -948,9 +948,18 @@ pub fn loading(l: &Launcher, ctx: &egui::Context, seconds: f64) {
                         .size(13.5)
                         .color(Color32::from_white_alpha(190)),
                 );
-                ui.label(
-                    RichText::new(tr("Le premier chargement prend environ une minute.")).size(12.5).color(Color32::from_white_alpha(150)),
-                );
+                if l.slow_start {
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(tr("Premier lancement : le jeu prépare ses ressources, plusieurs minutes. L'écran peut rester noir : n'éteins pas la console."))
+                            .size(14.0)
+                            .color(theme::WARNING()),
+                    );
+                } else {
+                    ui.label(
+                        RichText::new(tr("Le premier chargement prend environ une minute.")).size(12.5).color(Color32::from_white_alpha(150)),
+                    );
+                }
             });
         });
     });

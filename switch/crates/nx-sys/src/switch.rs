@@ -431,6 +431,11 @@ pub mod handover {
         CHANGED.notify_all();
     }
 
+    /// Whether a launcher draws on the screen (until the game asks for it).
+    pub fn held() -> bool {
+        STATE.lock().unwrap_or_else(|e| e.into_inner()).0
+    }
+
     /// The game's window: waits for the launcher to let go of the screen (10 s at most).
     pub fn request() {
         let mut state = STATE.lock().unwrap_or_else(|e| e.into_inner());
@@ -507,6 +512,7 @@ pub mod egl {
         pub fn eglDestroyContext(dpy: EGLDisplay, ctx: EGLContext) -> EGLBoolean;
         pub fn eglDestroySurface(dpy: EGLDisplay, surface: EGLSurface) -> EGLBoolean;
         pub fn eglTerminate(dpy: EGLDisplay) -> EGLBoolean;
+        pub fn eglReleaseThread() -> EGLBoolean;
     }
 }
 

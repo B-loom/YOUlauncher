@@ -3,6 +3,16 @@
 Ce que le launcher de la Switch montre dans une version publique (`switch\build.ps1 -Version`).
 Une section `## Version x.y.z — date` par version, la plus récente en haut.
 
+## Version 1.0.1 — 13/12/2026
+
+- **Premier lancement en 30 s** : le fichier `horizon-data.bin` copié du PC sert directement sur
+  la Switch, sans tout relire.
+- **Un message** quand le premier chargement prend plusieurs minutes (sans `horizon-data.bin`) :
+  ne pas éteindre la console.
+- **L'écran « Le jeu se lance… »** reste affiché jusqu'au jeu. S'il y a quand même un écran noir
+  au démarrage, attends : le jeu charge.
+- **Nouvelle icône** dans le Homebrew Menu.
+
 ## Version 1.0.0 — 13/12/2026
 
 - **Minecraft Java sur la Switch** : le moteur Horizon (Minecraft 26.3 réécrit en Rust) tourne sur
