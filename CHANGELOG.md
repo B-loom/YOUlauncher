@@ -2,6 +2,30 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage sémantique.
 
+## [1.0.3] — 2026-12-15
+
+- **Moteur mis à jour avec la grosse mise à jour d'Horizon** (gitlab.com/horizon-rust/horizon,
+  commit `5a6fe87`, près de 1 000 changements) : rendu plus rapide (moins de travail pour les
+  sections vides, meilleur réglage automatique du terrain lointain), génération du monde plus
+  rapide, nombreuses corrections pour les serveurs, les mobs, le multijoueur en LAN et les mods,
+  nouveaux dessins des boutons de manette. Toutes les modifications de YOUlauncher sont gardées.
+- Mise à jour conseillée pour tous ; **obligatoire pour la 1.0.1 et les versions d'avant**.
+
+### Nintendo Switch : YOUlauncher 1.0.2
+
+- **Le même moteur Horizon à jour** que sur PC, avec ses corrections et son rendu plus rapide.
+- Testée sur le **firmware 23.0.1** avec **Atmosphère 1.12.3**.
+- Mise à jour conseillée (la 1.0.1 peut attendre).
+
+**Bon à savoir**
+
+- **Un écran noir pendant le chargement, c'est normal** : attends, le jeu charge. N'éteins pas la
+  console.
+- **Les manettes ne sont pas détectées tout de suite ?** Attends un peu, elles sont détectées après
+  un court moment.
+- Ces problèmes, et ceux de certains serveurs 1.21.8 (Hypixel, Pika), seront sûrement corrigés,
+  avec les nouvelles versions d'Horizon, dans la même mise à jour que la version Android.
+
 ## [1.0.2] — 2026-12-13
 
 ### Nintendo Switch : YOUlauncher 1.0.1

@@ -21,7 +21,7 @@ $env:CC = 'gcc'; $env:CXX = 'g++'
 $env:RUSTFLAGS = "-C target-feature=+crt-static --remap-path-prefix=$env:USERPROFILE=/home --remap-path-prefix=$root=/youlauncher"
 $env:CARGO_BUILD_JOBS = '2'
 $env:CARGO_TARGET_DIR = Join-Path $Work 'target'
-$commit = '7fc2a3d3f2bdd3dfc1516c8d0e3c92de5fdc02ba'
+$commit = '5a6fe87d42f87d1792da15f8996004d6e46e6bfe'
 # The source has no .git: horizon-mod-host takes the build identity from here.
 $env:HORIZON_GAME_BUILD_ID = $commit
 Set-Location $src
@@ -33,16 +33,19 @@ cargo build --profile fast --locked -p horizon-prepare --bin horizon-prepare
 if ($LASTEXITCODE -ne 0) { Write-Host "BUILD FAILED (prepare)"; exit 1 }
 $bin = Join-Path $env:CARGO_TARGET_DIR 'fast'
 
-# The exporters bundle depends only on the exporters' sources and research-lock.json, which
-# YOUlauncher does not change: reuse a bundle built before, else build one (that needs the pinned
-# jars imported in engine\.local, git-ignored, from a Minecraft folder: HORIZON_MINECRAFT_DIR).
-$bundle = Get-ChildItem (Join-Path $Work 'dist') -Directory -ErrorAction SilentlyContinue |
-    ForEach-Object { Join-Path $_.FullName 'exporters' } | Where-Object { Test-Path (Join-Path $_ 'manifest.json') } | Select-Object -First 1
-if (-not $bundle) {
-    Write-Host "== exporters: none built before, compiling them (javac 25)"
-    $bundle = (& "$bin\horizon-prepare.exe" compile-exporters --root $src | Select-Object -Last 1)
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $bundle)) { Write-Host "EXPORTERS FAILED: import the pinned jars first (see docs\horizon.md)"; exit 1 }
+# The exporters bundle: horizon-prepare compiles it against the pinned jars (engine\.local\minecraft,
+# git-ignored, here linked to the ones $Work\horizon\.local holds, imported from a Minecraft folder),
+# and reuses its own copy while the exporters' sources and research-lock.json are unchanged. A
+# bundle compiled for other sources is refused by the preparer: it is never reused from an older build.
+$local = Join-Path $src '.local'
+if (-not (Test-Path "$local\minecraft")) {
+    if (-not (Test-Path "$Work\horizon\.local\minecraft")) { Write-Host "EXPORTERS FAILED: no pinned jars in $Work\horizon\.local\minecraft"; exit 1 }
+    New-Item -ItemType Directory -Force $local | Out-Null
+    New-Item -ItemType Junction -Path "$local\minecraft" -Target "$Work\horizon\.local\minecraft" | Out-Null
 }
+Write-Host "== exporters (javac 25)"
+$bundle = (& "$bin\horizon-prepare.exe" compile-exporters --root $src | Select-Object -Last 1)
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $bundle 'manifest.json'))) { Write-Host "EXPORTERS FAILED"; exit 1 }
 
 $out = Join-Path $Work "dist\youlauncher-engine-$($commit.Substring(0, 7))"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }

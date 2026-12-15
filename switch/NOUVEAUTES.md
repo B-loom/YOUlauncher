@@ -3,6 +3,11 @@
 Ce que le launcher de la Switch montre dans une version publique (`switch\build.ps1 -Version`).
 Une section `## Version x.y.z — date` par version, la plus récente en haut.
 
+## Version 1.0.2 — 14/12/2026
+
+- **Moteur Horizon à jour** : la grosse mise à jour d'Horizon, avec un rendu plus rapide, une
+  génération du monde plus rapide et de nombreuses corrections (serveurs, mobs, multijoueur).
+
 ## Version 1.0.1 — 13/12/2026
 
 - **Premier lancement en 30 s** : le fichier `horizon-data.bin` copié du PC sert directement sur

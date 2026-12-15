@@ -7,14 +7,25 @@ Ce dossier est le moteur Rust de YOUlauncher : une **version modifiée d'Horizon
 ([LICENSES/MIT.txt](LICENSES/MIT.txt)). Les dépendances gardent leurs licences
 ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-- Source d'origine : `gitlab.com/horizon-rust/horizon`, commit
-  `7fc2a3d3f2bdd3dfc1516c8d0e3c92de5fdc02ba`, fusionné le 09/12/2026 dans YOUlauncher 1.0.2.
+- Source d'origine : `gitlab.com/horizon-rust/horizon` (aussi `github.com/horizon-rust/horizon`),
+  commit `5a6fe87d42f87d1792da15f8996004d6e46e6bfe`, fusionné le 14/12/2026 dans YOUlauncher 1.0.3
+  (Switch 1.0.2). Avant : commit `7fc2a3d3f2bdd3dfc1516c8d0e3c92de5fdc02ba`, fusionné le
+  09/12/2026 dans YOUlauncher 1.0.2.
   Avant : `github.com/horizon-rust/horizon`, commit `09a272db1959ec570ef2c79f2c3c6836a3840ad5`
   (21/11/2026), dépôt introuvable depuis le 25/11/2026.
 - Ce dossier contient la source complète du moteur tel que YOUlauncher le compile, comme la LGPL
   le demande pour une version modifiée.
 
 ## Modifications apportées par YOUlauncher (25/11/2026)
+
+- 1.0.3 (14/12/2026) : fusion d'Horizon `5a6fe87`. Modifications reportées sur le nouveau code :
+  `StartupPackages` clonable (`horizon-mod-package/src/selection.rs`) et gardé pour une autre
+  partie dans le même processus (`entry.rs`) ; enregistrement des types de features dans le bloc
+  fait une seule fois (`game.rs`) ; dernier recours de l'atlas de la Switch après la réduction par
+  moitié d'Horizon (`hud.rs`) ; canal de contrôle sans copie de socket avec la détection de
+  déconnexion d'Horizon (`control.rs`) ; `sync-chunk-writes` avec le suivi des écritures d'Horizon
+  (`save.rs`) ; délais LAN de la Switch (`lan/conn.rs`) ; boutons sans nom dans le journal
+  (`pad/hardware.rs`) ; version annoncée des serveurs plus anciens (`net.rs`).
 
 - 1.0.2 (09/12/2026) : `/twitch` reconnu par le chat (`game/interface/chat.rs`) ; registre signé
   des mods rafraîchi (`mod_registry.rs`) ; manettes décrites dans le journal

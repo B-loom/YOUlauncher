@@ -101,8 +101,13 @@ pub struct CodeRuntime {
     pub startup_refused: fn(&str) -> bool,
 }
 static CODE_RUNTIME: std::sync::OnceLock<CodeRuntime> = std::sync::OnceLock::new();
-/// The process's setup is done (YOUlauncher): its log home and side, for another game.
-static PROCESS: std::sync::OnceLock<(std::path::PathBuf, &'static str)> = std::sync::OnceLock::new();
+/// The process's setup is done (YOUlauncher): its log home, side and startup packages, for
+/// another game.
+static PROCESS: std::sync::OnceLock<(
+    std::path::PathBuf,
+    &'static str,
+    horizon_mod_package::selection::StartupPackages,
+)> = std::sync::OnceLock::new();
 pub(crate) fn initialize_code(inventory: &[mod_api::PackageInfo]) {
     let runtime = CODE_RUNTIME
         .get()
@@ -124,7 +129,7 @@ pub fn start<G>(
     load: impl FnOnce(
         &horizon_mod_package::runtime::Runtime,
         &LaunchArguments,
-    ) -> (Vec<&'static str>, G),
+    ) -> (horizon_mod_package::selection::StartupPackages, G),
     code: CodeRuntime,
     startup: Startup,
 ) {
@@ -140,9 +145,9 @@ pub fn start<G>(
     // Another game in this process (YOUlauncher on the Nintendo Switch: its launcher again after
     // "Quit Game", then Jouer): the hooks, the log, the crash handler and the registration are
     // process-wide and already set, with the same home; only the game runs again.
-    if let Some((home, side)) = PROCESS.get() {
+    if let Some((home, side, packages)) = PROCESS.get() {
         log::info!("YOUlauncher {}: another game in this process", crash::version());
-        run_game(options, native, home, side);
+        run_game(options, native, packages.clone(), home, side);
         return;
     }
     runtime_environment::capture(&launch);
@@ -150,7 +155,7 @@ pub fn start<G>(
     horizon_chat_filter::install();
     // OptiFine's and Polytone's pack formats (platform, docs/layers.md), before any pack loads.
     horizon_client::pack_formats::install();
-    // The controller glyphs' pictures: Horizon's own art, until a platform crate registers its own.
+    // The controller glyphs' provider: Horizon's own, until a platform crate registers its own.
     horizon_client::pad_glyph::install();
     // Splitscreen's app, until its crate registers it (spec #14206).
     game::split::register();
@@ -209,7 +214,7 @@ pub fn start<G>(
     // Mods' startup bars and lines (`RegistrationContext::progress`), before they register.
     game::startup_progress::install(side == "server");
     // Mod loading emits refusals; both client and dedicated logs must exist first.
-    let (_ids, _loaded_code) = load(&native, &launch);
+    let (packages, _loaded_code) = load(&native, &launch);
     crash::install(home.clone(), side);
     if horizon_world::native_load_hooks::install(
         horizon_world::native_load_hooks::NativeLoadHooks {
@@ -268,20 +273,24 @@ pub fn start<G>(
     {
         log::warn!("The enchantment level hook is already installed; keeping the first");
     }
+    // Tank-only fluids a mod declared are in no registry export; the
+    // engine's fluid tag check asks here for the ids it may name (#22352).
+    horizon_items::items::install_declared_fluids(mod_api::__private::declared_fluid_ids);
     install_client_hooks();
     raise_open_file_limit();
-    let _ = PROCESS.set((home.clone(), side));
-    run_game(options, native, &home, side);
+    let _ = PROCESS.set((home.clone(), side, packages.clone()));
+    run_game(options, native, packages, &home, side);
 }
 
 /// The game until it ends; a failure is reported (crash report) and ends the process.
 fn run_game(
     options: game::Options,
     native: horizon_mod_package::runtime::Runtime,
+    packages: horizon_mod_package::selection::StartupPackages,
     home: &std::path::Path,
     side: &'static str,
 ) {
-    if let Err(error) = game::run_with(options, native) {
+    if let Err(error) = game::run_with(options, native, packages) {
         // A bad command line is the caller's mistake, not a crash: no report.
         let missing_mods = game::dedicated::is_missing_mods_refusal(error.as_ref());
         let usage = error.is::<game::UsageError>() || missing_mods;
@@ -320,6 +329,10 @@ pub(crate) fn install_client_hooks() {
         menu_still_valid: game::api_values::menu_still_valid,
         menu_still_valid_listens: |menu| {
             mod_api::__private::menu_listens(mod_api::HookId::MenuStillValid, menu)
+        },
+        blockless_menu_still_valid: game::api_values::blockless_menu_still_valid,
+        blockless_menu_still_valid_listens: |menu| {
+            mod_api::__private::menu_listens(mod_api::HookId::BlocklessMenuStillValid, menu)
         },
         item_stacked_on_other: |context, event, canceled| {
             game::api_values::stacked_on_other(context, event, canceled);
@@ -552,6 +565,7 @@ pub(crate) fn install_client_hooks() {
             crate::game::native_item_menu_parts::can_fit_inside_container_items,
         crafting_recipe_choice_listens: crate::game::native_recipe_choice::listens,
         crafting_recipe_choice: crate::game::native_recipe_choice::choose,
+        max_stack_size: crate::game::native_item_menu_parts::max_stack_size,
     }) {
         log::warn!("Native client hooks already installed; keeping the first callbacks");
     }

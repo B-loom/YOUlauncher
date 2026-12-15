@@ -4,8 +4,8 @@
 
 **A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust — on PC and on Nintendo Switch.**
 
-![Version](https://img.shields.io/badge/Windows-1.0.2-8b5cf6?logo=windows)
-![Switch](https://img.shields.io/badge/Switch-1.0.1-e60012?logo=nintendoswitch)
+![Version](https://img.shields.io/badge/Windows-1.0.3-8b5cf6?logo=windows)
+![Switch](https://img.shields.io/badge/Switch-1.0.2-e60012?logo=nintendoswitch)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
 ![Android](https://img.shields.io/badge/Android-coming%20soon-3ddc84?logo=android)
 
@@ -30,7 +30,7 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 > game data): the Rust engine builds them from **your own copy** of the game. Without the game
 > bought on your Microsoft account, you cannot play the Rust version, neither on PC nor on Switch.
 
-> **YOUlauncher 1.0.2 (Windows) and YOUlauncher 1.0.1 for Nintendo Switch** — the launcher is
+> **YOUlauncher 1.0.3 (Windows) and YOUlauncher 1.0.2 for Nintendo Switch** — the launcher is
 > redesigned, and Minecraft Java now runs on the Switch, with its own launcher, servers, worlds and
 > resource packs shared with the PC.
 
@@ -44,11 +44,11 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 ### Progress
 
-**🖥️ Windows (PC)** — ✅ available: YOUlauncher 1.0.2
+**🖥️ Windows (PC)** — ✅ available: YOUlauncher 1.0.3
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.1 for Switch (homebrew, Atmosphère)
+**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.2 for Switch (homebrew, Atmosphère)
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch: 100 %">
 
@@ -96,8 +96,9 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 | Version | Released | Minecraft supported | Download | Status |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.2** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 💜 **Latest** |
-| **YOUlauncher 1.0.1** | 04/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 | 🟢 Available | 🟡 Update recommended (can wait) |
+| **YOUlauncher 1.0.3** | 15/12/2026 | Rust engine **26.3** (new Horizon) · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.2** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 🟡 Update recommended (can wait) |
+| **YOUlauncher 1.0.1** | 04/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 | 🟢 Available | 🔴 Update required |
 | **YOUlauncher 1.0.0** | 30/11/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · Vanilla, Fabric, Quilt | ⚪ Not available | 🔴 Update required |
 | **YOUlauncher 0.1.0 → 0.9.0** | 21/11 → 30/11/2026 | Rust engine **26.3** (development versions) | ⚪ Not available | 🔴 Update required |
 
@@ -107,7 +108,7 @@ YOUlauncher offers the update itself at its next start.
 ### Download and install
 
 1. Open the **[Releases](../../releases/latest)** page.
-2. Take **`YOUlauncher-setup-1.0.2.exe`** (installer) or **`YOUlauncher-portable-1.0.2.zip`**
+2. Take **`YOUlauncher-setup-1.0.3.exe`** (installer) or **`YOUlauncher-portable-1.0.3.zip`**
    (portable: everything stays in its folder, a USB stick works too).
 3. Windows 10 or 11, 64-bit.
 
@@ -177,15 +178,17 @@ YOUlauncher for Switch is a **homebrew**: it needs a Switch that runs **custom f
 
 | Version | Released | Minecraft supported | Download | Status |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.1 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.2 for Switch** | 15/12/2026 | Rust engine **26.3** (new Horizon) · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.1 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 🟡 Update recommended (can wait) |
 | **YOUlauncher 1.0.0 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | ⚪ Not available (replaced by 1.0.1) | 🔴 Update required |
 
 On the Switch: **Settings › Check for an update** installs the latest version.
 
 ### What you need
 
-- A Switch with **Atmosphère** and the **Homebrew Menu** (hbmenu).
-- **Minecraft: Java Edition** on your account, and a **Windows PC** with YOUlauncher 1.0.2: the
+- A Switch with **Atmosphère** and the **Homebrew Menu** (hbmenu). Tested on **firmware 23.0.1**
+  with **Atmosphère 1.12.3**.
+- **Minecraft: Java Edition** on your account, and a **Windows PC** with YOUlauncher 1.0.3: the
   game's resources are prepared on the PC, from your copy.
 - The Switch and the PC on the **same Wi-Fi** (for the account, the packs and the worlds).
 
@@ -197,7 +200,7 @@ On the Switch: **Settings › Check for an update** installs the latest version.
    (it must contain `horizon-resources.json`). Copy **everything**, `horizon-data.bin` included:
    with it, the game loads in about 30 s; without it, the first start reads every file one by one
    and stays several minutes on a black screen (do not turn the console off).
-3. Download **`YOUlauncher-Horizon-1.0.1.nro`** from the **[Releases](../../releases/latest)** page,
+3. Download **`YOUlauncher-Horizon-1.0.2.nro`** from the **[Releases](../../releases/latest)** page,
    rename it **`YOUlauncher-Horizon.nro`** and put it in `sdmc:/switch/YOUlauncher/`.
 4. Start the Homebrew Menu **by holding R while launching a game** (application mode, the game needs
    all its memory: not from the Album), then open **YOUlauncher**.
@@ -253,11 +256,17 @@ home page. Please install it: older versions are no longer fixed.
 
 ### Known issues
 
-- **A black screen at start?** Sometimes the game stays on a black screen for a while when it
-  starts: **wait**, it is loading. Do not turn the console off. Without `horizon-data.bin` in the
+- **A black screen while the game loads is normal.** The screen can stay black for a while:
+  **wait**, the game is loading. Do not turn the console off. Without `horizon-data.bin` in the
   resources, the first start can take several minutes.
+- **Controllers not detected right away?** Sometimes the Joy-Con or the controller are not
+  recognised as soon as the game starts: **wait a moment**, they are detected after a short while.
 - On some **1.21.8 servers** (Hypixel, Pika), picking up items, clicking NPCs and some chunks
-  loading can still fail. Fixing it is the next step.
+  loading can still fail.
+- Tested on **firmware 23.0.1** with **Atmosphère 1.12.3**.
+
+These issues will most likely be fixed, together with Horizon's newest versions, in the same
+update as the Android version.
 - The game's resources are prepared on a PC (the Switch cannot run Mojang's Java tools).
 - No mods on the Switch yet.
 
@@ -266,7 +275,7 @@ home page. Please install it: older versions are no longer fixed.
 ## 🐞 Found a bug?
 
 Please tell us on GitHub: **[open an issue](../../issues/new)**, with what you did, what happened,
-your version (Windows 1.0.2 / Switch 1.0.1) and a screenshot if you can. **Never post** your
+your version (Windows 1.0.3 / Switch 1.0.2) and a screenshot if you can. **Never post** your
 password, your tokens or your console's keys.
 
 > [!CAUTION]
@@ -326,7 +335,7 @@ de Python.
 > jeu. Sans le jeu acheté sur ton compte Microsoft, il est impossible de jouer à la version Rust, ni
 > sur PC ni sur Switch.
 
-> **YOUlauncher 1.0.2 (Windows) et YOUlauncher 1.0.1 pour Nintendo Switch** — le launcher est
+> **YOUlauncher 1.0.3 (Windows) et YOUlauncher 1.0.2 pour Nintendo Switch** — le launcher est
 > refait, et Minecraft Java tourne maintenant sur la Switch, avec son propre launcher, les serveurs,
 > les mondes et les packs de ressources partagés avec le PC.
 
@@ -340,11 +349,11 @@ de Python.
 
 ### Avancement
 
-**🖥️ Windows (PC)** — ✅ disponible : YOUlauncher 1.0.2
+**🖥️ Windows (PC)** — ✅ disponible : YOUlauncher 1.0.3
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.1 pour Switch (homebrew, Atmosphère)
+**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.2 pour Switch (homebrew, Atmosphère)
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch : 100 %">
 
@@ -392,8 +401,9 @@ de Python.
 
 | Version | Sortie | Minecraft supporté | Téléchargement | Statut |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.2** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 💜 **Dernière** |
-| **YOUlauncher 1.0.1** | 04/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 | 🟢 Disponible | 🟡 Mise à jour conseillée (peut attendre) |
+| **YOUlauncher 1.0.3** | 15/12/2026 | Moteur Rust **26.3** (nouvel Horizon) · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.2** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 🟡 Mise à jour conseillée (peut attendre) |
+| **YOUlauncher 1.0.1** | 04/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 | 🟢 Disponible | 🔴 Mise à jour obligatoire |
 | **YOUlauncher 1.0.0** | 30/11/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · Vanilla, Fabric, Quilt | ⚪ Non disponible | 🔴 Mise à jour obligatoire |
 | **YOUlauncher 0.1.0 → 0.9.0** | 21/11 → 30/11/2026 | Moteur Rust **26.3** (versions de développement) | ⚪ Non disponible | 🔴 Mise à jour obligatoire |
 
@@ -403,7 +413,7 @@ maintenant. YOUlauncher propose lui-même la mise à jour à son prochain démar
 ### Télécharger et installer
 
 1. Ouvre la page **[Releases](../../releases/latest)**.
-2. Prends **`YOUlauncher-setup-1.0.2.exe`** (installateur) ou **`YOUlauncher-portable-1.0.2.zip`**
+2. Prends **`YOUlauncher-setup-1.0.3.exe`** (installateur) ou **`YOUlauncher-portable-1.0.3.zip`**
    (portable : tout reste dans son dossier, ça marche aussi sur une clé USB).
 3. Windows 10 ou 11, 64 bits.
 
@@ -476,15 +486,17 @@ YOUlauncher pour Switch est un **homebrew** : il faut une Switch avec un **firmw
 
 | Version | Sortie | Minecraft supporté | Téléchargement | Statut |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.1 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.2 pour Switch** | 15/12/2026 | Moteur Rust **26.3** (nouvel Horizon) · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.1 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 🟡 Mise à jour conseillée (peut attendre) |
 | **YOUlauncher 1.0.0 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | ⚪ Non disponible (remplacée par la 1.0.1) | 🔴 Mise à jour obligatoire |
 
 Sur la Switch : **Paramètres › Chercher une mise à jour** installe la dernière version.
 
 ### Ce qu'il faut
 
-- Une Switch avec **Atmosphère** et le **Homebrew Menu** (hbmenu).
-- **Minecraft: Java Edition** sur ton compte, et un **PC Windows** avec YOUlauncher 1.0.2 : les
+- Une Switch avec **Atmosphère** et le **Homebrew Menu** (hbmenu). Testé sur le **firmware 23.0.1**
+  avec **Atmosphère 1.12.3**.
+- **Minecraft: Java Edition** sur ton compte, et un **PC Windows** avec YOUlauncher 1.0.3 : les
   ressources du jeu sont préparées sur le PC, à partir de ta copie.
 - La Switch et le PC sur le **même Wi-Fi** (pour le compte, les packs et les mondes).
 
@@ -496,7 +508,7 @@ Sur la Switch : **Paramètres › Chercher une mise à jour** installe la derni�
    (il doit contenir `horizon-resources.json`). Copie **tout**, `horizon-data.bin` compris :
    avec lui, le jeu se charge en 30 s environ ; sans lui, le premier lancement relit chaque fichier
    un par un et reste plusieurs minutes sur un écran noir (n'éteins pas la console).
-3. Télécharge **`YOUlauncher-Horizon-1.0.1.nro`** sur la page **[Releases](../../releases/latest)**,
+3. Télécharge **`YOUlauncher-Horizon-1.0.2.nro`** sur la page **[Releases](../../releases/latest)**,
    renomme-le **`YOUlauncher-Horizon.nro`** et mets-le dans `sdmc:/switch/YOUlauncher/`.
 4. Lance le Homebrew Menu **en maintenant R au lancement d'un jeu** (mode application : le jeu a
    besoin de toute sa mémoire ; pas depuis l'Album), puis ouvre **YOUlauncher**.
@@ -554,11 +566,18 @@ corrigées.
 
 ### Problèmes connus
 
-- **Un écran noir au démarrage ?** Il arrive que le jeu reste un moment sur un écran noir quand il
-  démarre : **attends**, il charge. N'éteins pas la console. Sans `horizon-data.bin` dans les
+- **Un écran noir pendant le chargement, c'est normal.** L'écran peut rester noir un moment :
+  **attends**, le jeu charge. N'éteins pas la console. Sans `horizon-data.bin` dans les
   ressources, le premier lancement peut prendre plusieurs minutes.
+- **Les manettes ne sont pas détectées tout de suite ?** Il arrive que les Joy-Con ou la manette
+  ne soient pas reconnus dès le lancement du jeu : **attends un peu**, ils sont détectés après
+  un court moment.
 - Sur certains **serveurs 1.21.8** (Hypixel, Pika), ramasser des objets, cliquer sur les NPC et le
-  chargement de certains chunks peuvent encore échouer. C'est la prochaine étape.
+  chargement de certains chunks peuvent encore échouer.
+- Testé sur le **firmware 23.0.1** avec **Atmosphère 1.12.3**.
+
+Ces problèmes seront sûrement corrigés, avec les nouvelles versions d'Horizon, dans la même mise à
+jour que la version Android.
 - Les ressources du jeu se préparent sur un PC (la Switch ne peut pas faire tourner les outils Java
   de Mojang).
 - Pas encore de mods sur la Switch.
@@ -568,7 +587,7 @@ corrigées.
 ## 🐞 Un bug ?
 
 Dis-le-nous sur GitHub : **[ouvre une issue](../../issues/new)**, avec ce que tu as fait, ce qui
-s'est passé, ta version (Windows 1.0.2 / Switch 1.0.1) et une capture si tu peux. **Ne poste
+s'est passé, ta version (Windows 1.0.3 / Switch 1.0.2) et une capture si tu peux. **Ne poste
 jamais** ton mot de passe, tes jetons ni les clés de ta console.
 
 > [!CAUTION]

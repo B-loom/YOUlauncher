@@ -3,6 +3,28 @@
 English translation of [CHANGELOG.md](CHANGELOG.md) (the French original).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versioning.
 
+## [1.0.3] — 2026-12-15
+
+- **Engine updated with Horizon's big update** (gitlab.com/horizon-rust/horizon, commit
+  `5a6fe87`, close to 1,000 changes): faster rendering (less work for empty sections, better
+  automatic tuning of far terrain), faster world generation, many fixes for servers, mobs, LAN
+  multiplayer and mods, new controller button art. Every YOUlauncher change is kept.
+- Recommended update for everyone; **required for 1.0.1 and older versions**.
+
+### Nintendo Switch: YOUlauncher 1.0.2
+
+- **The same up-to-date Horizon engine** as on PC, with its fixes and faster rendering.
+- Tested on **firmware 23.0.1** with **Atmosphère 1.12.3**.
+- Recommended update (1.0.1 can wait).
+
+**Good to know**
+
+- **A black screen while the game loads is normal**: wait, the game is loading. Do not turn the
+  console off.
+- **Controllers not detected right away?** Wait a moment, they are detected after a short while.
+- These issues, and those of some 1.21.8 servers (Hypixel, Pika), will most likely be fixed,
+  together with Horizon's newest versions, in the same update as the Android version.
+
 ## [1.0.2] — 2026-12-13
 
 ### Nintendo Switch: YOUlauncher 1.0.1

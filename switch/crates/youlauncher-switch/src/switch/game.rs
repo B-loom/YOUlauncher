@@ -296,6 +296,10 @@ pub fn start(paths: &Paths, session: Option<super::session::Session>, options: V
                 profiler_stop: mod_api::__private::profiler::stop,
                 profiler_summary: mod_api::__private::profiler::summary,
                 profiler_firefox_profile: mod_api::__private::profiler::firefox_profile,
+                profiler_rotate: mod_api::__private::profiler::rotate,
+                profiler_trace_set: mod_api::__private::profiler::trace_set,
+                profiler_trace_take: mod_api::__private::profiler::trace_take,
+                profiler_set_turn: mod_api::__private::profiler::set_turn,
             }) {
                 // A second game in the process: the same functions are already there.
                 if !matches!(error, horizon_engine_slots::PlatformRefusal::AlreadyInstalled) {
@@ -306,7 +310,7 @@ pub fn start(paths: &Paths, session: Option<super::session::Session>, options: V
             mod_render::render::install();
             horizon_client::entry::start(
                 horizon_mod_package::runtime::Runtime::default(),
-                |_native, _launch| (Vec::new(), ()),
+                |_native, _launch| (horizon_mod_package::selection::StartupPackages::read(&[]), ()),
                 horizon_client::entry::CodeRuntime {
                     initialize: |_| {},
                     refusal: |_| None,
