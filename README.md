@@ -7,7 +7,7 @@
 ![Version](https://img.shields.io/badge/Windows-1.0.3-8b5cf6?logo=windows)
 ![Switch](https://img.shields.io/badge/Switch-1.0.2-e60012?logo=nintendoswitch)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
-![Android](https://img.shields.io/badge/Android-coming%20soon-3ddc84?logo=android)
+![Android](https://img.shields.io/badge/Android-in%20progress-3ddc84?logo=android)
 
 🌌 **Website / Site : [b-loom.github.io/YOUlauncher](https://b-loom.github.io/YOUlauncher/)**
 
@@ -52,9 +52,9 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch: 100 %">
 
-**📱 Android** — 🔜 not started yet, coming soon
+**📱 Android** — 🛠️ in progress: started on 15/12/2026, not available yet
 
-<img src="assets/readme/progress-android.svg" width="460" alt="Android: 0 %">
+<img src="assets/readme/progress-android-2026-12-15.svg" width="460" alt="Android: 5 %">
 
 **🐧 Linux** — ❔ planned, still to be confirmed
 
@@ -357,9 +357,9 @@ de Python.
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch : 100 %">
 
-**📱 Android** — 🔜 pas encore commencé, bientôt
+**📱 Android** — 🛠️ en cours : commencé le 15/12/2026, pas encore disponible
 
-<img src="assets/readme/progress-android.svg" width="460" alt="Android : 0 %">
+<img src="assets/readme/progress-android-2026-12-15.svg" width="460" alt="Android : 5 %">
 
 **🐧 Linux** — ❔ prévu, reste à confirmer
 
