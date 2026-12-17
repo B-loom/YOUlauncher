@@ -7,7 +7,7 @@
 ![Version](https://img.shields.io/badge/Windows-1.0.3-8b5cf6?logo=windows)
 ![Switch](https://img.shields.io/badge/Switch-1.0.2-e60012?logo=nintendoswitch)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
-![Android](https://img.shields.io/badge/Android-in%20progress-3ddc84?logo=android)
+![Android](https://img.shields.io/badge/Android-80%20%25-3ddc84?logo=android)
 
 🌌 **Website / Site : [b-loom.github.io/YOUlauncher](https://b-loom.github.io/YOUlauncher/)**
 
@@ -34,6 +34,10 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 > redesigned, and Minecraft Java now runs on the Switch, with its own launcher, servers, worlds and
 > resource packs shared with the PC.
 
+> [!NOTE]
+> **A big update is on the way, for Windows, Nintendo Switch and Android together.** It will bring
+> new features and fixes on all three, and the very first Android version (1.0.0).
+
 ### A word from Bloom
 
 > Hello! I'm Bloom. I created this project first because there was no Minecraft Java on the
@@ -52,9 +56,10 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch: 100 %">
 
-**📱 Android** — 🛠️ in progress: started on 15/12/2026, not available yet
+**📱 Android** — 🛠️ almost there: started on 15/12/2026, it already runs on a phone (launcher, worlds,
+servers, touch controls). Not available yet: it will come out as **1.0.0** with the next big update.
 
-<img src="assets/readme/progress-android-2026-12-15.svg" width="460" alt="Android: 5 %">
+<img src="assets/readme/progress-android-2026-12-17.svg" width="460" alt="Android: 80 %">
 
 **🐧 Linux** — ❔ planned, still to be confirmed
 
@@ -339,6 +344,10 @@ de Python.
 > refait, et Minecraft Java tourne maintenant sur la Switch, avec son propre launcher, les serveurs,
 > les mondes et les packs de ressources partagés avec le PC.
 
+> [!NOTE]
+> **Une grosse mise à jour arrive, pour Windows, la Nintendo Switch et Android en même temps.** Elle
+> apportera des nouveautés et des corrections sur les trois, et la toute première version Android (1.0.0).
+
 ### Le mot de Bloom
 
 > Bonjour ! Je suis Bloom. J'ai voulu créer ce projet d'abord parce qu'il n'existait pas de
@@ -357,9 +366,11 @@ de Python.
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch : 100 %">
 
-**📱 Android** — 🛠️ en cours : commencé le 15/12/2026, pas encore disponible
+**📱 Android** — 🛠️ presque fini : commencé le 15/12/2026, il tourne déjà sur un téléphone (launcher,
+mondes, serveurs, commandes tactiles). Pas encore disponible : il sortira en **1.0.0** avec la prochaine
+grosse mise à jour.
 
-<img src="assets/readme/progress-android-2026-12-15.svg" width="460" alt="Android : 5 %">
+<img src="assets/readme/progress-android-2026-12-17.svg" width="460" alt="Android : 80 %">
 
 **🐧 Linux** — ❔ prévu, reste à confirmer
 
