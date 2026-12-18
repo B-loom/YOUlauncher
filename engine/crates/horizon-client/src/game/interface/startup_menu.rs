@@ -642,10 +642,13 @@ impl Loading {
                     match horizon_client::desktop::FOLDER_HANDLER.get() {
                         // The Switch (YOUlauncher): a window with the address and code for the PC.
                         Some(handler) => match handler(&dir) {
-                            Ok(text) => self.menu.options.show_notice(
+                            Ok(text) => self.menu.options.show_notice_with(
                                 "Packs de ressources depuis le PC",
                                 text,
                                 horizon_client::desktop::FOLDER_STATUS.get().copied(),
+                                horizon_client::desktop::FOLDER_LOCAL
+                                    .get()
+                                    .map(|&(caption, open)| (caption.to_owned(), open)),
                             ),
                             Err(e) => self.menu.options.show_notice("Packs de ressources", e, None),
                         },

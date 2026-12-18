@@ -503,10 +503,13 @@ impl Game<'_> {
                     match horizon_client::desktop::FOLDER_HANDLER.get() {
                         // The Switch (YOUlauncher): the PC sends its packs there; a toast says how.
                         Some(handler) => match handler(&dir) {
-                            Ok(text) => self.ui.options.show_notice(
+                            Ok(text) => self.ui.options.show_notice_with(
                                 "Packs de ressources depuis le PC",
                                 text,
                                 horizon_client::desktop::FOLDER_STATUS.get().copied(),
+                                horizon_client::desktop::FOLDER_LOCAL
+                                    .get()
+                                    .map(|&(caption, open)| (caption.to_owned(), open)),
                             ),
                             Err(e) => self.ui.options.show_notice("Packs de ressources", e, None),
                         },

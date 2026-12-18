@@ -230,3 +230,23 @@ les changer casserait la compatibilité réseau et n'apporterait rien au joueur.
   (`read_untyped_entity_data`, `write_untyped_entity_data`), `adapter/ids.rs` et `adapter.rs`
   (`untyped_entity_data`), `registry.rs` (`set_builtin_names`, appelé par
   `horizon-client/src/game/network/remote/connection.rs`).
+
+## Android (16/12/2026, pas encore publié)
+
+- Les boucles d'événements du jeu viennent de l'application Android, que winit demande sur
+  Android : `horizon-client/src/android.rs` (`APP`, `event_loop`), utilisé à la place de
+  `EventLoop::new()` dans `loading_screen.rs`, `resource_loader.rs` et `no_resources.rs`.
+- Le processus « holder » des mods n'existe que sur PC : `entry.rs` (`prepare_command`) ne
+  l'appelle plus sur Android, comme sur la Switch.
+- Le premier doigt posé sur l'écran fait la souris (déplacement, clic gauche) pour que les menus
+  marchent au toucher : `horizon-client/src/android.rs` (`touch_as_mouse`), appelé par
+  `window_event` dans `loading_screen.rs` (`App`) et `window_handler.rs` (`Game`). Sans effet
+  hors Android.
+- Les commandes tactiles en jeu : `horizon-client/src/game/interface/touch_controls.rs` (nouveau,
+  compilé seulement pour Android). Un joystick à gauche (W A S D, Ctrl poussé à fond), la caméra
+  en glissant ailleurs (`MouseLook::add_motion`), un appui court pour utiliser (clic droit), un
+  appui tenu pour casser ou attaquer (clic gauche), des boutons sauter, s'accroupir, inventaire,
+  jeter, chat et pause, et la barre d'objets au toucher ; tout passe par les touches du joueur
+  (`mapped_key_event`, `mouse_mapping`). Branché dans `window_handler.rs` (les doigts vont aux
+  commandes pendant qu'un monde est joué, sinon ils font la souris), `game.rs` (le dessin, après
+  le HUD) et `pointer_capture.rs` (`internal_grab` : pas de pointeur à capturer sur Android).

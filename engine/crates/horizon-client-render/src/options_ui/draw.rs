@@ -314,17 +314,32 @@ impl OptionsUi {
                 true,
             );
         }
+        let (alt, done) = super::notice_buttons(w, self.notice_alt.is_some());
+        if let (Some((ax, aw)), Some((caption, _))) = (alt, &self.notice_alt) {
+            ui::action_button(
+                batch,
+                atlas,
+                crate::widgets::Action::Done,
+                ax,
+                h - 28.0,
+                aw,
+                20.0,
+                &Text::literal(caption),
+                true,
+                ui::hovered(cursor, ax, h - 28.0, aw, 20.0),
+            );
+        }
         ui::action_button(
             batch,
             atlas,
             crate::widgets::Action::Done,
-            w / 2.0 - 100.0,
+            done.0,
             h - 28.0,
-            200.0,
+            done.1,
             20.0,
             &tr("gui.done"),
             true,
-            ui::hovered(cursor, w / 2.0 - 100.0, h - 28.0, 200.0, 20.0),
+            ui::hovered(cursor, done.0, h - 28.0, done.1, 20.0),
         );
     }
     fn draw_standard_contents(

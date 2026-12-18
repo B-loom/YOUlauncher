@@ -6002,6 +6002,32 @@ impl Renderer {
             .unwrap_or_else(std::sync::PoisonError::into_inner) =
             self.surface.take().and_then(|s| Arc::try_unwrap(s).ok());
     }
+    /// YOUlauncher (Android): the window goes away (another app takes the screen, or the game
+    /// ends and the launcher takes the window back): give the swapchain up, as
+    /// `recreate_surface` does before it makes a new one, so the window is free for its next
+    /// user. No frame is drawn until `recreate_surface` attaches the window again.
+    pub fn drop_surface(&mut self) {
+        self.queue.wait();
+        if self.offscreen.is_some() {
+            return;
+        }
+        self.frame_gen.stop_to_configure();
+        self.stop_display_reader();
+        log::info!(
+            "YOUlauncher renderer: giving the window up (surface {}, {} holders, spare {})",
+            self.surface.is_some(),
+            self.surface.as_ref().map_or(0, Arc::strong_count),
+            self.spare_surface.get_mut().map_or(false, |s| s.is_some()),
+        );
+        self.surface = None;
+        *self
+            .spare_surface
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+        // The swapchain's images go once the GPU is done with them: wait for it, so the window is
+        // free for whoever draws next (YOUlauncher's launcher on Android, through EGL).
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+    }
     /// Reattach a window after surface loss or a failed renderer replacement.
     pub fn recreate_surface(&mut self) -> Result<()> {
         self.queue.wait();
@@ -6100,11 +6126,21 @@ impl Renderer {
             P::Mailbox => Some(PresentMode::Mailbox),
             P::Immediate => Some(PresentMode::Immediate),
         };
-        let mode = match chosen_present_mode(&supported, vsync, setting) {
+        let mut mode = match chosen_present_mode(&supported, vsync, setting) {
             Some(PresentMode::Mailbox) => wgpu::PresentMode::Mailbox,
             Some(PresentMode::Immediate) => wgpu::PresentMode::Immediate,
             _ => wgpu::PresentMode::Fifo,
         };
+        // YOUlauncher (Android): the compositor never tears, and Fifo halves the rate (30) as
+        // soon as a frame takes a little more than a refresh; Mailbox keeps what the GPU makes,
+        // the game's limiter capping it at the refresh rate (split/mod.rs).
+        if cfg!(target_os = "android")
+            && vsync
+            && mode == wgpu::PresentMode::Fifo
+            && supported.contains(&PresentMode::Mailbox)
+        {
+            mode = wgpu::PresentMode::Mailbox;
+        }
         if self.config.present_mode != mode && self.surface.is_some() {
             self.config.present_mode = mode;
             self.configure_surface();

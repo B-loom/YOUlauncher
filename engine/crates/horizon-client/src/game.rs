@@ -177,7 +177,7 @@ use winit::{
     application::ApplicationHandler,
     error::EventLoopError,
     event::{DeviceEvent, DeviceId, ElementState, MouseButton, MouseScrollDelta, WindowEvent},
-    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
+    event_loop::{ActiveEventLoop, ControlFlow},
     keyboard::{KeyCode, PhysicalKey},
     window::{CursorGrabMode, Window, WindowId},
 };
@@ -5358,6 +5358,10 @@ impl Game<'_> {
         self.draw_debug_overlay(batch, size);
         self.frame_graph
             .draw(self.settings.horizon.overlay, batch, &self.gui.atlas);
+        // YOUlauncher (Android): the on-screen controls, F1's hidden HUD or not, over everything
+        // (the FPS counter included) so that no button hides under it.
+        #[cfg(target_os = "android")]
+        self.draw_touch_controls(batch);
         self.draw_pad_over_hud(batch);
     }
     #[cfg(test)]

@@ -435,6 +435,12 @@ pub fn is_prepared(core: &Core, build: &Build) -> bool {
     prepared_dir(core, build).is_some()
 }
 
+/// The newest build's complete resources on this computer, prepared from the player's own
+/// Minecraft (YOUlauncher for Android receives them over the Wi-Fi: `switch::send_resources`).
+pub fn prepared_resources(core: &Core) -> Option<PathBuf> {
+    list(core).iter().find_map(|build| prepared_dir(core, build))
+}
+
 /// The build's complete resources: its own, or, for a portable copy, the installed version's
 /// for the same build on this computer. Preparing writes some 25,000 small files, which takes
 /// minutes on a USB drive; the installed version's are on the computer's own disk.

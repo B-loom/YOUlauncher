@@ -193,11 +193,14 @@ impl FrameGraph {
                 + 6.0,
         );
         let x = batch.width - width - 2.0;
+        // YOUlauncher (Android): under the touch controls' top row (pause, chat, Tab...), which
+        // are drawn over everything and would hide it.
+        let top = if cfg!(target_os = "android") { 30.0 } else { 0.0 };
         let graph = if mode == Overlay::Graph { 42.0 } else { 0.0 };
         batch.fill(
             atlas,
             x,
-            2.0,
+            top + 2.0,
             width,
             4.0 + rows as f32 * 10.0 + graph,
             rgba(0, 0, 0, 144),
@@ -214,14 +217,14 @@ impl FrameGraph {
                     atlas,
                     line,
                     x + 3.0,
-                    4.0 + i as f32 * 10.0,
+                    top + 4.0 + i as f32 * 10.0,
                     color,
                     true,
                     &mut scratch,
                 );
             }
             let grey = rgba(200, 200, 200, 255);
-            let y = 4.0 + lines.len() as f32 * 10.0;
+            let y = top + 4.0 + lines.len() as f32 * 10.0;
             let mut tx = x + 3.0;
             for (&(label, value), &(lw, vw, sw)) in times.iter().zip(&time_widths) {
                 batch.text_with_scratch(atlas, label, tx, y, grey, true, &mut scratch);
@@ -234,7 +237,7 @@ impl FrameGraph {
             return;
         }
         // Bars of frame time on a 0..33 ms scale; lines at 60 and 30 fps.
-        let (gy, gh) = (4.0 + rows as f32 * 10.0 + 2.0, 36.0);
+        let (gy, gh) = (top + 4.0 + rows as f32 * 10.0 + 2.0, 36.0);
         let scale = gh / 33.3;
         let bar = (width - 6.0) / HISTORY as f32;
         for (i, &(ms, cpu, _, _)) in self.frames.iter().enumerate() {

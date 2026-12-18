@@ -312,6 +312,10 @@ impl Game<'_> {
             scale,
         ) {
             self.cursor = pos;
+            #[cfg(target_os = "android")]
+            if !capture && let Some(away) = Self::touch_cursor_after_release() {
+                self.cursor = away;
+            }
         }
         if !self.internal_grab() {
             window.set_cursor_visible(!self.captured);
@@ -403,6 +407,8 @@ impl Game<'_> {
         (self.options.offscreen && !self.split_window)
             || self.unclaimed_window
             || self.scripted_run()
+            // YOUlauncher (Android): no pointer to grab; the touch controls turn the view.
+            || cfg!(target_os = "android")
     }
     /// A person pressed a mouse button inside the agent's window (`at_unclaimed`): from now on
     /// it is a window like any other, and that press takes the pointer

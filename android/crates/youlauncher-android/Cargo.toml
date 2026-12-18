@@ -1,0 +1,49 @@
+[package]
+name = "youlauncher-android"
+description = "YOUlauncher Horizon for Android: the YOUlauncher launcher and the Horizon engine in an Android app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+# The app's native library: Android loads libyoulauncher.so and calls android_main
+# (android-activity's NativeActivity glue).
+[lib]
+name = "youlauncher"
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+libc = "0.2"
+# The system's browser for updates (an Intent through JNI), as android-activity's own JNI calls.
+jni = "0.21"
+# The launcher before the game (src/launcher/): the PC's YOUlauncher is eframe and egui, with its
+# theme.rs and icons.rs, compiled here as they are; OpenGL ES through glutin, as the PC's glow.
+# Its letters are the engine's Geist (horizon-theme), as the Switch's.
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "android-native-activity"] }
+egui = { version = "0.31", default-features = false, features = ["default_fonts"] }
+horizon-theme = { path = "../../../engine/crates/horizon-theme" }
+# The pictures the launcher shows: its logo, the screenshots, the servers' icons, the skin.
+png = "0.18"
+# The launcher's settings, the PC's messages (session.rs, transfer.rs) and GitHub's releases.
+serde_json = "1"
+# The proof that Minecraft is on the player's PC, tied to this phone (launcher/mod.rs `proof`).
+sha2 = "0.10"
+# Updates: GitHub's releases over HTTPS (src/update.rs), as the engine's own downloads.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+# Worlds and packs to and from the PC and the Switch (transfer.rs, switch_link.rs).
+zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+# The game's files from the PC, sent as one tar (transfer.rs, android/envoyer-ressources.ps1).
+tar = { version = "0.4", default-features = false }
+# The game's server list (servers.dat) and the server-list status ping, for the Serveurs page.
+horizon-protocol = { path = "../../../engine/crates/horizon-protocol" }
+# The game: Horizon's client with its sound (cpal: AAudio on Android), without its PC-only
+# extras. Its fingers are the on-screen controls (horizon-client game/interface/touch_controls.rs).
+horizon-client = { path = "../../../engine/crates/horizon-client", default-features = false, features = ["audio"] }
+# What horizon-mod-host's main_with sets up before the engine starts, minus the mod loading.
+horizon-guest-stack = { path = "../../../engine/crates/horizon-guest-stack" }
+horizon-engine-slots = { path = "../../../engine/crates/horizon-engine-slots" }
+horizon-mod-package = { path = "../../../engine/crates/horizon-mod-package", default-features = false, features = ["index"] }
+mod-api = { package = "horizon-mod-api", path = "../../../engine/crates/horizon-mod-api" }
+mod-render = { package = "horizon-mod-render", path = "../../../engine/crates/horizon-mod-render" }

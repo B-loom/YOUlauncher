@@ -9,6 +9,12 @@ impl Drop for Renderer {
         // `surface` is declared before `queue` in `Renderer`: drain any in-flight
         // submission/present on the submit thread before `surface` destroys the swapchain.
         self.queue.wait();
+        #[cfg(target_os = "android")]
+        log::info!(
+            "YOUlauncher renderer: dropped (surface {}, {} holders)",
+            self.surface.is_some(),
+            self.surface.as_ref().map_or(0, std::sync::Arc::strong_count),
+        );
     }
 }
 

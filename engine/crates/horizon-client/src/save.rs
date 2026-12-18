@@ -296,8 +296,17 @@ impl SessionLock {
         let mut options = fs::OpenOptions::new();
         options.write(true).create(true).truncate(false);
         let mut file = horizon_core::no_follow::open(&options, &world.join("session.lock"))?;
-        try_lock(&file)
-            .map_err(|_| format!("{} is already open in another instance", world.display()))?;
+        match try_lock(&file) {
+            Ok(()) => {}
+            // YOUlauncher (Android): the phone's shared storage (the visible `YOUlauncher`
+            // folder, behind Android's FUSE) has no file locks at all (`flock` is ENOSYS, build 9):
+            // the world opens unlocked there. One game runs at a time on the phone.
+            #[cfg(target_os = "android")]
+            Err(fs::TryLockError::Error(e)) if e.kind() == std::io::ErrorKind::Unsupported => {}
+            Err(_) => {
+                return Err(format!("{} is already open in another instance", world.display()).into());
+            }
+        }
         file.set_len(0)?;
         file.write_all(&[0x26, 0x03])?;
         file.flush()?;

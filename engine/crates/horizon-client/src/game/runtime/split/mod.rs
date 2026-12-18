@@ -622,6 +622,11 @@ pub(crate) fn register() {
 }
 
 impl ApplicationHandler for Split<'_> {
+    /// YOUlauncher (Android): the host gives its window surface up (window_handler.rs).
+    fn suspended(&mut self, event_loop: &ActiveEventLoop) {
+        self.host.suspended(event_loop);
+    }
+
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         self.host.resumed(event_loop);
         if !self.surfaces.is_empty() {
@@ -904,7 +909,11 @@ impl ApplicationHandler for Split<'_> {
             .and_then(|s| s.window.current_monitor()?.refresh_rate_millihertz())
             .map_or(60, |mhz| mhz.div_ceil(1000) as i32);
         // Offscreen, nothing presents: no display paces the frames.
-        if !(self.host.settings.vsync && limit >= refresh_hz && windows::presents(self.offscreen)) {
+        // YOUlauncher (Android): vsync presents with Mailbox there (gfx.rs set_present_mode),
+        // which paces nothing: the limiter holds the refresh rate instead.
+        if cfg!(target_os = "android") && self.host.settings.vsync {
+            horizon_client::window::end_frame(&mut self.limiter, limit.min(refresh_hz), &mut self.clock);
+        } else if !(self.host.settings.vsync && limit >= refresh_hz && windows::presents(self.offscreen)) {
             horizon_client::window::end_frame(&mut self.limiter, limit, &mut self.clock);
         }
     }

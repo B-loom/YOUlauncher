@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YOUlauncher Horizon for Android. No Java code: Android's NativeActivity loads
+     libyoulauncher.so (android/crates/youlauncher-android) and calls its android_main. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.b_loom.youlauncher"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+
+    <!-- Servers, the Microsoft account, updates, and files with the PC and the Switch. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- LAN worlds announce themselves by multicast. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Asked only when the player wants the worlds and packs where a file app sees them
+         (Paramètres > Tes fichiers, or the game's folder buttons): files.rs. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+
+    <!-- debuggable: test builds only (run-as, logs); a public build will drop it. -->
+    <application
+        android:label="YOUlauncher"
+        android:icon="@mipmap/ic_launcher"
+        android:hasCode="false"
+        android:extractNativeLibs="true"
+        android:appCategory="game"
+        android:isGame="true"
+        android:largeHeap="true"
+        android:allowBackup="false"
+        android:debuggable="true">
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="true"
+            android:label="YOUlauncher"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|locale|layoutDirection|fontScale|fontWeightAdjustment|mcc|mnc|touchscreen|colorMode|grammaticalGender"
+            android:resizeableActivity="false"
+            android:launchMode="singleTask">
+            <meta-data android:name="android.app.lib_name" android:value="youlauncher" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

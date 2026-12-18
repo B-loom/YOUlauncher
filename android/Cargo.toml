@@ -1,0 +1,50 @@
+# YOUlauncher Horizon for Android: the Horizon engine (Minecraft 26.3 in Rust) in an Android app,
+# with the YOUlauncher launcher. Its own workspace, as switch/: it builds the engine's crates for
+# aarch64-linux-android with the NDK (see build.ps1). Not published: a local branch for now.
+[workspace]
+resolver = "2"
+members = ["crates/youlauncher-android"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "LGPL-3.0-or-later"
+authors = ["YOUlauncher contributors"]
+
+# The engine's own patches come along, since this workspace is the root that builds it.
+[patch.crates-io]
+wgpu-hal = { path = "../engine/third_party/wgpu-hal" }
+naga = { path = "../engine/third_party/naga" }
+libmimalloc-sys = { path = "../engine/third_party/libmimalloc-sys" }
+# winit with three changes for Android (see the "YOUlauncher" comments in it): an event loop may
+# follow another (the launcher's, the game's, the launcher's again), a later loop is told of the
+# window an earlier one got, and the Back key is Escape.
+winit = { path = "third_party/winit-0.30.13" }
+
+[profile.dev]
+panic = "abort"
+opt-level = 1
+
+# As in engine/Cargo.toml: horizon-client's build script parses the game's sources with syn.
+[profile.dev.package.horizon-mod-api-gen]
+opt-level = 3
+[profile.dev.package.syn]
+opt-level = 3
+[profile.dev.package.proc-macro2]
+opt-level = 3
+[profile.release.package.horizon-mod-api-gen]
+opt-level = 3
+[profile.release.package.syn]
+opt-level = 3
+[profile.release.package.proc-macro2]
+opt-level = 3
+
+# As switch/: no LTO and 16 codegen units keep a build of the whole client bearable (this PC has
+# 4 cores and 7 GB); LTO is for later, once everything runs.
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = false
+codegen-units = 16
+incremental = true
+debug = "line-tables-only"

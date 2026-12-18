@@ -597,8 +597,35 @@ impl Game<'_> {
 }
 
 impl ApplicationHandler for Game<'_> {
+    /// YOUlauncher (Android): another app takes the screen, or the phone locks. Android takes the
+    /// window away; the surface on it goes too, and frames stop until `resumed`.
+    fn suspended(&mut self, _event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "android")]
+        if let Some(renderer) = &mut self.renderer {
+            renderer.drop_surface();
+            horizon_client::android::SURFACE_GONE.store(true, std::sync::atomic::Ordering::Relaxed);
+            // As vanilla's pauseOnLostFocus: the world waits behind the pause menu.
+            if self.screen == Screen::Playing && self.title.is_none() && self.player.is_some() {
+                self.pause_focus = None;
+                self.set_screen(Screen::Paused);
+            }
+        }
+    }
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
+            // YOUlauncher (Android): back on the screen: a surface on the window Android gives
+            // again (the old one went with the old window: the screen stayed black).
+            #[cfg(target_os = "android")]
+            if horizon_client::android::SURFACE_GONE.swap(false, std::sync::atomic::Ordering::Relaxed)
+                && let Some(renderer) = &mut self.renderer
+            {
+                if let Err(e) = renderer.recreate_surface() {
+                    log::warn!("YOUlauncher: the window's surface did not come back: {e}");
+                }
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+            }
             return;
         }
         debug_keys::warm_debug_cpu();
@@ -660,6 +687,39 @@ impl ApplicationHandler for Game<'_> {
         self.previous = Instant::now();
     }
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        // YOUlauncher (Android): no frame while the window is away (`suspended`).
+        #[cfg(target_os = "android")]
+        if matches!(event, WindowEvent::RedrawRequested)
+            && horizon_client::android::SURFACE_GONE.load(std::sync::atomic::Ordering::Relaxed)
+        {
+            return;
+        }
+        // YOUlauncher (Android): while a world is played, fingers are the on-screen controls
+        // (interface/touch_controls.rs); otherwise they act as the mouse
+        // (horizon_client::android). What touch_as_mouse gives is never a touch.
+        // The controls' editor typing a button's text takes the phone's keyboard.
+        #[cfg(target_os = "android")]
+        if self.touch_controls_text(&event) {
+            return;
+        }
+        #[cfg(target_os = "android")]
+        if let WindowEvent::Touch(touch) = &event {
+            // A finger on the screen is the player there: vanilla's AFK limit (30 FPS after a
+            // minute without input, 10 after ten) must not count a game played by touch as idle.
+            self.last_input = Instant::now();
+            let mut mouse = Vec::new();
+            let taken = self.touch_controls_take(touch, &mut mouse);
+            // The mouse button's touchpad: its cursor's moves and clicks, as a mouse's.
+            for event in mouse {
+                self.window_event(event_loop, id, event);
+            }
+            if taken {
+                return;
+            }
+            return horizon_client::android::touch_as_mouse(event, |event| {
+                self.window_event(event_loop, id, event)
+            });
+        }
         let key = if self.window.as_ref().is_some_and(|w| w.id() == id)
             && !self.scripted_run()
             && !self.unclaimed_window
@@ -755,13 +815,29 @@ impl ApplicationHandler for Game<'_> {
         }
     }
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        // YOUlauncher (Android): in the background no frame is drawn; the loop sleeps between
+        // Android's events instead of spinning.
+        #[cfg(target_os = "android")]
+        if horizon_client::android::SURFACE_GONE.load(std::sync::atomic::Ordering::Relaxed) {
+            event_loop.set_control_flow(ControlFlow::WaitUntil(Instant::now() + Duration::from_millis(100)));
+            return;
+        }
         self.idle(event_loop);
     }
     /// The application is ending. On macOS, Quit (Cmd+Q) ends it through
     /// applicationWillTerminate without a CloseRequested; vanilla's GLFW
     /// window turns it into a window close, so Minecraft.stop saves the world.
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "android")]
+        log::info!("YOUlauncher: the game's window loop ends (renderer {})", self.renderer.is_some());
         self.shut_down();
+        // YOUlauncher (Android): the launcher draws on this window next ("Quitter le jeu"); its
+        // OpenGL surface cannot be made while the game's swapchain still holds the window
+        // (EGL_BAD_ALLOC, "out of memory", and the app closed).
+        #[cfg(target_os = "android")]
+        if let Some(renderer) = &mut self.renderer {
+            renderer.drop_surface();
+        }
     }
 }
 

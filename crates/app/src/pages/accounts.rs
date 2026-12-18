@@ -373,6 +373,7 @@ fn switch_card(app: &mut App, ui: &mut egui::Ui) {
         ui.label(theme::section(crate::i18n::t("Nintendo Switch")));
         ui.label(theme::muted(crate::i18n::t("Joue sur les serveurs en ligne depuis la Switch avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis sur la Switch ouvre Compte > Recevoir la session du PC et entre ici l'adresse et le code affichés.")));
         ui.label(theme::muted(crate::i18n::t("Au premier lancement, la Switch vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.")));
+        ui.label(theme::muted(crate::i18n::t("YOUlauncher pour Android se connecte ici de la même façon : son adresse et son code s'entrent dans les mêmes cases.")));
         match youlauncher_core::switch::minecraft_proof(&app.core) {
             Some((versions, profile)) => {
                 ui.label(RichText::new(format!("✓ Minecraft Java Edition · {versions} {} · {profile}", crate::i18n::t("version(s) téléchargée(s)"))).color(theme::SUCCESS()));
@@ -511,6 +512,29 @@ fn switch_files(app: &mut App, ui: &mut egui::Ui, address: &str, code: &str) {
                         Err(e) => app.notify(Level::Error, format!("Nintendo Switch : {e}")),
                     },
                 );
+            }
+            // YOUlauncher for Android: the game's resources, prepared here from the player's own
+            // Minecraft, to their phone (never in the app).
+            if ui
+                .button(crate::i18n::t("Envoyer les ressources (Android)…"))
+                .on_hover_text(crate::i18n::t("Pour YOUlauncher sur Android : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo)."))
+                .clicked()
+            {
+                match youlauncher_core::horizon::prepared_resources(&app.core) {
+                    Some(resources) => {
+                        let (to, with) = (to.clone(), with.clone());
+                        transfer(
+                            app,
+                            crate::i18n::t("Envoi des ressources du jeu au téléphone").to_owned(),
+                            move |progress| youlauncher_core::switch::send_resources(&to, &with, &resources, progress),
+                            |app, done| app.notify(Level::Success, done),
+                        );
+                    }
+                    None => app.notify(
+                        Level::Error,
+                        crate::i18n::t("Les ressources du jeu ne sont pas encore prêtes sur ce PC : lance une fois l'instance Rust 26.3, elle les prépare.").to_owned(),
+                    ),
+                }
             }
         });
     });

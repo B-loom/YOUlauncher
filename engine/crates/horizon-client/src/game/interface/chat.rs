@@ -1864,7 +1864,21 @@ impl Game<'_> {
         }
         Some(horizon_protocol::crypto::uuid_string(bits))
     }
+    /// The chat screen; on a phone, lifted over its keyboard (YOUlauncher on Android): the line
+    /// being typed and the messages above it stay in sight.
     pub(super) fn draw_chat_screen(&mut self, batch: &mut HudBatch) {
+        let start = batch.vertices.len();
+        self.draw_chat_screen_at_home(batch);
+        let keyboard = horizon_client::android::keyboard_height() as f32;
+        if keyboard > 0.0 && batch.scale > 0.0 {
+            // GUI units; never past the top of the screen.
+            let lift = (keyboard / batch.scale).min(batch.height * 0.75).floor();
+            for v in &mut batch.vertices[start..] {
+                v.pos[1] -= lift;
+            }
+        }
+    }
+    fn draw_chat_screen_at_home(&mut self, batch: &mut HudBatch) {
         // A change no key was pressed after (a click, a paste, the chat opening
         // on a draft) reaches mods by the next frame.
         self.ask_chat_suggestions();

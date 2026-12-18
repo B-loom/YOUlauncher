@@ -322,3 +322,143 @@ pub fn fetch_world(core: &Core, address: &str, code: &str, folder: &str, dest: &
     std::fs::remove_file(&zip).ok();
     result
 }
+
+// ---- The game's resources to YOUlauncher for Android (android/.../transfer.rs `resources`) ----
+
+/// One file of a tar: its path inside (with `/`), on disk, and its size.
+struct TarFile {
+    name: String,
+    path: PathBuf,
+    size: u64,
+}
+
+fn tar_files(dir: &Path, inside: &str, out: &mut Vec<TarFile>) -> std::io::Result<()> {
+    let mut entries: Vec<_> = std::fs::read_dir(dir)?.flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for entry in entries {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let name = if inside.is_empty() { name } else { format!("{inside}/{name}") };
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            tar_files(&entry.path(), &name, out)?;
+        } else if kind.is_file() {
+            out.push(TarFile { size: entry.metadata()?.len(), path: entry.path(), name });
+        }
+    }
+    Ok(())
+}
+
+const fn padded(n: u64) -> u64 {
+    n.div_ceil(512) * 512
+}
+
+/// A tar header block (ustar, GNU's `L` entry before a name longer than 100 bytes).
+fn tar_header(name: &[u8], size: u64, kind: u8) -> [u8; 512] {
+    let mut h = [0u8; 512];
+    let n = name.len().min(100);
+    h[..n].copy_from_slice(&name[..n]);
+    h[100..107].copy_from_slice(b"0000644");
+    h[108..115].copy_from_slice(b"0000000");
+    h[116..123].copy_from_slice(b"0000000");
+    h[124..135].copy_from_slice(format!("{size:011o}").as_bytes());
+    h[136..147].copy_from_slice(b"00000000000");
+    h[156] = kind;
+    h[257..265].copy_from_slice(b"ustar  \0");
+    h[148..156].copy_from_slice(b"        ");
+    let sum: u32 = h.iter().map(|b| *b as u32).sum();
+    h[148..155].copy_from_slice(format!("{sum:06o}\0").as_bytes());
+    h
+}
+
+/// The bytes a file takes in the tar: its long name's entry if any, its header and its data.
+fn tar_size(file: &TarFile) -> u64 {
+    let long = if file.name.len() > 100 { 512 + padded(file.name.len() as u64 + 1) } else { 0 };
+    long + 512 + padded(file.size)
+}
+
+/// The game's resources Horizon prepared on this PC from the player's own Minecraft 26.3, to
+/// YOUlauncher for Android, which waits with an address and a code (Captures et mondes > Échanger
+/// avec le PC, or its first start). Sent as a tar, made on the way. Returns the phone's message.
+pub fn send_resources(address: &str, code: &str, resources: &Path, progress: &Progress) -> Result<String> {
+    let code = code.trim();
+    if code.len() != 4 || !code.chars().all(|c| c.is_ascii_digit()) {
+        bail!("Le code du téléphone a 4 chiffres.");
+    }
+    let mut files = Vec::new();
+    tar_files(resources, "", &mut files).with_context(|| resources.display().to_string())?;
+    if !files.iter().any(|f| f.name == "horizon-resources.json") {
+        bail!("Les ressources du moteur ne sont pas complètes sur ce PC : lance une fois l'instance Rust 26.3.");
+    }
+    let size = files.iter().map(tar_size).sum::<u64>() + 1024;
+    let target = (address.trim(), EXCHANGE_PORT)
+        .to_socket_addrs()
+        .with_context(|| format!("Adresse du téléphone invalide : {address}"))?
+        .next()
+        .with_context(|| format!("Adresse du téléphone invalide : {address}"))?;
+    let stream = TcpStream::connect_timeout(&target, Duration::from_secs(5))
+        .context("Le téléphone ne répond pas : dans YOUlauncher pour Android, ouvre Captures et mondes > Échanger avec le PC, sur le même Wi-Fi.")?;
+    stream.set_read_timeout(Some(Duration::from_secs(600)))?;
+    let mut out = std::io::BufWriter::with_capacity(1 << 20, &stream);
+    out.write_all(format!("{}\n", json!({ "code": code, "kind": "resources", "size": size })).as_bytes())?;
+    progress.start(size);
+    let mut sent = 0u64;
+    let mut buffer = vec![0u8; 256 * 1024];
+    for file in &files {
+        if file.name.len() > 100 {
+            let mut long = file.name.as_bytes().to_vec();
+            long.push(0);
+            out.write_all(&tar_header(b"././@LongLink", long.len() as u64, b'L'))?;
+            long.resize(padded(long.len() as u64) as usize, 0);
+            out.write_all(&long)?;
+        }
+        out.write_all(&tar_header(file.name.as_bytes(), file.size, b'0'))?;
+        let mut from = std::fs::File::open(&file.path).with_context(|| file.path.display().to_string())?.take(file.size);
+        let mut copied = 0u64;
+        loop {
+            let n = from.read(&mut buffer)?;
+            if n == 0 {
+                break;
+            }
+            out.write_all(&buffer[..n])?;
+            copied += n as u64;
+        }
+        if copied != file.size {
+            bail!("{} a changé pendant l'envoi.", file.path.display());
+        }
+        out.write_all(&vec![0u8; (padded(file.size) - file.size) as usize])?;
+        sent += tar_size(file);
+        progress.done.store(sent, Ordering::Relaxed);
+    }
+    out.write_all(&[0u8; 1024])?;
+    out.flush()?;
+    drop(out);
+    progress.done.store(size, Ordering::Relaxed);
+    let mut reply = String::new();
+    BufReader::new(&stream).read_line(&mut reply).context("Le téléphone n'a pas répondu")?;
+    let reply = reply.trim();
+    if let Some(error) = reply.strip_prefix("erreur : ") {
+        bail!("Le téléphone a refusé : {error}");
+    }
+    Ok(reply.trim_start_matches("ok ").to_owned())
+}
+
+#[cfg(test)]
+mod tar_tests {
+    use super::*;
+
+    #[test]
+    fn a_header_has_its_checksum_and_size() {
+        let h = tar_header(b"a/b.txt", 1234, b'0');
+        assert_eq!(&h[124..135], b"00000002322");
+        let mut copy = h;
+        copy[148..156].copy_from_slice(b"        ");
+        let sum: u32 = copy.iter().map(|b| *b as u32).sum();
+        assert_eq!(std::str::from_utf8(&h[148..154]).unwrap(), format!("{sum:06o}"));
+    }
+
+    #[test]
+    fn a_long_name_takes_its_own_entry() {
+        let file = TarFile { name: "x".repeat(150), path: PathBuf::new(), size: 10 };
+        assert_eq!(tar_size(&file), 512 + 512 + 512 + 512);
+    }
+}

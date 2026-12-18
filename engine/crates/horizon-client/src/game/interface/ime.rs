@@ -8,6 +8,34 @@ use horizon_client::{
     preedit::{self, PreeditEvent},
 };
 
+/// The focused field's caret as last drawn: its `x`, top and bottom in GUI pixels, and the GUI
+/// scale (window pixels per GUI pixel).
+#[cfg(target_os = "android")]
+static FIELD_CARET: std::sync::Mutex<Option<[f32; 4]>> = std::sync::Mutex::new(None);
+
+/// Whether the finger's tap (`android::TAP_AT`) landed on the focused field: on the caret's line,
+/// within a field's width of the caret (it sits anywhere from the field's left end to its right
+/// one). A creative inventory on its search tab keeps the field focused, and a tap anywhere else
+/// (a slot, a tab, the ✕) brought the keyboard back after Back hid it (build 7). Without a tap's
+/// place or a caret, any tap counts, as before.
+#[cfg(target_os = "android")]
+fn tap_near_field() -> bool {
+    /// How far from the caret, left or right, the field still is (GUI pixels).
+    const ACROSS: f32 = 110.0;
+    /// The caret's line, a little taller for a finger (GUI pixels).
+    const SLACK: f32 = 4.0;
+    let tap = *horizon_client::android::TAP_AT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let caret = *FIELD_CARET.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let (Some([tx, ty]), Some([x, top, bottom, scale])) = (tap, caret) else {
+        return true;
+    };
+    if scale <= 0.0 {
+        return true;
+    }
+    let (gx, gy) = (tx as f32 / scale, ty as f32 / scale);
+    (gx - x).abs() <= ACROSS && gy >= top - SLACK && gy <= bottom + SLACK
+}
+
 impl Game<'_> {
     /// Whether a text box has focus right now (the fields `ime_commit` can fill).
     pub(super) fn text_field_focused(&mut self) -> bool {
@@ -48,6 +76,8 @@ impl Game<'_> {
     /// Allow the input method only while a text box has focus.
     pub(super) fn sync_ime(&mut self) {
         let want = self.text_field_focused();
+        #[cfg(target_os = "android")]
+        let want = self.phone_keyboard(want);
         if want != self.ime_allowed
             && let Some(window) = &self.window
         {
@@ -60,6 +90,59 @@ impl Game<'_> {
                 preedit::reset();
             }
         }
+    }
+
+    /// On a phone the input method is its on-screen keyboard, which covers half the screen. The
+    /// chat, signs, books and command blocks ask for it at once; a menu's field (the world list's
+    /// search, a world's name, the creative inventory's search) only once the player taps it while
+    /// it has the focus, so a screen that opens with its search focused keeps its buttons in view.
+    /// A tap on a focused field also brings the keyboard back after Back hid it.
+    #[cfg(target_os = "android")]
+    fn phone_keyboard(&mut self, field: bool) -> bool {
+        use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+        static WAS_FOCUSED: AtomicBool = AtomicBool::new(false);
+        static ASKED: AtomicBool = AtomicBool::new(false);
+        // The touch controls' editor naming a button (touch_controls.rs).
+        if super::touch_controls::typing() {
+            // Asked again (its Text tool touched after Back hid the keyboard): shown again.
+            if super::touch_controls::take_reshow()
+                && self.ime_allowed
+                && let Some(window) = &self.window
+            {
+                window.set_ime_allowed(true);
+            }
+            return true;
+        }
+        let tapped = horizon_client::android::TAPPED.swap(false, Relaxed);
+        let was_focused = WAS_FOCUSED.swap(field, Relaxed);
+        if !field {
+            ASKED.store(false, Relaxed);
+            *FIELD_CARET.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+            return false;
+        }
+        let tap_on_field = was_focused && tapped && tap_near_field();
+        if tap_on_field {
+            ASKED.store(true, Relaxed);
+            if self.ime_allowed
+                && let Some(window) = &self.window
+            {
+                window.set_ime_allowed(true);
+            }
+        }
+        self.keyboard_at_once() || ASKED.load(Relaxed)
+    }
+
+    /// The text boxes that are the screen's whole point, typed into as soon as they open (the
+    /// chat, a sign, a book, a command block): the phone's keyboard comes with them.
+    #[cfg(target_os = "android")]
+    fn keyboard_at_once(&mut self) -> bool {
+        if self.dialog_open() || self.title_input_active() {
+            return false;
+        }
+        if self.active_editor_overlay().is_some() {
+            return true;
+        }
+        matches!(self.screen, Screen::Chat | Screen::CommandBlock | Screen::Social)
     }
 
     /// `WindowEvent::Ime(Preedit)`: `KeyboardHandler.textEditing`. The text
@@ -126,6 +209,11 @@ impl Game<'_> {
             return;
         };
         let scale = hud.scale;
+        #[cfg(target_os = "android")]
+        {
+            *FIELD_CARET.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
+                Some([x0, y0, y1, scale]);
+        }
         let x = (x0 * scale).round() as i32;
         let y = (y0 * scale).round() as i32;
         let width = (((x1 - x0) * scale).round() as i32).max(1);

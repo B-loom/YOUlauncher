@@ -37,7 +37,7 @@ pub(super) fn run_event_loop(mut game: Game<'_>) -> Result<()> {
         return result;
     }
     let mut app = app_hook::app_for(game);
-    let result = EventLoop::new()?.run_app(&mut app);
+    let result = horizon_client::android::event_loop()?.run_app(&mut app);
     game = app.into_game();
     narrator::stop();
     leave_fullscreen_after(&result, &mut game.settings);
@@ -106,8 +106,24 @@ impl Loading {
             _ => true,
         }
     }
+    /// YOUlauncher (Android): the window goes away; the surface goes with it until `resumed`.
+    pub(super) fn suspended(&mut self) {
+        #[cfg(target_os = "android")]
+        if let Some(renderer) = &mut self.renderer {
+            renderer.drop_surface();
+            horizon_client::android::SURFACE_GONE.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
     pub(super) fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
+            // YOUlauncher (Android): back from another app, on the window Android gives again.
+            #[cfg(target_os = "android")]
+            if horizon_client::android::SURFACE_GONE.swap(false, std::sync::atomic::Ordering::Relaxed)
+                && let Some(renderer) = &mut self.renderer
+                && let Err(e) = renderer.recreate_surface()
+            {
+                log::warn!("YOUlauncher: the loading screen's surface did not come back: {e}");
+            }
             return;
         }
         // The Window constructor: created fullscreen when options.txt or --fullscreen says so.
@@ -492,6 +508,14 @@ pub(super) enum App {
     Ready(Box<dyn GameApp<'static>>),
 }
 impl ApplicationHandler for App {
+    /// YOUlauncher (Android): the window goes away (another app, the phone locked): the game
+    /// gives its surface up until `resumed` (window_handler.rs).
+    fn suspended(&mut self, event_loop: &ActiveEventLoop) {
+        match self {
+            App::Loading(loading) => loading.suspended(),
+            App::Ready(game) => game.suspended(event_loop),
+        }
+    }
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         match self {
             App::Loading(loading) => loading.resumed(event_loop),
@@ -499,8 +523,19 @@ impl ApplicationHandler for App {
         }
     }
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        // YOUlauncher (Android): no frame while the window is away (`suspended`).
+        #[cfg(target_os = "android")]
+        if matches!(event, WindowEvent::RedrawRequested)
+            && horizon_client::android::SURFACE_GONE.load(std::sync::atomic::Ordering::Relaxed)
+        {
+            return;
+        }
+        // YOUlauncher (Android): on the loading screen touches act as the mouse
+        // (horizon_client::android); the game sorts its own (window_handler.rs).
         match self {
-            App::Loading(loading) => loading.window_event(event_loop, id, event),
+            App::Loading(loading) => horizon_client::android::touch_as_mouse(event, |event| {
+                loading.window_event(event_loop, id, event)
+            }),
             App::Ready(game) => game.window_event(event_loop, id, event),
         }
     }

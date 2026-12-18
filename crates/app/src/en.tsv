@@ -379,3 +379,8 @@ Dans le jeu, rouvre Options > Packs de ressources pour l'activer.	In the game, r
 Envoi du monde	Sending the world
 la Switch prépare le monde…	the Switch is preparing the world…
 Récupération du monde	Getting the world
+YOUlauncher pour Android se connecte ici de la même façon : son adresse et son code s'entrent dans les mêmes cases.	YOUlauncher for Android connects here the same way: its address and code go in the same boxes.
+Envoyer les ressources (Android)…	Send the resources (Android)…
+Pour YOUlauncher sur Android : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo).	For YOUlauncher on Android: the game's resources, prepared on this PC from your Minecraft 26.3 (about 750 MB).
+Envoi des ressources du jeu au téléphone	Sending the game's resources to the phone
+Les ressources du jeu ne sont pas encore prêtes sur ce PC : lance une fois l'instance Rust 26.3, elle les prépare.	The game's resources are not ready on this PC yet: start the Rust 26.3 instance once, it prepares them.

@@ -280,6 +280,17 @@ impl Game<'_> {
     /// The narrator toast over whatever is on screen, the title's own toast
     /// keeping the first slot.
     pub(super) fn draw_narrator_toast(&mut self, batch: &mut HudBatch) {
+        // YOUlauncher (Android): the app's message for the player (its folder buttons) takes
+        // this slot, as a new narrator status would.
+        #[cfg(target_os = "android")]
+        if let Some((title, text)) = horizon_client::android::take_notice() {
+            let toast = SystemToast::new(Text::literal(title), Some(Text::literal(text)))
+                .with_display_time(SystemToast::LONG_DISPLAY_TIME);
+            match self.narrator_toast.as_mut() {
+                Some(shown) => shown.reset_from(toast),
+                None => self.narrator_toast = self.add_system_toast(toast),
+            }
+        }
         let title = self.title.as_ref().is_some_and(|t| t.has_toast());
         let used = self.toast_slots_used() | u32::from(title);
         let multiplier = f64::from(self.settings.notification_display_time);

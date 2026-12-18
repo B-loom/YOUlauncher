@@ -44,7 +44,8 @@ pub fn prepare() -> Startup {
 /// `command` names the executable and carries the arguments (YOUlauncher's Nintendo Switch
 /// homebrew, where `current_exe` and `args_os` are not available).
 pub fn prepare_command(command: &std::process::Command) -> Startup {
-    #[cfg(not(target_os = "horizon"))]
+    // The mod holder process exists on the PCs only (not the Switch, not Android: YOUlauncher).
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     horizon_mod_package::holder::enter();
     prepare_validated(command)
 }

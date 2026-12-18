@@ -49,8 +49,19 @@ pub static FOLDER_HANDLER: std::sync::OnceLock<fn(&Path) -> Result<String, Strin
 /// for the window that shows it (None: nothing to add).
 pub static FOLDER_STATUS: std::sync::OnceLock<fn() -> Option<String>> = std::sync::OnceLock::new();
 
+/// The other choice beside the platform's folder answer ([`FOLDER_HANDLER`]), as a second button:
+/// its caption, and what it does (YOUlauncher on Android: the folder in the phone's own file app).
+pub static FOLDER_LOCAL: std::sync::OnceLock<(&'static str, fn())> = std::sync::OnceLock::new();
+
+/// A platform's own way to show a folder (YOUlauncher on Android: the phone's file app), in
+/// place of the desktop's file manager.
+pub static OPEN_PATH: std::sync::OnceLock<fn(&Path) -> io::Result<()>> = std::sync::OnceLock::new();
+
 /// Opens `path` without waiting for its handler.
 pub fn open_path(path: &Path) -> io::Result<()> {
+    if let Some(open) = OPEN_PATH.get() {
+        return open(path);
+    }
     match opener(path)? {
         // ShellExecuteExW with the default verb: `open` only takes its folder shortcut
         // (SHOpenFolderAndSelectItems) for a path that is a directory, never for a URI.

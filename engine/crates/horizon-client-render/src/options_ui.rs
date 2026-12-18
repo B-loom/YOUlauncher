@@ -1930,6 +1930,9 @@ pub struct OptionsUi {
     /// The alert is a platform's notice whose text changes (`show_notice`): it is asked again at
     /// each frame (YOUlauncher on the Switch: the PC's packs coming, with their progress).
     live_notice: Option<fn() -> Option<String>>,
+    /// A second button beside Done on the platform's notice, with what it does (YOUlauncher on
+    /// Android: "open the folder on the phone" beside the PC's address and code).
+    notice_alt: Option<(String, fn())>,
     /// When the pack screen's search box took the focus (its cursor blink).
     pack_focus: Instant,
     /// The selection carried over from a pack screen made again over a changed pack list
@@ -2047,6 +2050,7 @@ impl Default for OptionsUi {
             resource_error: None,
             resource_error_title: None,
             live_notice: None,
+            notice_alt: None,
             pack_focus: Instant::now(),
             pack_reselected: false,
             in_world: false,
@@ -2381,6 +2385,18 @@ impl OptionsUi {
         self.resource_error = Some(text);
         self.resource_error_title = Some(Text::literal(title));
         self.live_notice = status;
+        self.notice_alt = None;
+    }
+    /// `show_notice` with a second button beside Done: its caption and what it does.
+    pub fn show_notice_with(
+        &mut self,
+        title: &str,
+        text: String,
+        status: Option<fn() -> Option<String>>,
+        alt: Option<(String, fn())>,
+    ) {
+        self.show_notice(title, text, status);
+        self.notice_alt = alt;
     }
     /// No widget keeps the highlight a click gave it; a focus the keyboard
     /// moved stays.
@@ -3332,13 +3348,22 @@ impl OptionsUi {
         right: bool,
     ) -> Vec<Event> {
         if self.resource_error.is_some() {
-            if !drag
-                && !right
-                && ui::hovered((x, y), size.0 / 2.0 - 100.0, size.1 - 28.0, 200.0, 20.0)
+            let (alt, done) = notice_buttons(size.0, self.notice_alt.is_some());
+            if !drag && !right && let Some((ax, aw)) = alt
+                && ui::hovered((x, y), ax, size.1 - 28.0, aw, 20.0)
+                && let Some((_, open)) = self.notice_alt.take()
             {
                 self.resource_error = None;
                 self.resource_error_title = None;
                 self.live_notice = None;
+                open();
+                return vec![Event::ButtonClick];
+            }
+            if !drag && !right && ui::hovered((x, y), done.0, size.1 - 28.0, done.1, 20.0) {
+                self.resource_error = None;
+                self.resource_error_title = None;
+                self.live_notice = None;
+                self.notice_alt = None;
                 return vec![Event::ButtonClick];
             }
             return Vec::new();
@@ -4355,6 +4380,7 @@ impl OptionsUi {
                 self.resource_error = None;
                 self.resource_error_title = None;
                 self.live_notice = None;
+                self.notice_alt = None;
             }
             return Vec::new();
         }
@@ -9564,3 +9590,13 @@ fn preset_from_slider(v: f32) -> usize {
 mod graphics_tests;
 #[path = "options_ui_pages.rs"]
 pub(crate) mod pages;
+
+/// The platform notice's buttons along the bottom: the second one (x, width) when there is one,
+/// and Done (x, width). Alone, Done is centred, 200 wide, as vanilla's alert.
+pub(crate) fn notice_buttons(w: f32, alt: bool) -> (Option<(f32, f32)>, (f32, f32)) {
+    if alt {
+        (Some((w / 2.0 - 155.0, 150.0)), (w / 2.0 + 5.0, 150.0))
+    } else {
+        (None, (w / 2.0 - 100.0, 200.0))
+    }
+}
