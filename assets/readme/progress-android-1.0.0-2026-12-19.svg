@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="460" height="46" viewBox="0 0 460 46" role="img" aria-label="Windows: 100 %">
-  <title>Windows: 100 %</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="46" viewBox="0 0 460 46" role="img" aria-label="Android: 100 % (1.0.0, 19/12/2026)">
+  <title>Android: 100 %</title>
   <defs>
     <linearGradient id="space" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0820"/><stop offset="0.55" stop-color="#140f35"/><stop offset="1" stop-color="#071a2b"/>
@@ -31,5 +31,6 @@
     <g clip-path="url(#filled)"><rect x="-86" y="7" width="90" height="32" fill="url(#sweep)">
       <animate attributeName="x" from="-86" to="394" dur="2.8s" repeatCount="indefinite"/></rect></g>
   </g>
-  <text x="398" y="29" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#22d3ee">100 %</text>
+  <text x="398" y="25" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#22d3ee">100 %</text>
+  <text x="396" y="40" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#a78bfa">19/12/2026</text>
 </svg>

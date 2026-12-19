@@ -48,7 +48,7 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 **🖥️ Windows (PC)** — ✅ available: YOUlauncher 1.0.4
 
-<img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
+<img src="assets/readme/progress-windows-2026-11-30.svg" width="460" alt="Windows: 100 %">
 
 **🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.3 for Switch (homebrew, Atmosphère)
 
@@ -56,7 +56,7 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 **📱 Android** — ✅ available: YOUlauncher 1.0.0 for Android (Android 8 or later, 64-bit)
 
-<img src="assets/readme/progress-android-2026-12-19.svg" width="460" alt="Android: 100 %">
+<img src="assets/readme/progress-android-1.0.0-2026-12-19.svg" width="460" alt="Android: 100 %">
 
 **🐧 Linux** — ❔ planned, still to be confirmed
 
@@ -459,7 +459,7 @@ de Python.
 
 **🖥️ Windows (PC)** — ✅ disponible : YOUlauncher 1.0.4
 
-<img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
+<img src="assets/readme/progress-windows-2026-11-30.svg" width="460" alt="Windows : 100 %">
 
 **🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.3 pour Switch (homebrew, Atmosphère)
 
@@ -467,7 +467,7 @@ de Python.
 
 **📱 Android** — ✅ disponible : YOUlauncher 1.0.0 pour Android (Android 8 ou plus, 64 bits)
 
-<img src="assets/readme/progress-android-2026-12-19.svg" width="460" alt="Android : 100 %">
+<img src="assets/readme/progress-android-1.0.0-2026-12-19.svg" width="460" alt="Android : 100 %">
 
 **🐧 Linux** — ❔ prévu, reste à confirmer
 
