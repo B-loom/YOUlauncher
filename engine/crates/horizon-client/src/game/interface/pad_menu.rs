@@ -851,6 +851,11 @@ impl Game<'_> {
         }
         // The pad takes the focus back from the keyboard.
         self.pad.menu.keyboard = false;
+        // YOUlauncher: the credits have no button and close with Escape only, which a Switch or a
+        // phone has no key for: B or Start closes them too.
+        if self.screen == Screen::Win && matches!(button, Button::East | Button::Start) {
+            return self.close_win_screen();
+        }
         // A with LT held over the crafting book is LT + A: LT coming up changes no category.
         if button == Button::South
             && let Some(trigger) = &mut self.pad.menu.trigger

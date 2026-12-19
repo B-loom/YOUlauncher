@@ -106,6 +106,23 @@ pub struct Pinger {
 impl Pinger {
     pub fn start(motd: String, port: u16) -> io::Result<Self> {
         let socket = UdpSocket::bind(("0.0.0.0", 0))?;
+        // YOUlauncher: one more socket per network card, each sending on its own (Windows sends
+        // multicast on one card only, often a virtual machine's, and the Switch or the phone
+        // never hears the world). Binding a card does not choose where Windows sends multicast,
+        // so each also broadcasts on its own network, which every listener on the port hears
+        // (`bind_listener` takes 0.0.0.0:4445), as the whole network's broadcast does elsewhere.
+        let _ = socket.set_broadcast(true);
+        let cards: Vec<(UdpSocket, SocketAddr)> = card_broadcasts()
+            .into_iter()
+            .filter_map(|(ip, broadcast)| {
+                let card = UdpSocket::bind((ip, 0)).ok()?;
+                card.set_broadcast(true).ok()?;
+                // Binding the card's address does not pick where Windows sends multicast.
+                #[cfg(windows)]
+                let _ = socket2::SockRef::from(&card).set_multicast_if_v4(&ip);
+                Some((card, SocketAddr::V4(SocketAddrV4::new(broadcast, PORT))))
+            })
+            .collect();
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         let message = ping_string(&motd, port);
@@ -115,6 +132,14 @@ impl Pinger {
                 let target = SocketAddr::V4(SocketAddrV4::new(GROUP, PORT));
                 while !flag.load(Ordering::Relaxed) {
                     let _ = socket.send_to(message.as_bytes(), target);
+                    let _ = socket.send_to(
+                        message.as_bytes(),
+                        SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::BROADCAST, PORT)),
+                    );
+                    for (card, broadcast) in &cards {
+                        let _ = card.send_to(message.as_bytes(), target);
+                        let _ = card.send_to(message.as_bytes(), *broadcast);
+                    }
                     let mut slept = Duration::ZERO;
                     while slept < INTERVAL && !flag.load(Ordering::Relaxed) {
                         std::thread::sleep(Duration::from_millis(50));
@@ -247,10 +272,66 @@ impl Scanner {
 }
 fn bind_listener() -> io::Result<UdpSocket> {
     let socket = UdpSocket::bind(("0.0.0.0", PORT))?;
-    socket.join_multicast_v4(&GROUP, &Ipv4Addr::UNSPECIFIED)?;
+    // YOUlauncher: a system that refuses the group (the Switch's sockets, a phone's Wi-Fi) still
+    // hears the announcements broadcast on the network (`Pinger::start`): the scan goes on.
+    if let Err(error) = socket.join_multicast_v4(&GROUP, &Ipv4Addr::UNSPECIFIED) {
+        log::warn!("YOUlauncher: LAN multicast group not joined ({error}); broadcasts only");
+    }
+    // YOUlauncher: the group on every network card too, so worlds opened on the Switch or a
+    // phone are heard whichever card Windows chose above.
+    for ip in card_addresses() {
+        let _ = socket.join_multicast_v4(&GROUP, &ip);
+    }
     socket.set_read_timeout(Some(Duration::from_millis(250)))?;
     Ok(socket)
 }
+/// The IPv4 addresses of this PC's network cards (not loopback). Windows only: elsewhere the
+/// system's own choice reaches the LAN.
+fn card_addresses() -> Vec<Ipv4Addr> {
+    #[cfg(windows)]
+    {
+        if_addrs::get_if_addrs()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|i| !i.is_loopback())
+            .filter_map(|i| match i.ip() {
+                IpAddr::V4(ip) => Some(ip),
+                IpAddr::V6(_) => None,
+            })
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
+/// This PC's network cards (not loopback) with their network's broadcast address. Windows only,
+/// as [`card_addresses`].
+fn card_broadcasts() -> Vec<(Ipv4Addr, Ipv4Addr)> {
+    #[cfg(windows)]
+    {
+        if_addrs::get_if_addrs()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|i| !i.is_loopback())
+            .filter_map(|i| match i.addr {
+                if_addrs::IfAddr::V4(v4) => Some((
+                    v4.ip,
+                    v4.broadcast.unwrap_or_else(|| {
+                        Ipv4Addr::from(u32::from(v4.ip) | !u32::from(v4.netmask))
+                    }),
+                )),
+                if_addrs::IfAddr::V6(_) => None,
+            })
+            .collect()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
 fn listen(socket: UdpSocket, games: Games, stop: Arc<AtomicBool>) {
     let mut buf = [0u8; 1024];
     while !stop.load(Ordering::Relaxed) {

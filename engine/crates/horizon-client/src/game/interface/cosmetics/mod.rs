@@ -330,8 +330,15 @@ fn body_top(
 /// Whether cosmetics, emotes and the "Horizon player" presence run at all: the `horizon-extras`
 /// feature's gate for all three (docs/forking.md), then `horizon_cosmetics::enabled()`. The game
 /// asks this, never `horizon_cosmetics::enabled()` itself.
+///
+/// YOUlauncher: the Switch and Android build without `horizon-extras` (no Play with Friends) but
+/// keep these, for the logo beside the names of the other players who use it.
 pub(super) fn enabled() -> bool {
-    cfg!(feature = "horizon-extras") && horizon_cosmetics::enabled()
+    // YOUlauncher: its Windows game is built without `horizon-extras` (packaging/build-engine.ps1)
+    // and shows the logo by names like the Switch's and Android's.
+    (cfg!(feature = "horizon-extras")
+        || cfg!(any(target_os = "horizon", target_os = "android", windows)))
+        && horizon_cosmetics::enabled()
 }
 
 /// What the cosmetics' hooks keep for one splitscreen player (`horizon_hooks::seat`): the
@@ -470,7 +477,14 @@ impl horizon_hooks::Hooks for Hooks {
 
     fn player_mark(&self, uuid: u128) -> Option<Mark> {
         service(|s| {
-            let client = s.client.as_ref().filter(|_| s.settings.marks)?;
+            if !s.settings.marks {
+                return None;
+            }
+            // YOUlauncher: a LAN host's YOUlauncher players too, signed in or not (lan/marks.rs).
+            if horizon_client::lan::marks::is_marked(uuid) {
+                return Some(MARK);
+            }
+            let client = s.client.as_ref()?;
             client.frame().horizon(uuid).then_some(MARK)
         })
     }
@@ -627,9 +641,24 @@ impl Seat {
         if !(styles || marks) {
             return None;
         }
+        // YOUlauncher: the player's own name (third person) carries the logo without the service
+        // too, offline and on servers where it knows nobody.
+        if own && marks && self.client.is_none() {
+            return Some(NameDecoration::new(Some(MARK), None, None));
+        }
+        // YOUlauncher: a LAN host's YOUlauncher players (lan/marks.rs), the service or not.
+        if marks
+            && !own
+            && let Some(uuid) = m.uuid
+            && horizon_client::lan::marks::is_marked(uuid)
+            && self.client.is_none()
+        {
+            return Some(NameDecoration::new(Some(MARK), None, None));
+        }
         let uuid = self.uuid_of(m)?;
         let mut frame = self.client.as_ref()?.frame();
-        let mark = (marks && frame.horizon(uuid)).then_some(MARK);
+        let mark = (marks && (frame.horizon(uuid) || horizon_client::lan::marks::is_marked(uuid)))
+            .then_some(MARK);
         let worn = if styles { frame.worn(uuid) } else { None };
         drop(frame);
         let others = if self.others() == Others::Shown {

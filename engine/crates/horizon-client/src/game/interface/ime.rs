@@ -113,14 +113,29 @@ impl Game<'_> {
             }
             return true;
         }
+        // YOUlauncher: a tap stays a candidate for a few frames. A tap on another field (a
+        // server's address under its name) moves the focus there first; only the next frames
+        // draw that field's caret, which the tap is then near (the keyboard never came).
+        static RECENT_TAP: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        const TAP_FRAMES: u32 = 8;
         let tapped = horizon_client::android::TAPPED.swap(false, Relaxed);
+        if tapped {
+            RECENT_TAP.store(TAP_FRAMES, Relaxed);
+        }
+        let recent = RECENT_TAP.load(Relaxed);
+        if recent > 0 {
+            RECENT_TAP.store(recent - 1, Relaxed);
+        }
         let was_focused = WAS_FOCUSED.swap(field, Relaxed);
         if !field {
             ASKED.store(false, Relaxed);
             *FIELD_CARET.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
             return false;
         }
-        let tap_on_field = was_focused && tapped && tap_near_field();
+        let tap_on_field = was_focused && recent > 0 && tap_near_field();
+        if tap_on_field {
+            RECENT_TAP.store(0, Relaxed);
+        }
         if tap_on_field {
             ASKED.store(true, Relaxed);
             if self.ime_allowed

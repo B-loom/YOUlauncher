@@ -33,6 +33,9 @@ pub struct Settings {
     pub light_theme: bool,
     /// The first-launch setup was gone through (1.0.2): until then it opens at start.
     pub setup_done: bool,
+    /// The tutorial was gone through (1.0.4, `pages::tutorial`): until then it opens once the
+    /// setup is done.
+    pub tutorial_done: bool,
     /// The official launcher's game folder (`.minecraft`), when not the usual one
     /// (`crate::official::dir`).
     pub minecraft_dir: Option<String>,
@@ -68,6 +71,7 @@ impl Default for Settings {
             last_instance: None,
             light_theme: false,
             setup_done: false,
+            tutorial_done: false,
             minecraft_dir: None,
             horizon_in_official: true,
             seen_version: String::new(),

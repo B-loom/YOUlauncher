@@ -11,10 +11,13 @@ use crate::{
 const TAB_BAR: f32 = 24.0;
 /// HeaderAndFooterLayout's default footer height.
 const FOOTER: f32 = 33.0;
-const TABS: [(&str, &str); 3] = [
+const TABS: [(&str, &str); 4] = [
     ("createWorld.tab.game.title", "game"),
     ("createWorld.tab.world.title", "world"),
     ("createWorld.tab.more.title", "more"),
+    // YOUlauncher's own options for the world (Homes, /spec), which the Game tab's
+    // "YOUlauncher..." button opens too.
+    ("youlauncher.create_world.tab", "youlauncher"),
 ];
 /// Difficulty ids, in the cycle button's order.
 pub const DIFFICULTIES: [&str; 4] = ["peaceful", "easy", "normal", "hard"];
@@ -58,6 +61,9 @@ pub struct WorldOptions {
     pub bonus_chest: bool,
     /// YOUlauncher's homes (`/sethome`, `/home`, `/delhome`, `/homes`) in the new world.
     pub homes: bool,
+    /// YOUlauncher's `/spec` for the world's owner; off, the world keeps the `youlauncher_no_spec`
+    /// file (`commands::spec::OFF_FILE`).
+    pub spec: bool,
     /// `getGameRules`: the Game Rules screen's values, saved with the world.
     pub rules: crate::gamerules::GameRules,
     /// The Data Packs screen's selection, lowest priority first.
@@ -126,6 +132,7 @@ impl Default for WorldOptions {
             bonus_chest: false,
             // On unless turned off: a world without it answers "unknown command" to /home.
             homes: true,
+            spec: true,
             rules: crate::gamerules::GameRules::default(),
             data_packs: vec!["vanilla".into()],
             pack_dir: None,
@@ -218,6 +225,7 @@ impl WorldOptions {
                 registry,
             ),
             homes: dir.join("youlauncher_homes.json").is_file(),
+            spec: !dir.join("youlauncher_no_spec").is_file(),
             data_packs,
             pack_dir,
             ..Self::default()
@@ -346,6 +354,9 @@ impl WorldOptions {
             }
             24 => self.commands = Some(!self.commands(*creative)),
             32 => self.homes = !self.homes,
+            33 => self.spec = !self.spec,
+            // The Game tab's "YOUlauncher..." button: the YOUlauncher tab.
+            34 => self.tab = 3,
             25 => {
                 self.cycle_preset(step);
                 if self.world_type == crate::save::WorldPreset::Flat {
@@ -550,9 +561,9 @@ pub(super) fn buttons(
                 gx,
                 gy + 125.0,
                 210.0,
-                labelled("youlauncher.homes.option", on_off(o.homes)),
+                tr("youlauncher.create_world.button"),
                 true,
-                32,
+                34,
             ),
         ],
         1 => vec![
@@ -595,6 +606,11 @@ pub(super) fn buttons(
                 28,
             )
             .identified("bonus-chest"),
+        ],
+        // YOUlauncher's tab: its options for the world, one under the other.
+        3 => vec![
+            b(gx, gy, 210.0, labelled("youlauncher.homes.option", on_off(o.homes)), true, 32),
+            b(gx, gy + 28.0, 210.0, labelled("youlauncher.spec.option", on_off(o.spec)), true, 33),
         ],
         // The More tab, as vanilla lays it out: Game Rules, Experiments
         // (the resources' feature packs), Data Packs.
@@ -696,6 +712,7 @@ pub(super) fn button_narration(
         ))),
         24 => cycle(on_off(!o.commands(creative))).hint(tr("selectWorld.allowCommands.info")),
         32 => cycle(on_off(!o.homes)).hint(tr("youlauncher.homes.option.info")),
+        33 => cycle(on_off(!o.spec)).hint(tr("youlauncher.spec.option.info")),
         25 => {
             let n = cycle(super::preset_editors::preset_label(o.cycled_preset(1)));
             if o.custom_preset.is_none() && o.world_type == crate::save::WorldPreset::Amplified {

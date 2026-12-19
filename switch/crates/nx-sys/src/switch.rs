@@ -410,40 +410,81 @@ pub mod handover {
     use std::sync::{Condvar, Mutex};
     use std::time::Duration;
 
-    /// (a launcher is drawing, the game wants the screen, the launcher has let go)
-    static STATE: Mutex<(bool, bool, bool)> = Mutex::new((false, false, false));
+    /// Where the screen is between the launcher and the game.
+    struct State {
+        /// A launcher draws on the screen.
+        held: bool,
+        /// The game wants the screen.
+        wanted: bool,
+        /// The game starts its own GPU work: the launcher must stop drawing.
+        quiet_wanted: bool,
+        /// The launcher draws no more (its last frame stays on screen).
+        quiet: bool,
+    }
+
+    static STATE: Mutex<State> = Mutex::new(State { held: false, wanted: false, quiet_wanted: false, quiet: false });
     static CHANGED: Condvar = Condvar::new();
+
+    fn state() -> std::sync::MutexGuard<'static, State> {
+        STATE.lock().unwrap_or_else(|e| e.into_inner())
+    }
 
     /// The launcher draws its loading screen from now on.
     pub fn begin() {
-        *STATE.lock().unwrap_or_else(|e| e.into_inner()) = (true, false, false);
+        *state() = State { held: true, wanted: false, quiet_wanted: false, quiet: false };
     }
 
     /// The game asks for the screen.
     pub fn wanted() -> bool {
-        STATE.lock().unwrap_or_else(|e| e.into_inner()).1
+        state().wanted
     }
 
     /// The launcher has let go of the screen.
     pub fn released() {
-        let mut state = STATE.lock().unwrap_or_else(|e| e.into_inner());
-        *state = (false, false, true);
+        *state() = State { held: false, wanted: false, quiet_wanted: false, quiet: false };
         CHANGED.notify_all();
     }
 
     /// Whether a launcher draws on the screen (until the game asks for it).
     pub fn held() -> bool {
-        STATE.lock().unwrap_or_else(|e| e.into_inner()).0
+        state().held
+    }
+
+    /// The game is about to use the GPU (its window, before its device): the launcher must stop
+    /// drawing first. Two OpenGL contexts submitting at once crash libdrm_nouveau's
+    /// pushbuf_submit on the console (build 60, in the launcher's eglSwapBuffers while the game
+    /// built its pipelines). Waits (10 s at most) for the launcher to finish its frame.
+    pub fn quiet() {
+        let mut s = state();
+        if !s.held {
+            return;
+        }
+        s.quiet_wanted = true;
+        let _ = CHANGED.wait_timeout_while(s, Duration::from_secs(10), |s| s.held && !s.quiet);
+    }
+
+    /// The launcher: whether the game asked it to stop drawing.
+    pub fn quiet_wanted() -> bool {
+        state().quiet_wanted
+    }
+
+    /// The launcher: it draws no more, between two frames.
+    pub fn quieted() {
+        let mut s = state();
+        if !s.quiet {
+            s.quiet = true;
+            CHANGED.notify_all();
+        }
     }
 
     /// The game's window: waits for the launcher to let go of the screen (10 s at most).
     pub fn request() {
-        let mut state = STATE.lock().unwrap_or_else(|e| e.into_inner());
-        if !state.0 {
+        let mut s = state();
+        if !s.held {
             return;
         }
-        state.1 = true;
-        let _ = CHANGED.wait_timeout_while(state, Duration::from_secs(10), |s| s.0);
+        s.wanted = true;
+        let _ = CHANGED.wait_timeout_while(s, Duration::from_secs(10), |s| s.held);
     }
 }
 

@@ -32,10 +32,16 @@ impl Game<'_> {
         // chunk format all go through that table. The window's own server
         // thread set the world's table already.
         if self.integrated.is_none() {
+            // YOUlauncher: an older server (1.21.8...) writes vanilla's biomes in its own
+            // release's format, which this one reads wrong (Pika's water and ground drawn as
+            // empty sky): the game keeps its own data for them and takes only the new ones.
+            let older = self.remote.as_ref().is_some_and(|r| {
+                r.session.server_version() != horizon_protocol::adapter::ServerVersion::Current
+            });
             let table = registries
                 .registries
                 .get(BIOME_REGISTRY)
-                .and_then(|list| client_biomes(self.res.biomes(), list))
+                .and_then(|list| client_biomes(self.res.biomes(), list, older))
                 .map(Arc::new);
             if table.is_some() || self.world_biomes.is_some() {
                 self.world_biomes_base = table.clone();

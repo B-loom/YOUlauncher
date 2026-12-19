@@ -650,7 +650,7 @@ pub(super) struct Remote {
     decoder: ChunkDecoder,
     /// Options.serverRenderDistance: the server's view distance from the
     /// login or the last chunk-cache-radius packet.
-    pub(super) view_distance: i32,
+    pub(in crate::game) view_distance: i32,
     /// `ClientLevel.serverSimulationDistance`: from the login or the last
     /// simulation-distance packet.
     pub(super) simulation_distance: i32,

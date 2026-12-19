@@ -55,7 +55,10 @@ pub(super) fn synchronous_startup(options: &Options) -> bool {
         || options.frames.is_some()
         || options.world_frames.is_some()
         || options.benchmark.is_some()
-        || options.control.is_some()
+        // YOUlauncher (Switch): the PC's remote console opens a control endpoint on every run; the
+        // synchronous start it chose crashed in the GPU driver (pushbuf_submit, under
+        // eglMakeCurrent) building the renderer after the resources. The players' start instead.
+        || (options.control.is_some() && !cfg!(target_os = "horizon"))
         || !options.execution_role.is_client()
         || std::env::var_os("HORIZON_SCREEN_BUILD_FIXTURE").is_some()
         || std::env::var_os("HORIZON_DISPENSE_FIXTURE").is_some()

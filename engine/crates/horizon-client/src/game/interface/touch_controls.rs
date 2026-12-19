@@ -815,9 +815,11 @@ impl Game<'_> {
             && self.sleeping.is_none()
     }
 
-    /// A screen over the world that a ✕ closes (the inventory, a chest, a furnace...).
+    /// A screen over the world that a ✕ closes (the inventory, a chest, a furnace...), and the
+    /// credits, from the title screen too: they have no button and close with Escape only.
     fn touch_close_shown(&self) -> bool {
-        self.title.is_none()
+        self.screen == Screen::Win
+            || self.title.is_none()
             && self.player.is_some()
             && (matches!(
                 self.screen,

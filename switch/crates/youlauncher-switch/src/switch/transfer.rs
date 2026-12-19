@@ -7,7 +7,9 @@
 //! - `pack` (`name`, `size`): a resource pack's zip, saved in the game's `resourcepacks/`;
 //! - `world` (`name`, `size`): a world's zip, unpacked in `saves/` under a free folder name;
 //! - `worlds`: the answer is a JSON line, the worlds `[{"folder", "bytes"}]`;
-//! - `get_world` (`folder`): the answer is `ok <size>`, then that world's zip.
+//! - `get_world` (`folder`): the answer is `ok <size>`, then that world's zip;
+//! - `resources` (`size`): the game's resources Horizon prepared on the PC, as a tar (from the
+//!   launcher only, not while the game runs).
 //!
 //! The answer is a line, `ok ...` or `erreur : ...`. Everything stays under
 //! `sdmc:/switch/YOUlauncher/` (the game's folder and a temporary zip beside it).
@@ -37,12 +39,66 @@ static GAME_EXCHANGE: Mutex<Option<Exchange>> = Mutex::new(None);
 /// for the PC's packs in `dir`, and the toast says how to send them.
 pub fn game_folder(dir: &Path) -> Result<String, String> {
     let mut slot = GAME_EXCHANGE.lock().unwrap_or_else(|e| e.into_inner());
+    // Another folder than the one shared: the exchange starts again for it.
+    if slot.as_ref().is_some_and(|exchange| exchange.share != dir) {
+        slot.take();
+    }
     if slot.is_none() {
-        let saves = dir.parent().map(|game| game.join("saves")).ok_or_else(|| "dossier du jeu introuvable".to_owned())?;
-        *slot = Some(Exchange::start(dir.to_owned(), saves)?);
+        // The game's packs and worlds, whichever of its folders asked (packs, a world, backups);
+        // the PC's file explorer sees only that folder.
+        let game = GAME_DIR.get().cloned().or_else(|| dir.parent().map(Path::to_path_buf)).ok_or_else(|| "dossier du jeu introuvable".to_owned())?;
+        *slot = Some(Exchange::start(game.join("resourcepacks"), game.join("saves"), None, dir.to_path_buf())?);
+        POLLED.store(now_ms(), Ordering::Relaxed);
+        watch_game_window();
     }
     drop(slot);
     Ok(game_status().unwrap_or_default())
+}
+
+/// When the game's window over the exchange last asked for its text ([`game_status`]), in
+/// milliseconds since the homebrew started.
+static POLLED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn now_ms() -> u64 {
+    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+    START.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64
+}
+
+/// The game's window closed (it no longer asks for its text): the exchange stops, and with it the
+/// folder the PC's file explorer had open, as the launcher's does when its window closes.
+fn watch_game_window() {
+    static STARTED: AtomicBool = AtomicBool::new(false);
+    if STARTED.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    let _ = std::thread::Builder::new().name("pc exchange window".into()).stack_size(64 << 10).spawn(|| loop {
+        std::thread::sleep(Duration::from_millis(500));
+        let open = GAME_EXCHANGE.lock().unwrap_or_else(|e| e.into_inner()).is_some();
+        if open && now_ms().saturating_sub(POLLED.load(Ordering::Relaxed)) > 2_000 {
+            log!("transfer: the game's window closed");
+            end_game_exchange();
+        }
+    });
+}
+
+/// The game's folder (its `resourcepacks` and `saves`), for [`open_on_pc`].
+pub static GAME_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// The game's "Open World Folder" and other folder buttons (horizon-client desktop.rs
+/// `OPEN_PATH`): a Switch has no file manager, so the exchange with the PC starts, and a notice
+/// says where to enter its address and code; the PC then fetches the world.
+pub fn open_on_pc(path: &Path) -> std::io::Result<()> {
+    game_folder(path).map_err(std::io::Error::other)?;
+    let (address, code) = {
+        let slot = GAME_EXCHANGE.lock().unwrap_or_else(|e| e.into_inner());
+        let exchange = slot.as_ref().ok_or_else(|| std::io::Error::other("échange indisponible"))?;
+        (exchange.address.clone(), exchange.code.clone())
+    };
+    horizon_client::android::notice(
+        "Voir le monde sur le PC",
+        &format!("Sur le PC : YOUlauncher > Comptes > Nintendo Switch > Mondes de la Switch. Adresse : {address}   Code : {code}"),
+    );
+    Ok(())
 }
 
 /// What the game's exchange has received, newest last.
@@ -53,12 +109,21 @@ static GAME_LOG: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
 pub fn game_status() -> Option<String> {
     let slot = GAME_EXCHANGE.lock().unwrap_or_else(|e| e.into_inner());
     let exchange = slot.as_ref()?;
+    POLLED.store(now_ms(), Ordering::Relaxed);
     let mut log = GAME_LOG.lock().unwrap_or_else(|e| e.into_inner());
     log.extend(exchange.take_events());
     let mut text = format!(
-        "Sur le PC : YOUlauncher > Comptes > Nintendo Switch, puis « Envoyer des packs… ».\n\nAdresse : {}     Code : {}\n\n",
+        "Sur le PC : YOUlauncher > Comptes > Console et téléphone > Nintendo Switch : packs et mondes, dans les deux sens.\n\nAdresse : {}     Code : {}\n\n",
         exchange.address, exchange.code
     );
+    if exchange.ftp.is_some() {
+        text.push_str(&format!(
+            "Ou comme avec un câble USB : dans l'Explorateur de fichiers du PC, tape dans la barre d'adresse\nftp://switch:{}@{}:{}/\n\n",
+            exchange.code,
+            exchange.address,
+            super::ftp::PORT
+        ));
+    }
     match exchange.doing() {
         Some(doing) => match doing.fraction() {
             Some(f) => text.push_str(&format!("{} : {} %", doing.what, (f * 100.0).round() as u32)),
@@ -70,7 +135,7 @@ pub fn game_status() -> Option<String> {
     for (line, good) in log.iter().rev().take(3) {
         text.push_str(&format!("\n{}{line}", if *good { "- " } else { "! " }));
     }
-    text.push_str("\n\nFerme cette fenêtre quand c'est fini : les packs reçus sont dans la liste.");
+    text.push_str("\n\nFerme cette fenêtre quand c'est fini : les packs et mondes reçus sont dans leurs listes.");
     Some(text)
 }
 
@@ -88,6 +153,11 @@ pub struct Exchange {
     events: Arc<Mutex<Vec<(String, bool)>>>,
     stop: Arc<AtomicBool>,
     doing: Arc<Mutex<Option<Doing>>>,
+    /// The game's folder for the PC's file explorer (ftp.rs), with the same code; None if its
+    /// port could not open.
+    pub ftp: Option<super::ftp::Ftp>,
+    /// The one folder the PC's file explorer sees.
+    pub share: PathBuf,
 }
 
 /// The transfer under way, for a progress bar: what it is, bytes done of `total` (0: not known,
@@ -107,8 +177,10 @@ impl Doing {
 }
 
 impl Exchange {
-    /// Waits for the PC: packs go to `packs`, worlds to `saves` (and come from there).
-    pub fn start(packs: PathBuf, saves: PathBuf) -> Result<Self, String> {
+    /// Waits for the PC: packs go to `packs`, worlds to `saves` (and come from there), the game's
+    /// resources to `resources` (None while the game runs: it reads them). The PC's file explorer
+    /// sees `share` alone.
+    pub fn start(packs: PathBuf, saves: PathBuf, resources: Option<PathBuf>, share: PathBuf) -> Result<Self, String> {
         let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, PORT)).map_err(|e| format!("port {PORT} : {e}"))?;
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
         let mut n = [0u8; 4];
@@ -117,8 +189,16 @@ impl Exchange {
         let events = Arc::new(Mutex::new(Vec::new()));
         let stop = Arc::new(AtomicBool::new(false));
         let doing = Arc::new(Mutex::new(None));
-        let me = Self { code: code.clone(), address: super::remote::console_address(), events: events.clone(), stop: stop.clone(), doing: doing.clone() };
-        let place = Place { packs, saves, doing };
+        let _ = std::fs::create_dir_all(&share);
+        let ftp = match super::ftp::Ftp::start(share.clone(), code.clone()) {
+            Ok(ftp) => Some(ftp),
+            Err(e) => {
+                log!("ftp: {e}");
+                None
+            },
+        };
+        let me = Self { code: code.clone(), address: super::remote::console_address(), events: events.clone(), stop: stop.clone(), doing: doing.clone(), ftp, share };
+        let place = Place { packs, saves, resources, doing };
         std::thread::Builder::new()
             .name("pc exchange".into())
             .stack_size(256 << 10)
@@ -148,6 +228,7 @@ impl Drop for Exchange {
 struct Place {
     packs: PathBuf,
     saves: PathBuf,
+    resources: Option<PathBuf>,
     doing: Arc<Mutex<Option<Doing>>>,
 }
 
@@ -243,6 +324,11 @@ fn handle(stream: TcpStream, code: &str, place: &Place) -> Result<Option<String>
         let _ = out.write_all(b"erreur : code faux\n");
         return Err(Refusal::Code);
     }
+    // The PC chose the other device (`device`, YOUlauncher 1.0.4).
+    if request["device"].as_str() == Some("android") {
+        let _ = out.write_all("erreur : ceci est une Nintendo Switch : sur le PC, dans Comptes > Console et téléphone, choisis « Nintendo Switch »\n".as_bytes());
+        return Err(Refusal::Other("ceci est une Nintendo Switch : sur le PC, dans Comptes > Console et téléphone, choisis « Nintendo Switch »".to_owned()));
+    }
     // The PC's session, if fresher than the kept one (Comptes' time left).
     if super::session::refresh(&request["session"]) {
         log!("transfer: the PC's newer session kept");
@@ -256,6 +342,7 @@ fn handle(stream: TcpStream, code: &str, place: &Place) -> Result<Option<String>
             return Ok(None);
         },
         Some("get_world") => return send_world(&request, &mut out, place),
+        Some("resources") => receive_resources(&request, &mut reader, place).map(Some),
         _ => Err("demande inconnue".to_owned()),
     };
     let reply = match &result {
@@ -264,6 +351,110 @@ fn handle(stream: TcpStream, code: &str, place: &Place) -> Result<Option<String>
     };
     let _ = out.write_all(reply.as_bytes());
     result.map_err(Refusal::Other)
+}
+
+/// The game's files from the PC: a tar of what Horizon prepared from the player's own Minecraft
+/// 26.3 (never in the homebrew: Mojang's files). Unpacked beside the old ones, which it replaces
+/// only once complete (its manifest, `horizon-resources.json`, is there); the game then makes its
+/// `horizon-data.bin` again from them.
+fn receive_resources(request: &Value, from: &mut impl Read, place: &Place) -> Result<String, String> {
+    let Some(resources) = &place.resources else {
+        return Err("quitte le jeu, puis envoie les ressources depuis l'écran du launcher (Échanger avec le PC)".to_owned());
+    };
+    let size = request["size"].as_u64().filter(|n| *n > 0 && *n <= 8 << 30).ok_or_else(|| "taille invalide".to_owned())?;
+    let root = resources.parent().ok_or_else(|| "dossier introuvable".to_owned())?;
+    let new = root.join("resources.new");
+    let old = root.join("resources.old");
+    let _ = std::fs::remove_dir_all(&new);
+    let _ = std::fs::remove_dir_all(&old);
+    std::fs::create_dir_all(&new).map_err(|e| e.to_string())?;
+    let mut limited = from.take(size);
+    let unpacked = place.untar(&mut limited, &new, size);
+    // A tar ends with padding: read to the size the PC said.
+    let _ = std::io::copy(&mut limited, &mut std::io::sink());
+    let result = unpacked.and_then(|files| {
+        if !new.join("horizon-resources.json").is_file() {
+            return Err("ces fichiers ne sont pas des ressources préparées (horizon-resources.json absent)".to_owned());
+        }
+        if resources.exists() {
+            std::fs::rename(resources, &old).map_err(|e| e.to_string())?;
+        }
+        std::fs::rename(&new, resources).map_err(|e| e.to_string())?;
+        Ok(files)
+    });
+    let _ = std::fs::remove_dir_all(&new);
+    let _ = std::fs::remove_dir_all(&old);
+    result.map(|files| format!("Ressources du jeu reçues ({files} fichiers, {} Mo).", size >> 20))
+}
+
+impl Place {
+    /// The PC's tar (`crates/core/src/switch.rs` `send_resources`: ustar files, GNU long names)
+    /// into `dest`, counted as it comes. Returns the number of files.
+    fn untar(&self, from: &mut impl Read, dest: &Path, size: u64) -> Result<usize, String> {
+        self.set(Some(Doing { what: "Réception des ressources du jeu".to_owned(), done: 0, total: size }));
+        let mut done = 0u64;
+        let mut files = 0usize;
+        let mut long: Option<String> = None;
+        let mut header = [0u8; 512];
+        let mut buffer = vec![0u8; 128 * 1024];
+        loop {
+            from.read_exact(&mut header).map_err(|e| format!("archive : {e}"))?;
+            done += 512;
+            if header.iter().all(|b| *b == 0) {
+                return Ok(files);
+            }
+            let octal = |field: &[u8]| {
+                let text = std::str::from_utf8(field).unwrap_or("").trim_matches(|c: char| c == '\0' || c == ' ');
+                u64::from_str_radix(text, 8).map_err(|_| "archive : taille illisible".to_owned())
+            };
+            let length = octal(&header[124..136])?;
+            let padded = length.div_ceil(512) * 512;
+            let kind = header[156];
+            if kind == b'L' {
+                let mut name = vec![0u8; padded as usize];
+                from.read_exact(&mut name).map_err(|e| format!("archive : {e}"))?;
+                done += padded;
+                name.truncate(length as usize);
+                long = Some(String::from_utf8_lossy(&name).trim_end_matches('\0').to_owned());
+                continue;
+            }
+            let name = long.take().unwrap_or_else(|| {
+                let end = header[..100].iter().position(|b| *b == 0).unwrap_or(100);
+                String::from_utf8_lossy(&header[..end]).into_owned()
+            });
+            // Only plain names under `dest`: no root, drive or "..".
+            let relative = Path::new(&name);
+            if relative.components().any(|c| !matches!(c, std::path::Component::Normal(_))) {
+                return Err(format!("archive : nom refusé ({name})"));
+            }
+            let path = dest.join(relative);
+            if kind == b'5' {
+                std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+            } else {
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                }
+                let mut file = std::io::BufWriter::with_capacity(64 * 1024, std::fs::File::create(&path).map_err(|e| format!("{name} : {e}"))?);
+                let mut left = length;
+                while left > 0 {
+                    let want = buffer.len().min(left as usize);
+                    from.read_exact(&mut buffer[..want]).map_err(|e| format!("archive : {e}"))?;
+                    file.write_all(&buffer[..want]).map_err(|e| format!("{name} : {e}"))?;
+                    left -= want as u64;
+                    done += want as u64;
+                    self.progress(done);
+                }
+                file.flush().map_err(|e| format!("{name} : {e}"))?;
+                files += 1;
+            }
+            let skip = padded - length;
+            if skip > 0 {
+                std::io::copy(&mut from.by_ref().take(skip), &mut std::io::sink()).map_err(|e| format!("archive : {e}"))?;
+                done += skip;
+            }
+            self.progress(done);
+        }
+    }
 }
 
 /// A file name the PC sent, kept to its last part and safe characters.

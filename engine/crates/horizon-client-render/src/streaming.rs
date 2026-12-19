@@ -2254,6 +2254,33 @@ impl Streaming {
     pub fn is_lit(&self, x: i32, z: i32) -> bool {
         self.lit.contains(&(x, z))
     }
+    /// What holds column (x, z)'s sections back from meshing (`mesh_update`'s gates), and the
+    /// sizes of the sets behind those gates, for the control status: YOUlauncher, sections a
+    /// Switch left unmeshed on a server while a PC meshed them.
+    pub fn mesh_gate(&self, world: &World, x: i32, z: i32) -> MeshGate {
+        let settled = |n: (i32, i32)| self.lit.contains(&n) && !self.lighting.contains_key(&n);
+        MeshGate {
+            loaded: world.chunks.contains_key(&(x, z)),
+            in_view: self.ranges().in_view(x, z),
+            lit: self.lit.contains(&(x, z)),
+            lighting: self.lighting.contains_key(&(x, z)),
+            dirty_light: world.dirty_light.contains(&(x, z)),
+            ready: (-1..=1).all(|dz| (-1..=1).all(|dx| settled((x + dx, z + dz)))),
+            dirty_sections: world.dirty_sections.column(x, z).len(),
+            waiting_sections: self
+                .waiting
+                .iter()
+                .filter(|&&(wx, _, wz)| (wx, wz) == (x, z))
+                .count(),
+            lit_columns: self.lit.len(),
+            lighting_columns: self.lighting.len(),
+            dirty_light_columns: world.dirty_light.len(),
+            waiting_total: self.waiting.len(),
+            meshing_total: self.meshing.len(),
+            workers: self.workers,
+            upload_backlog: self.upload_backlog,
+        }
+    }
     /// The non-air sections of a column held here as a proto chunk, if one
     /// is: a level chunk's light layers count them (#4294). Published on
     /// presence alone, without the `decorated` mark (see the free helper).
@@ -3863,6 +3890,26 @@ pub struct ViewArrival {
     view: ((i32, i32), i32),
     since: Option<std::time::Instant>,
     arrived: bool,
+}
+/// `Streaming::mesh_gate`: a column's meshing gates and the sets behind them.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct MeshGate {
+    pub loaded: bool,
+    pub in_view: bool,
+    pub lit: bool,
+    pub lighting: bool,
+    pub dirty_light: bool,
+    /// Lit, with no light job running, here and in the eight neighbours.
+    pub ready: bool,
+    pub dirty_sections: usize,
+    pub waiting_sections: usize,
+    pub lit_columns: usize,
+    pub lighting_columns: usize,
+    pub dirty_light_columns: usize,
+    pub waiting_total: usize,
+    pub meshing_total: usize,
+    pub workers: usize,
+    pub upload_backlog: usize,
 }
 impl ViewArrival {
     /// Whether columns of `view` have yet to arrive (`has`): its outermost ones,

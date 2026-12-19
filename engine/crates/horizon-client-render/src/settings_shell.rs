@@ -2364,7 +2364,9 @@ impl<S: Screen> Shell<S> {
             tag: row.tag.as_deref(),
         };
         self::row(batch, atlas, cols, y, &view);
-        if row.live && matches!(row.value, Value::Choice(_)) {
+        // YOUlauncher: a slider too, so a controller's Left and Right change it at once (render
+        // distance...) instead of moving the focus away: see the step click below.
+        if row.live && matches!(row.value, Value::Choice(_) | Value::Slider { .. }) {
             crate::widgets::steps_value(cols.row(y));
         }
         crate::widgets::last_narratable(|n| n.hint = Some(hint.clone()));
@@ -2658,6 +2660,20 @@ impl<S: Screen + Default> Hosted for Shell<S> {
         if row.binding().is_some_and(|b| b.reset == Reset::Changed) && at(reset_rect(&cols, row_y))
         {
             return self.reset(s, row.id);
+        }
+        // YOUlauncher: a controller's Left (with Shift) or Right on a slider steps it, as the
+        // arrow keys do once it is held.
+        if self.clicks_step
+            && let Value::Slider {
+                position, steps, ..
+            } = row.value
+        {
+            let next = slider_step(position, steps, cols.track().1 + 8.0, !shift);
+            self.screen.slide(s, row.id, next);
+            self.did(&[DRAGGED]);
+            let mut outputs = vec![DRAGGED];
+            outputs.extend(self.screen.slider_released());
+            return outputs;
         }
         // A press on the track sets the value there; on the name, only focuses.
         let track = (x >= cols.track().0).then(|| cols.slider_at(x));

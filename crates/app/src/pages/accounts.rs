@@ -370,10 +370,25 @@ fn offline_card(app: &mut App, ui: &mut egui::Ui) {
 fn switch_card(app: &mut App, ui: &mut egui::Ui) {
     theme::card().show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.label(theme::section(crate::i18n::t("Nintendo Switch")));
-        ui.label(theme::muted(crate::i18n::t("Joue sur les serveurs en ligne depuis la Switch avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis sur la Switch ouvre Compte > Recevoir la session du PC et entre ici l'adresse et le code affichés.")));
-        ui.label(theme::muted(crate::i18n::t("Au premier lancement, la Switch vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.")));
-        ui.label(theme::muted(crate::i18n::t("YOUlauncher pour Android se connecte ici de la même façon : son adresse et son code s'entrent dans les mêmes cases.")));
+        // The Switch or YOUlauncher for Android: the same exchange, its own words.
+        let android_id = ui.id().with("device-android");
+        let mut android: bool = ui.data_mut(|d| d.get_temp(android_id)).unwrap_or(false);
+        ui.horizontal(|ui| {
+            ui.label(theme::section(crate::i18n::t("Console et téléphone")));
+            ui.add_space(8.0);
+            ui.selectable_value(&mut android, false, crate::i18n::t("Nintendo Switch"));
+            ui.selectable_value(&mut android, true, crate::i18n::t("Android"));
+        });
+        ui.data_mut(|d| d.insert_temp(android_id, android));
+        // Each request names the device chosen here: the other one refuses it.
+        youlauncher_core::switch::target(android);
+        if android {
+            ui.label(theme::muted(crate::i18n::t("Joue sur les serveurs en ligne depuis le téléphone avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis dans YOUlauncher sur le téléphone ouvre Comptes > Recevoir la session du PC et entre ici l'adresse et le code affichés.")));
+            ui.label(theme::muted(crate::i18n::t("Au premier lancement, le téléphone vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.")));
+        } else {
+            ui.label(theme::muted(crate::i18n::t("Joue sur les serveurs en ligne depuis la Switch avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis sur la Switch ouvre Compte > Recevoir la session du PC et entre ici l'adresse et le code affichés.")));
+            ui.label(theme::muted(crate::i18n::t("Au premier lancement, la Switch vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.")));
+        }
         match youlauncher_core::switch::minecraft_proof(&app.core) {
             Some((versions, profile)) => {
                 ui.label(RichText::new(format!("✓ Minecraft Java Edition · {versions} {} · {profile}", crate::i18n::t("version(s) téléchargée(s)"))).color(theme::SUCCESS()));
@@ -415,38 +430,52 @@ fn switch_card(app: &mut App, ui: &mut egui::Ui) {
             ui.add(egui::TextEdit::singleline(&mut address).hint_text("192.168.1.1").desired_width(150.0));
             ui.label(crate::i18n::t("Code"));
             ui.add(egui::TextEdit::singleline(&mut code).hint_text("1234").desired_width(60.0));
-            if ui.button(RichText::new(crate::i18n::t("Envoyer à la Switch")).strong()).clicked() {
+            let send = if android { crate::i18n::t("Envoyer au téléphone") } else { crate::i18n::t("Envoyer à la Switch") };
+            if ui.button(RichText::new(send).strong()).clicked() {
                 let (to, with) = (address.trim().to_owned(), code.trim().to_owned());
                 let core = app.core.clone();
                 app.run(
                     async move {
+                        // The Microsoft account signed in here gives its session too, without a
+                        // launch from the official launcher first (the bridge's, kept otherwise).
+                        youlauncher_core::switch::keep_account(&core).await;
                         let skin = match youlauncher_core::switch::player_name(&core) {
                             Some(name) => youlauncher_core::accounts::public_skin(&core.http, &name).await,
                             None => None,
                         };
                         tokio::task::spawn_blocking(move || youlauncher_core::switch::send(&core, &to, &with, skin)).await
                     },
-                    |app, r| match r {
-                        Ok(Ok(youlauncher_core::switch::Sent::Session(name))) => app.notify(Level::Success, format!("{} {name}.", crate::i18n::t("Session envoyée à la Switch : serveurs en ligne ouverts pour"))),
-                        Ok(Ok(youlauncher_core::switch::Sent::Minecraft { .. })) => app.notify(Level::Success, crate::i18n::t("Minecraft vérifié sur la Switch.").to_owned()),
+                    move |app, r| match r {
+                        Ok(Ok(youlauncher_core::switch::Sent::Session(name))) => app.notify(
+                            Level::Success,
+                            format!("{} {name}.", if android { crate::i18n::t("Session envoyée au téléphone : serveurs en ligne ouverts pour") } else { crate::i18n::t("Session envoyée à la Switch : serveurs en ligne ouverts pour") }),
+                        ),
+                        Ok(Ok(youlauncher_core::switch::Sent::Minecraft { .. })) => {
+                            app.notify(Level::Success, if android { crate::i18n::t("Minecraft vérifié sur le téléphone.") } else { crate::i18n::t("Minecraft vérifié sur la Switch.") }.to_owned())
+                        }
                         Ok(Err(e)) => app.report(crate::i18n::t("Nintendo Switch"), &e),
                         Err(e) => app.notify(Level::Error, format!("Nintendo Switch : {e}")),
                     },
                 );
             }
         });
-        switch_files(app, ui, &address, &code);
+        switch_files(app, ui, &address, &code, android);
         ui.data_mut(|d| {
             d.insert_temp(code_id, code);
             d.insert_temp(address_id, address);
         });
-        ui.add_space(4.0);
-        ui.label(theme::small(crate::i18n::t("Avant d'aller en ligne avec la Switch, bloque les serveurs de Nintendo sur ton emuMMC (fichier hosts d'Atmosphère ou 90DNS) : sinon ta console risque un bannissement.")));
+        if !android {
+            ui.add_space(4.0);
+            ui.label(theme::small(crate::i18n::t("Avant d'aller en ligne avec la Switch, bloque les serveurs de Nintendo sur ton emuMMC (fichier hosts d'Atmosphère ou 90DNS) : sinon ta console risque un bannissement.")));
+        }
     });
 }
 
 /// The worlds on the Switch, as its last listing gave them (`switch_files`).
 static SWITCH_WORLDS: std::sync::Mutex<Option<Vec<youlauncher_core::switch::SwitchWorld>>> = std::sync::Mutex::new(None);
+
+/// What "Tout envoyer" / "Tout récupérer" is at (which world or pack), shown after the transfer's name.
+static SWITCH_STEP: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
 /// The transfer with the Switch under way: what it is, and how far it is.
 static SWITCH_TRANSFER: std::sync::Mutex<Option<(String, std::sync::Arc<youlauncher_core::switch::Progress>)>> = std::sync::Mutex::new(None);
@@ -462,6 +491,7 @@ fn transfer<T: Send + 'static>(
     *SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()) = Some((what, progress.clone()));
     app.run(async move { tokio::task::spawn_blocking(move || work(&progress)).await }, move |app, r| {
         SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()).take();
+        SWITCH_STEP.lock().unwrap_or_else(|e| e.into_inner()).take();
         match r {
             Ok(Ok(value)) => done(app, value),
             Ok(Err(e)) => app.report(crate::i18n::t("Nintendo Switch"), &e),
@@ -472,12 +502,62 @@ fn transfer<T: Send + 'static>(
 
 /// Resource packs and worlds to the Switch, worlds back from it: with the address and the code its
 /// "Échanger avec le PC" window shows (Captures et mondes), or the game's "Open Pack Folder".
-fn switch_files(app: &mut App, ui: &mut egui::Ui, address: &str, code: &str) {
+fn switch_files(app: &mut App, ui: &mut egui::Ui, address: &str, code: &str, android: bool) {
     ui.add_space(6.0);
-    ui.label(theme::small(crate::i18n::t("Packs de ressources et mondes : sur la Switch, ouvre Captures et mondes > Échanger avec le PC (ou, dans le jeu, le dossier des packs), et entre l'adresse et le code affichés.")));
+    ui.label(theme::small(if android {
+        crate::i18n::t("Packs de ressources et mondes : dans YOUlauncher sur le téléphone, ouvre Captures et mondes > Échanger avec le PC, et entre l'adresse et le code affichés.")
+    } else {
+        crate::i18n::t("Packs de ressources et mondes : sur la Switch, ouvre Captures et mondes > Échanger avec le PC (ou, dans le jeu, le dossier des packs), et entre l'adresse et le code affichés.")
+    }));
     let (to, with) = (address.trim().to_owned(), code.trim().to_owned());
     let busy = SWITCH_TRANSFER.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(what, p)| (what.clone(), p.fraction()));
+    let busy = busy.map(|(what, fraction)| match SWITCH_STEP.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(step) => (format!("{what} · {step}"), fraction),
+        None => (what, fraction),
+    });
     ui.add_enabled_ui(busy.is_none(), |ui| {
+        // Everything at once, both ways (1.0.4): a game folder's worlds and packs over there, every
+        // world from over there into a folder here.
+        ui.horizontal(|ui| {
+            if ui
+                .button(RichText::new(crate::i18n::t("Tout envoyer…")).strong())
+                .on_hover_text(crate::i18n::t("Choisis un dossier du jeu sur ce PC (celui qui contient saves et resourcepacks) : tous ses mondes et packs partent, l'un après l'autre."))
+                .clicked()
+            {
+                if let Some(game) = rfd::FileDialog::new().set_title(crate::i18n::t("Dossier du jeu à envoyer (avec saves et resourcepacks)")).pick_folder() {
+                    let (to, with, core) = (to.clone(), with.clone(), app.core.clone());
+                    transfer(
+                        app,
+                        crate::i18n::t("Tout envoyer").to_owned(),
+                        move |progress| {
+                            let step = |s: String| *SWITCH_STEP.lock().unwrap_or_else(|e| e.into_inner()) = Some(s);
+                            youlauncher_core::switch::send_all(&core, &to, &with, &game, &step, progress)
+                        },
+                        |app, (worlds, packs)| {
+                            app.notify(Level::Success, format!("{worlds} {} · {packs} {}", crate::i18n::t("monde(s) envoyé(s)"), crate::i18n::t("pack(s) envoyé(s)")))
+                        },
+                    );
+                }
+            }
+            if ui
+                .button(RichText::new(crate::i18n::t("Tout récupérer…")).strong())
+                .on_hover_text(crate::i18n::t("Tous les mondes de l'autre appareil, dans un dossier de ce PC que tu choisis."))
+                .clicked()
+            {
+                if let Some(dest) = rfd::FileDialog::new().set_title(crate::i18n::t("Où enregistrer les mondes")).pick_folder() {
+                    let (to, with, core) = (to.clone(), with.clone(), app.core.clone());
+                    transfer(
+                        app,
+                        crate::i18n::t("Tout récupérer").to_owned(),
+                        move |progress| {
+                            let step = |s: String| *SWITCH_STEP.lock().unwrap_or_else(|e| e.into_inner()) = Some(s);
+                            youlauncher_core::switch::fetch_all(&core, &to, &with, &dest, &step, progress)
+                        },
+                        move |app, worlds| app.notify(Level::Success, format!("{worlds} {}", crate::i18n::t("monde(s) récupéré(s) sur ce PC."))),
+                    );
+                }
+            }
+        });
         ui.horizontal(|ui| {
             if ui.button(crate::i18n::t("Envoyer des packs…")).clicked() {
                 if let Some(packs) = rfd::FileDialog::new().add_filter(crate::i18n::t("Pack de ressources (.zip)"), &["zip"]).pick_files() {
@@ -513,19 +593,20 @@ fn switch_files(app: &mut App, ui: &mut egui::Ui, address: &str, code: &str) {
                     },
                 );
             }
-            // YOUlauncher for Android: the game's resources, prepared here from the player's own
-            // Minecraft, to their phone (never in the app).
-            if ui
-                .button(crate::i18n::t("Envoyer les ressources (Android)…"))
-                .on_hover_text(crate::i18n::t("Pour YOUlauncher sur Android : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo)."))
-                .clicked()
-            {
+            // The game's resources, prepared here from the player's own Minecraft, to the phone or
+            // the Switch (never in the app or the homebrew).
+            let (label, tip) = if android {
+                ("Envoyer les ressources (Android)…", "Pour YOUlauncher sur Android : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo).")
+            } else {
+                ("Envoyer les ressources (Switch)…", "Pour la Switch, depuis son écran Échanger avec le PC (pas pendant une partie) : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo). Elles remplacent les anciennes une fois toutes reçues.")
+            };
+            if ui.button(crate::i18n::t(label)).on_hover_text(crate::i18n::t(tip)).clicked() {
                 match youlauncher_core::horizon::prepared_resources(&app.core) {
                     Some(resources) => {
                         let (to, with) = (to.clone(), with.clone());
                         transfer(
                             app,
-                            crate::i18n::t("Envoi des ressources du jeu au téléphone").to_owned(),
+                            if android { crate::i18n::t("Envoi des ressources du jeu au téléphone") } else { crate::i18n::t("Envoi des ressources du jeu à la Switch") }.to_owned(),
                             move |progress| youlauncher_core::switch::send_resources(&to, &with, &resources, progress),
                             |app, done| app.notify(Level::Success, done),
                         );
@@ -534,6 +615,19 @@ fn switch_files(app: &mut App, ui: &mut egui::Ui, address: &str, code: &str) {
                         Level::Error,
                         crate::i18n::t("Les ressources du jeu ne sont pas encore prêtes sur ce PC : lance une fois l'instance Rust 26.3, elle les prépare.").to_owned(),
                     ),
+                }
+            }
+            // The Switch's game folder in File Explorer, as with a USB cable (its ftp.rs, while its
+            // exchange window is open).
+            if !android
+                && ui
+                    .button(crate::i18n::t("Ouvrir les fichiers de la Switch"))
+                    .on_hover_text(crate::i18n::t("Dans l'Explorateur de fichiers, comme avec un câble USB : sur la Switch, ouvre « Échanger avec le PC » (ou « Ouvrir le dossier du monde » en jeu), puis entre ici son adresse et son code."))
+                    .clicked()
+            {
+                let url = format!("ftp://switch:{with}@{to}:28775/");
+                if let Err(e) = std::process::Command::new("explorer.exe").arg(&url).spawn() {
+                    app.notify(Level::Error, format!("Explorateur : {e}"));
                 }
             }
         });

@@ -76,7 +76,7 @@ pub fn game_status() -> Option<String> {
     // The table's lines hold no line break: each sentence on its own.
     let mut text = format!(
         "{}\n\n{}\n\n",
-        tr("Sur le PC : YOUlauncher > Comptes > Nintendo Switch (il sert aussi pour le téléphone), puis « Envoyer des packs… »."),
+        tr("Sur le PC : YOUlauncher > Comptes > Android, puis « Envoyer des packs… »."),
         trf("Adresse : {}     Code : {}", &[&exchange.address, &exchange.code]),
     );
     match exchange.doing() {
@@ -265,6 +265,11 @@ fn handle(stream: TcpStream, code: &str, place: &Place) -> Result<Option<String>
     if request["code"].as_str() != Some(code) {
         let _ = out.write_all(b"erreur : code faux\n");
         return Err(Refusal::Code);
+    }
+    // The PC chose the other device (`device`, YOUlauncher 1.0.4).
+    if request["device"].as_str() == Some("switch") {
+        let _ = out.write_all("erreur : ce téléphone est sous Android : sur le PC, dans Comptes > Console et téléphone, choisis « Android »\n".as_bytes());
+        return Err(Refusal::Other("ce téléphone est sous Android : sur le PC, dans Comptes > Console et téléphone, choisis « Android »".to_owned()));
     }
     // The PC's session, if fresher than the kept one (Comptes' time left).
     if crate::session::refresh(&request["session"]) {

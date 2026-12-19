@@ -1387,6 +1387,14 @@
   "youlauncher.settings.server_version.auto": "Auto",
   "youlauncher.settings.server_version.tooltip": "The Minecraft version the game joins servers as, translated by the engine (as ViaFabricPlus does). Auto: the one each server reports. Pick the server's version when Auto doesn't get in (a proxy sending you on to an older server).",
   "youlauncher.settings.server_version.note": "Servers only; single player stays 26.3. Shift+click: previous version.",
+  "youlauncher.settings.lan_offline": "LAN: offline accounts",
+  "youlauncher.settings.lan_offline.tooltip": "A world you open to LAN lets in players with an offline account too, even when you play with your Microsoft account. Nobody's login is checked then: anyone on your network can join under any name, yours included.",
+  "youlauncher.settings.lan_offline.note": "Takes effect the next time you open a world.",
+  "youlauncher.create_world.tab": "YOUlauncher",
+  "youlauncher.create_world.button": "YOUlauncher...",
+  "youlauncher.spec.option": "/spec",
+  "youlauncher.spec.option.info": "YOUlauncher: the world's owner switches to spectator and back with /spec, even without cheats.",
+  "youlauncher.spec.off": "/spec is turned off in this world",
   "horizon.wasm.compile_default": "default for %s threads",
   "horizon.wasm.compile_setting": "setting %s",
   "horizon.wasm.compile_timeout": "%s: compilation exceeded %s seconds (%s). Increase %s to allow more compile time.",
@@ -1398,5 +1406,6 @@
   "%s → %s": "%s → %s",
   "Measuring…": "Measuring…",
   "%s FPS · %s low · %s ms · %s score": "%s FPS · %s low · %s ms · %s score",
-  "Settings: %s. Results: average FPS, 1%% low FPS, loading time, and relative score.": "Settings: %s. Results: average FPS, 1%% low FPS, loading time, and relative score."
+  "Settings: %s. Results: average FPS, 1%% low FPS, loading time, and relative score.": "Settings: %s. Results: average FPS, 1%% low FPS, loading time, and relative score.",
+  "youlauncher.world_folder.title": "World and PC"
 }

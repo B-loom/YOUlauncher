@@ -44,6 +44,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         if ui.button(crate::i18n::t("Revoir les réglages du premier lancement")).clicked() {
             app.setup = Some(crate::pages::setup::State::new(&app.core));
         }
+        if ui.button(crate::i18n::t("Revoir le tutoriel")).clicked() {
+            app.tutorial = Some(crate::pages::tutorial::State::default());
+        }
     });
     group(ui, crate::i18n::t("Jeu"), |ui| game(ui, &mut s));
     // The Rust engine's builds (formerly on the Versions page, removed with Java Edition in 1.0.1).

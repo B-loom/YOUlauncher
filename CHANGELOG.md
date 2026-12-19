@@ -2,6 +2,85 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versionnage sémantique.
 
+## [1.0.4] — 2026-12-19
+
+- **YOUlauncher arrive sur Android** (1.0.0) : le jeu Rust 26.3 sur ton téléphone, avec les
+  ressources préparées sur ton PC depuis ton Minecraft.
+- **Tutoriel** au premier lancement (Windows, Switch, Android) : une petite fenêtre dans le coin
+  qui ouvre chaque page dont elle parle (jouer, comptes, la Switch et le téléphone, les mises à
+  jour). Il se rouvre dans Paramètres.
+- **Barre de titre intégrée** sur Windows : la fenêtre a le style du launcher (glisser, double clic
+  pour agrandir, bords pour redimensionner).
+- **Comptes > Console et téléphone** : un vrai choix **Nintendo Switch** ou **Android**, et deux
+  nouveaux boutons **Tout envoyer** (tous les mondes et packs d'un dossier du jeu) et **Tout
+  récupérer** (tous les mondes de l'autre appareil), avec l'adresse et le code. Chaque appareil
+  refuse ce qui est envoyé à l'autre (Switch ou Android), et le compte Microsoft connecté dans
+  YOUlauncher s'envoie maintenant directement, sans passer par le launcher officiel.
+- **Envoyer les ressources** du jeu à la Switch aussi, et **Ouvrir les fichiers de la Switch** :
+  le dossier du jeu de la Switch dans l'Explorateur de fichiers, comme avec un câble USB.
+- **Premier lancement** : si la préparation du jeu semble figée 30 secondes, une petite fenêtre
+  explique que c'est normal (les ressources de Minecraft se préparent une seule fois).
+- **Version du serveur : 26.3** par défaut (au lieu d'Auto, toujours au choix), aussi pour ceux
+  qui avaient déjà Auto enregistré.
+- **LAN** : un monde ouvert en LAN sur le PC se voit maintenant depuis la Switch et Android, et
+  inversement (le PC annonce et écoute sur toutes ses cartes réseau, et l'annonce passe aussi en
+  diffusion sur chaque réseau, chaque carte envoyant son annonce par elle-même ; Android garde le
+  multicast du Wi-Fi ouvert, la Switch écoute même sans multicast).
+- **Plusieurs pseudos hors ligne** sur la Switch et Android : ajoute, choisis ou retire un pseudo.
+- **Multijoueur en LAN** : un joueur avec un compte Microsoft qui ouvre son monde en LAN laisse
+  maintenant entrer les joueurs hors ligne (réglage YOUlauncher, activé par défaut).
+- **Création de monde** : un onglet **YOUlauncher** regroupe les Homes et la commande `/spec`
+  (qu'on peut maintenant désactiver pour un monde).
+- **Logo YOUlauncher** (le vrai logo, en petit) à côté du nom des joueurs YOUlauncher, aussi sur la
+  Switch et Android, et toujours à côté de ton propre pseudo (liste des joueurs, vue de dos), même
+  hors ligne. Dans un monde en LAN, l'hôte dit qui joue avec YOUlauncher : le logo s'affiche à
+  côté de leur pseudo, même hors ligne (chez l'hôte aussi).
+- **Mise à jour du moteur** : un moteur recompilé remplace bien l'ancien dans le dossier de
+  données, même s'il porte le même numéro de version, dans son propre dossier (pas de deuxième
+  copie ; les ressources préparées restent).
+- **Easter egg** : tape « badapple » sur le menu principal du jeu (Windows).
+- **Zones vides sur certains serveurs** (Pika…) avec une petite distance d'affichage : le jeu
+  construit les chunks autour de toi, et plus autour du centre que le serveur annonce sans le déplacer.
+- **Options graphiques à la manette** : gauche et droite règlent directement les curseurs.
+- **Zones vides sur les serveurs 1.21.8 (Pika…)** : le jeu garde ses propres biomes au lieu de
+  ceux du serveur, écrits dans l'ancien format et mal lus (eau et sol affichés comme du ciel).
+- **Succès et astuces** : affichés sous le compteur d'images par seconde, plus derrière.
+- **Mises à jour obligatoires** : une version peut maintenant être marquée obligatoire ; le
+  launcher demande alors de l'installer avant de jouer (à partir de cette version).
+
+### Nintendo Switch : YOUlauncher 1.0.3
+
+- **Fullbright** de retour dans Options vidéo, même sur le serveur d'un autre joueur.
+- **Les crédits se quittent** avec B, + ou un toucher de l'écran.
+- **« Ouvrir le dossier du monde »** n'affiche plus d'erreur : il ouvre la fenêtre d'échange avec
+  le PC, et le dossier de ce monde seulement s'ouvre aussi dans l'Explorateur de fichiers du PC
+  (`ftp://`). Fermer la fenêtre coupe l'accès du PC.
+- **Ressources du jeu** reçues du PC par le Wi-Fi (Échanger avec le PC), sans sortir la carte SD.
+- **Boutons plus faciles à toucher** à l'écran tactile, et un toucher qui bouge un peu compte
+  quand même comme un appui.
+- **Actualités Minecraft** sur l'accueil (les notes de version officielles), à la place des
+  nouveautés de la build.
+- **Mode applet** : un écran explique comment lancer YOUlauncher avec toute la mémoire (maintenir R
+  en lançant un jeu), sans plus planter au lancement depuis l'Album.
+- **Manette active plus tôt** : le menu du jeu se parcourt à la manette pendant la fin du
+  chargement, sans attendre.
+- **Menus du jeu au style du PC** (Options en rangées, cases à cocher).
+- **Zones vides corrigées** sur certains serveurs (Pika…), en 1.21.8 comme en 26.3.
+- **« Le jeu se lance… »** s'affiche bien pendant la préparation du jeu.
+- **Monde en LAN** avec le PC et Android, dans les deux sens.
+- Plusieurs pseudos hors ligne, tutoriel, mises à jour obligatoires.
+
+### Android : YOUlauncher 1.0.0
+
+- Première version publique : le launcher (jouer, serveurs, mondes, comptes, paramètres), le jeu
+  Rust 26.3 avec des boutons tactiles, l'échange de fichiers avec le PC par le Wi-Fi.
+- **Les crédits se quittent** avec le bouton ✕.
+- **Plein écran** : plus de barre de navigation ni de bande noire autour de la caméra.
+- **Le clavier ne cache plus** le champ où tu écris.
+- **Menus du jeu au style du PC** (Options en rangées, cases à cocher).
+- **Pas de zones vides** sur les serveurs comme Pika, et **monde en LAN** avec le PC et la Switch.
+- Actualités Minecraft, plusieurs pseudos hors ligne, tutoriel, mises à jour obligatoires.
+
 ## [1.0.3] — 2026-12-15
 
 - **Moteur mis à jour avec la grosse mise à jour d'Horizon** (gitlab.com/horizon-rust/horizon,

@@ -10,6 +10,7 @@ pub mod play;
 pub mod servers;
 pub mod settings;
 pub mod setup;
+pub mod tutorial;
 pub mod versions;
 pub mod worlds;
 

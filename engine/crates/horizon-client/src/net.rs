@@ -1304,8 +1304,10 @@ fn asked_version(
 }
 
 /// YOUlauncher's "Server Version" option: the version every server is joined as, or `None` (Auto) for
-/// the one each server's status (or its own refusal) names.
-static CHOSEN: Mutex<Option<horizon_protocol::adapter::ServerVersion>> = Mutex::new(None);
+/// the one each server's status (or its own refusal) names. 26.3 (the pinned version) by default
+/// since YOUlauncher 1.0.4, as the players asked; Auto stays a choice.
+static CHOSEN: Mutex<Option<horizon_protocol::adapter::ServerVersion>> =
+    Mutex::new(Some(horizon_protocol::adapter::ServerVersion::Current));
 
 /// Sets the "Server Version" option, for the next joins.
 pub fn set_server_version(version: Option<horizon_protocol::adapter::ServerVersion>) {
@@ -2227,6 +2229,10 @@ fn receive_play(
                 } else {
                     receive_brand(&p, send);
                 }
+            }
+            // YOUlauncher: the LAN host's list of YOUlauncher players (lan/marks.rs).
+            play::Clientbound::CustomPayload(p) if p.channel == crate::lan::marks::CHANNEL => {
+                crate::lan::marks::receive(&p.data);
             }
             // A far tile, straight to the sampler waiting for it.
             play::Clientbound::CustomPayload(p) if p.channel == crate::lod_net::CHANNEL => {

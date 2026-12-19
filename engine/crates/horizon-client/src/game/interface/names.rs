@@ -837,15 +837,16 @@ impl Game<'_> {
             };
             if let Some(mark) = marks.mark.filter(|_| n == last) {
                 let x = -self.gui.atlas.font.width_text(text) / 2.0 - 10.0;
-                // 8 text pixels square, a pixel left of the background.
+                // 8 text pixels square, a pixel left of the background; the mark's units are
+                // half text pixels (YOUlauncher: its 16×16 logo).
                 for &(mx, my, w, h, argb) in mark {
                     let a = text_alpha * (argb >> 24) / 255;
                     batch.fill(
                         &self.gui.atlas,
-                        x + f32::from(mx),
-                        y0 + f32::from(my),
-                        f32::from(w),
-                        f32::from(h),
+                        x + f32::from(mx) * 0.5,
+                        y0 + f32::from(my) * 0.5,
+                        f32::from(w) * 0.5,
+                        f32::from(h) * 0.5,
                         horizon_client::hud_layout::abgr(a << 24 | argb & 0xFF_FFFF),
                     );
                 }

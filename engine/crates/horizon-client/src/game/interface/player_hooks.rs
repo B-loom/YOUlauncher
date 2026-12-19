@@ -603,7 +603,18 @@ impl Game<'_> {
         }
         let model = match (own, kind(m)) {
             (true, _) => model(m, Kind::Own, self.remote.as_ref().map(|r| r.profile())),
-            (false, Some(kind)) => model(m, kind, self.remote_player_uuid(m.id)),
+            // YOUlauncher: a LAN host's guests are no remote players; their UUID is the hub's,
+            // by the entity id it gave them (without it, the host drew none of their marks).
+            (false, Some(kind)) => {
+                let uuid = self.remote_player_uuid(m.id).or_else(|| {
+                    self.lan
+                        .iter()
+                        .flat_map(|h| h.hub.online_players())
+                        .find(|g| g.entity_id as u32 == m.id)
+                        .map(|g| g.uuid)
+                });
+                model(m, kind, uuid)
+            },
             (false, None) => return marks,
         };
         if let Some(d) = engine::name_decoration(&model, &HookSprites(self)) {

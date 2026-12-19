@@ -1078,7 +1078,13 @@ impl Game<'_> {
         let owner = launch.owner;
         let published = flags.clone();
         let local_players = flags.clone();
-        let online = horizon_client::lan::OnlineMode::lan();
+        // YOUlauncher: offline accounts may join the LAN world of a player signed in with
+        // Microsoft (Options > YOUlauncher, on by default): no authentication then.
+        let online = if super::youlauncher_page::lan_offline() {
+            None
+        } else {
+            horizon_client::lan::OnlineMode::lan()
+        };
         // Services.profileKeySignatureValidator: the integrated server checks its players'
         // chat keys against the services' keys, so signed chat stays signed when the world
         // is opened to the LAN. IntegratedServer keeps MinecraftServer.enforceSecureProfile's

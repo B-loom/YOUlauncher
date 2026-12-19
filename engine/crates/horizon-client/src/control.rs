@@ -244,7 +244,7 @@ fn private_dir(path: &Path, make: bool) -> io::Result<()> {
 /// like a home directory, or a group-writable one under a group umask, is fine: neither lets
 /// anyone else reach the endpoint, and a replacement planted by a group member is caught by
 /// its owner on the client side ([`check_socket_file`]).
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "horizon")))]
 fn check_socket_dir(path: &Path) -> io::Result<()> {
     use std::os::unix::fs::{MetadataExt, PermissionsExt};
     let dir = path
@@ -270,7 +270,9 @@ fn check_socket_dir(path: &Path) -> io::Result<()> {
     }
     Ok(())
 }
-#[cfg(not(unix))]
+// YOUlauncher (Switch): one process and no users there (`own_uid` is None, every folder of the SD
+// card is 0777 and owned by 0), so no folder could pass and the game stopped at its start.
+#[cfg(any(not(unix), target_os = "horizon"))]
 fn check_socket_dir(_: &Path) -> io::Result<()> {
     Ok(())
 }

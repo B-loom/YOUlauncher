@@ -30,6 +30,8 @@ fn main() {
             .with_app_id("youlauncher")
             .with_inner_size([1240.0, 780.0])
             .with_min_inner_size([980.0, 620.0])
+            // No Windows title bar: the launcher draws its own (app.rs `title_bar`), in its theme.
+            .with_decorations(false)
             .with_icon(Arc::new(window_icon())),
         // Keep the window state (size, position) between runs is left to the OS; no extra file.
         ..Default::default()

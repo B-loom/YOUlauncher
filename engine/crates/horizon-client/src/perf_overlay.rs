@@ -101,6 +101,15 @@ impl PresentedClock {
     }
 }
 
+/// YOUlauncher: the bottom of the frame overlay (top right), in GUI pixels, as last drawn; 0 while
+/// it is off. The toasts, top right too, start below it ([`toasts_top`]).
+static OVERLAY_BOTTOM: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Where the toasts' first slot starts: below the frame overlay while it is shown.
+pub fn toasts_top() -> f32 {
+    f32::from_bits(OVERLAY_BOTTOM.load(std::sync::atomic::Ordering::Relaxed))
+}
+
 #[derive(Default)]
 pub struct FrameGraph {
     /// Frame, CPU, GPU and wait milliseconds of recent frames, oldest first.
@@ -126,6 +135,7 @@ impl FrameGraph {
     }
     pub fn draw(&self, mode: Overlay, batch: &mut HudBatch, atlas: &HudAtlas) {
         if mode == Overlay::Off || self.frames.is_empty() {
+            OVERLAY_BOTTOM.store(0, std::sync::atomic::Ordering::Relaxed);
             return;
         }
         let mut sum_frame = 0.0f32;
@@ -197,6 +207,8 @@ impl FrameGraph {
         // are drawn over everything and would hide it.
         let top = if cfg!(target_os = "android") { 30.0 } else { 0.0 };
         let graph = if mode == Overlay::Graph { 42.0 } else { 0.0 };
+        let bottom: f32 = top + 2.0 + 4.0 + rows as f32 * 10.0 + graph + 2.0;
+        OVERLAY_BOTTOM.store(bottom.to_bits(), std::sync::atomic::Ordering::Relaxed);
         batch.fill(
             atlas,
             x,

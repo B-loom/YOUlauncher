@@ -1391,6 +1391,34 @@ impl Hub {
         Some(stack)
     }
 
+    /// YOUlauncher: the players whose client is Horizon's (YOUlauncher), to those players, for
+    /// the logo beside their names (`crate::lan::marks`). A vanilla client gets nothing.
+    fn send_youlauncher_marks(&self) {
+        // The world's owner plays this same Horizon game, guest or not.
+        let mut players: Vec<u128> = self
+            .online_players()
+            .filter(|g| g.brand == "horizon")
+            .map(|g| g.uuid)
+            .chain(self.singleplayer_owner)
+            .collect();
+        players.sort_unstable();
+        players.dedup();
+        let data = crate::lan::marks::encode(players.into_iter());
+        // The host draws its guests too, in this same process: it keeps the list as a client does.
+        crate::lan::marks::receive(&data);
+        if data.is_empty() {
+            return;
+        }
+        for g in self.online_players().filter(|g| g.brand == "horizon") {
+            g.send(&C::CustomPayload(
+                horizon_protocol::packets::configuration::CustomPayload {
+                    channel: crate::lan::marks::CHANNEL.into(),
+                    data: data.clone(),
+                },
+            ));
+        }
+    }
+
     /// `PlayerList.broadcastAll`: send a packet to every placed player.
     pub fn broadcast(&self, packet: &C) {
         self.broadcast_to(packet, self.online_players());
@@ -3320,6 +3348,10 @@ impl Hub {
     /// packets queued for its own level's pass.
     pub fn poll(&mut self, ctx: &mut TickCtx) -> Vec<HostEvent> {
         self.ticks += 1;
+        // YOUlauncher: every 5 s, who plays with YOUlauncher, to them (lan/marks.rs).
+        if self.ticks % 100 == 0 {
+            self.send_youlauncher_marks();
+        }
         self.end_refreshes();
         if !self.pending_logouts.is_empty() {
             self.pending_logouts

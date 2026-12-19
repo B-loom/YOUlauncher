@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YOUlauncher Horizon for Android. No Java code: Android's NativeActivity loads
-     libyoulauncher.so (android/crates/youlauncher-android) and calls its android_main. -->
+<!-- YOUlauncher Horizon for Android. Android's NativeActivity loads libyoulauncher.so
+     (android/crates/youlauncher-android) and calls its android_main; its only Java is
+     YouActivity (apk/java), the NativeActivity in full screen. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.b_loom.youlauncher"
     android:versionCode="1"
@@ -27,7 +28,7 @@
     <application
         android:label="YOUlauncher"
         android:icon="@mipmap/ic_launcher"
-        android:hasCode="false"
+        android:hasCode="true"
         android:extractNativeLibs="true"
         android:appCategory="game"
         android:isGame="true"
@@ -35,7 +36,7 @@
         android:allowBackup="false"
         android:debuggable="true">
         <activity
-            android:name="android.app.NativeActivity"
+            android:name="io.github.b_loom.youlauncher.YouActivity"
             android:exported="true"
             android:label="YOUlauncher"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"

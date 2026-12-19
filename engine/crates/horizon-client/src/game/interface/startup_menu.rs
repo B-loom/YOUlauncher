@@ -37,6 +37,10 @@ pub(super) struct StartupMenu {
     key_focus: Option<Target>,
     /// The focused slider's arrows change its value (`canChangeValue`).
     key_slider_edit: bool,
+    /// YOUlauncher (Switch): the platform controller's directions and A last read
+    /// ([`Loading::menu_pad`]), and when the held one repeats next.
+    pad_held: u32,
+    pad_repeat: Option<std::time::Instant>,
     /// What the last click landed on, for the next Tab or arrow.
     key_origin: Option<[f32; 4]>,
     /// The focused slider being nudged and where the keyboard put its handle.
@@ -386,11 +390,41 @@ impl StartupMenu {
                         title.backspace();
                     }
                 } else if let Some(text) = &event.text {
+                    if matches!(title.mode, horizon_client::title::Mode::Main) {
+                        easter_egg(text);
+                    }
                     title.type_text(text);
                 }
             }
         }
         Action::None
+    }
+}
+
+/// YOUlauncher: typing « badapple » on the title menu (Windows) opens Bad Apple!! on YouTube.
+const EASTER_EGG: &str = "badapple";
+const EASTER_EGG_URL: &str = "https://www.youtube.com/watch?v=FtutLA63Cp8";
+
+/// Keeps the title menu's last letters and opens the easter egg's video once they spell it.
+pub(super) fn easter_egg(text: &str) {
+    if !cfg!(windows) {
+        return;
+    }
+    thread_local! {
+        static TYPED: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    }
+    let spelled = TYPED.with_borrow_mut(|typed| {
+        typed.extend(text.chars().flat_map(char::to_lowercase));
+        let extra = typed.chars().count().saturating_sub(EASTER_EGG.len());
+        typed.drain(..typed.char_indices().nth(extra).map_or(typed.len(), |(i, _)| i));
+        let spelled = typed == EASTER_EGG;
+        if spelled {
+            typed.clear();
+        }
+        spelled
+    });
+    if spelled && let Err(error) = horizon_client::desktop::open_uri(EASTER_EGG_URL) {
+        log::warn!("could not open the easter egg's video: {error}");
     }
 }
 
@@ -945,6 +979,52 @@ impl Loading {
         }
     }
 
+    /// YOUlauncher (Switch): the platform's controller on the title shown while the resources
+    /// load, as the arrows and Enter. The game reads it only once it takes over, half a minute
+    /// later on the Switch: until then the title answered the touch screen alone.
+    pub(super) fn menu_pad(&mut self, event_loop: &dyn EventLoopCtl) {
+        use horizon_client::gamepad::Button;
+        let Some(pad) = horizon_client::gamepad::platform_pad() else {
+            return;
+        };
+        let state = (pad.read)().unwrap_or_default();
+        // A Nintendo pad's A is on the right (East).
+        let keys = [
+            (Button::DPadUp, state.left[1] > 0.5, KeyCode::ArrowUp),
+            (Button::DPadDown, state.left[1] < -0.5, KeyCode::ArrowDown),
+            (Button::DPadLeft, state.left[0] < -0.5, KeyCode::ArrowLeft),
+            (Button::DPadRight, state.left[0] > 0.5, KeyCode::ArrowRight),
+            (Button::East, false, KeyCode::Enter),
+        ];
+        let mut held = 0u32;
+        let mut first = None;
+        for (i, (button, stick, key)) in keys.iter().enumerate() {
+            if state.held(*button) || *stick {
+                held |= 1 << i;
+                first.get_or_insert(*key);
+            }
+        }
+        let now = std::time::Instant::now();
+        let fresh = held & !self.menu.pad_held;
+        self.menu.pad_held = held;
+        let key = if fresh != 0 {
+            // A new press: at once, then again after a pause (not A).
+            self.menu.pad_repeat = Some(now + std::time::Duration::from_millis(400));
+            keys.iter().enumerate().find(|(i, _)| fresh & (1 << i) != 0).map(|(_, k)| k.2)
+        } else if held & 0b1111 != 0 && self.menu.pad_repeat.is_some_and(|at| now >= at) {
+            self.menu.pad_repeat = Some(now + std::time::Duration::from_millis(120));
+            first.filter(|k| *k != KeyCode::Enter)
+        } else {
+            None
+        };
+        if held == 0 {
+            self.menu.pad_repeat = None;
+        }
+        if let Some(key) = key {
+            self.menu_key_focus(event_loop, key);
+        }
+    }
+
     /// What the keyboard can focus on the screen last drawn.
     fn menu_key_targets(&self) -> Vec<Target> {
         let batch = HudBatch::new(self.menu_size(), self.settings.gui_scale_inputs());
@@ -1224,6 +1304,14 @@ impl Loading {
                         win.key(key, pressed);
                     }
                 }
+            }
+            // YOUlauncher: a Switch or a phone has no Escape key: a press (a touch) closes the
+            // credits there.
+            WindowEvent::MouseInput { state: ElementState::Pressed, .. }
+                if self.menu.win.is_some()
+                    && cfg!(any(target_os = "horizon", target_os = "android")) =>
+            {
+                self.menu.win = None;
             }
             WindowEvent::MouseInput { .. } | WindowEvent::MouseWheel { .. }
                 if self.menu.win.is_some() => {}

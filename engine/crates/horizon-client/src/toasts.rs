@@ -144,6 +144,7 @@ impl SystemToast {
     /// portion (`Toast.xPos`): the title and message wrap at 200 GUI px
     /// (`splitToLength`), and the background is as tall as their rows.
     pub fn draw(&self, atlas: &HudAtlas, batch: &mut HudBatch, y: f32) {
+        let y = y + crate::perf_overlay::toasts_top();
         // `Font.split` uses the formatted splitter, which keeps no row for empty text.
         let title = atlas.font.split_formatted(&self.title, Self::MAX_LINE_SIZE);
         let message = self.message.as_ref().map_or_else(Vec::new, |message| {

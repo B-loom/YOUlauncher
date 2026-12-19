@@ -7,6 +7,7 @@
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -31,6 +32,8 @@ pub enum State {
 #[derive(Clone)]
 pub struct Updater {
     state: Arc<Mutex<State>>,
+    /// A newer release is required here (`required_for`): Jouer waits for it.
+    required: Arc<AtomicBool>,
 }
 
 /// The homebrew that runs: hbmenu gives its path as the first argument. Only one in
@@ -53,7 +56,13 @@ fn agent() -> ureq::Agent {
 
 impl Updater {
     pub fn new() -> Self {
-        Self { state: Arc::new(Mutex::new(State::Idle)) }
+        Self { state: Arc::new(Mutex::new(State::Idle)), required: Arc::new(AtomicBool::new(false)) }
+    }
+
+    /// A release newer than this one is marked required for this platform: the launcher plays only
+    /// once it is installed and YOUlauncher restarted.
+    pub fn required(&self) -> bool {
+        self.required.load(Ordering::Relaxed)
     }
 
     pub fn state(&self) -> State {
@@ -77,8 +86,9 @@ impl Updater {
         let me = self.clone();
         let spawned = std::thread::Builder::new().name("update check".into()).stack_size(1 << 20).spawn(move || {
             let state = match newest() {
-                Ok(Some((name, url, size))) => {
-                    log!("update: {name} available ({size} bytes)");
+                Ok(Some((name, url, size, required))) => {
+                    log!("update: {name} available ({size} bytes, required: {required})");
+                    me.required.store(required, Ordering::Relaxed);
                     State::Available { name, url, size }
                 },
                 Ok(None) => State::UpToDate,
@@ -173,7 +183,7 @@ fn version_numbers(text: &str) -> Option<Vec<u32>> {
 }
 
 /// The newest homebrew of the releases above this one: its name on screen, its URL, its size.
-fn newest() -> Result<Option<(String, String, u64)>, String> {
+fn newest() -> Result<Option<(String, String, u64, bool)>, String> {
     let own = match super::launcher::VERSION {
         Some(version) => version_numbers(version).ok_or_else(|| format!("version {version} illisible"))?,
         None => vec![super::launcher::BUILD],
@@ -187,18 +197,31 @@ fn newest() -> Result<Option<(String, String, u64)>, String> {
         .map_err(|e| format!("GitHub : {e}"))?;
     let releases: serde_json::Value = serde_json::from_str(&text).map_err(|e| format!("GitHub : {e}"))?;
     let mut best: Option<(Vec<u32>, String, String, u64)> = None;
+    let mut required = false;
     for release in releases.as_array().into_iter().flatten() {
         if release["draft"].as_bool() == Some(true) {
             continue;
         }
+        let marked = required_for(release["body"].as_str().unwrap_or(""));
         for asset in release["assets"].as_array().into_iter().flatten() {
             let Some(name) = asset["name"].as_str() else { continue };
             let Some((numbers, shown)) = release_of(name) else { continue };
             let Some(url) = asset["browser_download_url"].as_str() else { continue };
+            // Any newer release marked required makes the update required, the newest or not.
+            required |= marked && numbers > own;
             if numbers > own && best.as_ref().is_none_or(|(b, ..)| numbers > *b) {
                 best = Some((numbers, shown, url.to_owned(), asset["size"].as_u64().unwrap_or(0)));
             }
         }
     }
-    Ok(best.map(|(_, shown, url, size)| (shown, url, size)))
+    Ok(best.map(|(_, shown, url, size)| (shown, url, size, required)))
+}
+
+/// Whether a release's notes make it required here: the mark `packaging/release.ps1 -Obligatoire`
+/// leaves, `<!-- youlauncher-required: windows switch android -->` (crates/core updates.rs).
+fn required_for(body: &str) -> bool {
+    body.lines()
+        .filter_map(|line| line.trim().strip_prefix("<!-- youlauncher-required:"))
+        .filter_map(|rest| rest.split("-->").next())
+        .any(|list| list.split_whitespace().any(|p| p.eq_ignore_ascii_case("switch")))
 }

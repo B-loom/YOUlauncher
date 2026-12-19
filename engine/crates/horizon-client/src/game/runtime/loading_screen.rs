@@ -304,6 +304,7 @@ impl Loading {
             return;
         }
         self.poll_menu_realms(event_loop);
+        self.menu_pad(event_loop);
         if self.title_drawn
             && self
                 .options

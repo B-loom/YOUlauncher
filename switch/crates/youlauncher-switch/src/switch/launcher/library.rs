@@ -77,6 +77,12 @@ impl Library {
         library
     }
 
+    /// No worlds, captures or servers read (applet mode: the memory is short).
+    pub fn empty(game_dir: &Path) -> Self {
+        let (tx, rx) = mpsc::channel();
+        Self { game_dir: game_dir.to_owned(), worlds: Vec::new(), captures: Vec::new(), servers: Vec::new(), generation: 0, tx, rx }
+    }
+
     fn servers_dat(&self) -> PathBuf {
         self.game_dir.join("servers.dat")
     }

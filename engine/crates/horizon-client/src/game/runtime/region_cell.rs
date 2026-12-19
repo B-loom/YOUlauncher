@@ -200,6 +200,12 @@ impl RegionCell {
         self: &Arc<Self>,
         game: Box<Game<'static>>,
     ) -> std::result::Result<(), Box<Game<'static>>> {
+        // YOUlauncher (Switch): `Game: Send` proved here, a few levels nearer the root than through the thread's
+        // closure below (closure, Arc, cell, Mutex, state, Option, Box). With the Switch's wgpu-core render state
+        // inside, the closure's own path reaches the compiler's recursion limit (E0275), and this crate cannot
+        // raise it (see lib.rs). The closure's obligation then reuses this one.
+        fn sendable<T: Send + ?Sized>() {}
+        sendable::<Game<'static>>();
         let start = {
             let mut st = self.lock();
             st.game = Some(game);

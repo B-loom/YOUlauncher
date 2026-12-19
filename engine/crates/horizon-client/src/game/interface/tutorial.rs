@@ -560,7 +560,8 @@ impl super::Game<'_> {
             if !hidden {
                 let height = (10 + 11 * t.lines.len().max(2)) as f32;
                 let x = batch.width - 160.0 * t.slide.portion;
-                let y = 32.0 * t.slot.unwrap_or_default() as f32;
+                let y = 32.0 * t.slot.unwrap_or_default() as f32
+                    + horizon_client::perf_overlay::toasts_top();
                 horizon_client::ui::nine_slice(
                     batch,
                     atlas,

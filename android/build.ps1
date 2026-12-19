@@ -1,9 +1,12 @@
 ﻿# Builds YOUlauncher Horizon for Android with the tools of F:\Claude-app-android (activer.ps1).
 #   .\build.ps1 -Check     cargo check only (fast: no machine code)
 #   .\build.ps1            the native library (target/aarch64-linux-android/release/libyoulauncher.so)
+#   .\build.ps1 -Version 1.0.0   a public version (its NOUVEAUTES.md section, updates by version)
 # This PC has 4 cores and 7 GB: -Jobs 3 keeps rustc's memory in bounds.
-param([switch]$Check, [int]$Jobs = 3, [string]$Tools = 'F:\Claude-app-android')
+param([switch]$Check, [int]$Jobs = 3, [string]$Tools = 'F:\Claude-app-android', [string]$Version = '')
 $ErrorActionPreference = 'Stop'
+if ($Version -and $Version -notmatch '^\d+\.\d+\.\d+$') { throw "version invalide : $Version (attendu : 1.0.0)" }
+if ($Version) { $env:YOULAUNCHER_ANDROID_VERSION = $Version } else { Remove-Item env:YOULAUNCHER_ANDROID_VERSION -ErrorAction SilentlyContinue }
 . (Join-Path $Tools 'activer.ps1')
 $api = 26
 $bin = "$env:ANDROID_NDK_HOME\toolchains\llvm\prebuilt\windows-x86_64\bin"
@@ -24,7 +27,7 @@ $std = '-Zbuild-std=std,panic_abort -Zjson-target-spec'
 $ErrorActionPreference = 'Continue'
 Push-Location $PSScriptRoot
 try {
-    if ($Check) { cmd /c "cargo check --target $target $std -j $Jobs 2>&1" }
-    else { cmd /c "cargo build --release --target $target $std -j $Jobs 2>&1" }
+    if ($Check) { & "$env:SystemRoot\System32\cmd.exe" /c "cargo check --target $target $std -j $Jobs 2>&1" }
+    else { & "$env:SystemRoot\System32\cmd.exe" /c "cargo build --release --target $target $std -j $Jobs 2>&1" }
     exit $LASTEXITCODE
 } finally { Pop-Location }

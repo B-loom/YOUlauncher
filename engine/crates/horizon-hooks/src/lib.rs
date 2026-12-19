@@ -667,7 +667,7 @@ mod tests {
         }
     }
 
-    const MARK: players::Mark = &[(0, 0, 8, 8, 0xFF00_00FF)];
+    const MARK: players::Mark = &[(0, 0, 16, 16, 0xFF00_00FF)];
 
     /// One sprite slot, as the game's atlas has many.
     #[derive(Default)]

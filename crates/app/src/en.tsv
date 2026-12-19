@@ -384,3 +384,44 @@ Envoyer les ressources (Android)…	Send the resources (Android)…
 Pour YOUlauncher sur Android : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo).	For YOUlauncher on Android: the game's resources, prepared on this PC from your Minecraft 26.3 (about 750 MB).
 Envoi des ressources du jeu au téléphone	Sending the game's resources to the phone
 Les ressources du jeu ne sont pas encore prêtes sur ce PC : lance une fois l'instance Rust 26.3, elle les prépare.	The game's resources are not ready on this PC yet: start the Rust 26.3 instance once, it prepares them.
+Lancer le jeu	Start the game
+Minecraft dans le launcher officiel	Minecraft in the official launcher
+Changer de compte	Switch accounts
+Switch et téléphone	Switch and phone
+Choisis une installation dans Jouer (ou le grand bouton JOUER de l'accueil), puis clique sur JOUER. « Rust 26.3 » est le moteur Rust : rapide, sans Java. Les versions officielles (avec Fabric, Forge…) se lancent de la même façon.	Pick an installation in Play (or the big PLAY button on Home), then click PLAY. “Rust 26.3” is the Rust engine: fast, no Java. Official versions (with Fabric, Forge…) start the same way.
+YOUlauncher ajoute « YOUlauncher Rust 26.3 » au launcher Minecraft officiel. Ouvre le launcher officiel, choisis cette installation et clique sur Jouer : c'est ce qui prouve que tu as Minecraft et donne la session pour les serveurs en ligne (environ 24 h). Réglage : Paramètres > Ajouter automatiquement Horizon 26.3 au launcher officiel.	YOUlauncher adds “YOUlauncher Rust 26.3” to the official Minecraft launcher. Open the official launcher, pick that installation and click Play: that proves you own Minecraft and gives the session for online servers (about 24 h). Setting: Settings > Add Horizon 26.3 to the official launcher automatically.
+Dans Comptes : ajoute ton compte Microsoft ou des profils hors ligne (Joueur1, Joueur2…). Clique sur un compte pour jouer avec. Le compte choisi est celui de la tête en bas à gauche.	In Accounts: add your Microsoft account or offline profiles (Player1, Player2…). Click an account to play with it. The chosen account is the head at the bottom left.
+Comptes > Nintendo Switch ou Android : envoie ta session, les ressources du jeu, tes packs et tes mondes, juste avec l'adresse et le code que la console ou le téléphone affiche.	Accounts > Nintendo Switch or Android: send your session, the game's resources, your packs and your worlds, with just the address and code the console or the phone shows.
+YOUlauncher cherche une nouvelle version à chaque démarrage et te la propose. Une mise à jour marquée obligatoire doit être installée avant de jouer. Ce tutoriel se rouvre dans Paramètres.	YOUlauncher looks for a new version at each start and offers it. An update marked required must be installed before playing. This tutorial opens again from Settings.
+Tutoriel	Tutorial
+Terminer	Done
+Revoir le tutoriel	Show the tutorial again
+Suivant	Next
+Précédent	Previous
+Passer	Skip
+Console et téléphone	Console and phone
+Android	Android
+Joue sur les serveurs en ligne depuis le téléphone avec ton compte : lance une fois « YOUlauncher Rust 26.3 » depuis le launcher officiel (YOUlauncher garde sa session, valable environ 24 h), puis dans YOUlauncher sur le téléphone ouvre Comptes > Recevoir la session du PC et entre ici l'adresse et le code affichés.	Play on online servers from the phone with your account: start “YOUlauncher Rust 26.3” once from the official launcher (YOUlauncher keeps its session, valid about 24 h), then in YOUlauncher on the phone open Accounts > Receive the session from the PC and enter here the address and code shown.
+Au premier lancement, le téléphone vérifie aussi que Minecraft Java Edition est sur ce PC : même adresse, même code.	At first start, the phone also checks that Minecraft Java Edition is on this PC: same address, same code.
+Envoyer au téléphone	Send to the phone
+Session envoyée au téléphone : serveurs en ligne ouverts pour	Session sent to the phone: online servers open for
+Minecraft vérifié sur le téléphone.	Minecraft checked on the phone.
+Packs de ressources et mondes : dans YOUlauncher sur le téléphone, ouvre Captures et mondes > Échanger avec le PC, et entre l'adresse et le code affichés.	Resource packs and worlds: in YOUlauncher on the phone, open Captures and worlds > Exchange with the PC, and enter the address and code shown.
+Tout envoyer…	Send everything…
+Tout envoyer	Send everything
+Choisis un dossier du jeu sur ce PC (celui qui contient saves et resourcepacks) : tous ses mondes et packs partent, l'un après l'autre.	Pick a game folder on this PC (the one with saves and resourcepacks): all its worlds and packs go, one after the other.
+Dossier du jeu à envoyer (avec saves et resourcepacks)	Game folder to send (with saves and resourcepacks)
+monde(s) envoyé(s)	world(s) sent
+pack(s) envoyé(s)	pack(s) sent
+Tout récupérer…	Get everything…
+Tout récupérer	Get everything
+Tous les mondes de l'autre appareil, dans un dossier de ce PC que tu choisis.	All worlds of the other device, into a folder of this PC you choose.
+Où enregistrer les mondes	Where to save the worlds
+monde(s) récupéré(s) sur ce PC.	world(s) saved on this PC.
+Pas d'inquiétude, rien n'est bloqué	Don't worry, nothing is stuck
+Si ça a l'air figé, c'est normal : YOUlauncher prépare les ressources de Minecraft à partir de ton jeu officiel (des dizaines de milliers de fichiers, une seule fois). Laisse-le finir sans le fermer.	If it looks frozen, that's normal: YOUlauncher is preparing Minecraft's resources from your official game (tens of thousands of files, only once). Let it finish without closing it.
+Envoyer les ressources (Switch)…	Send the resources (Switch)…
+Pour la Switch, depuis son écran Échanger avec le PC (pas pendant une partie) : les ressources du jeu, préparées sur ce PC depuis ton Minecraft 26.3 (environ 750 Mo). Elles remplacent les anciennes une fois toutes reçues.	For the Switch, from its Exchange with the PC screen (not during a game): the game's resources, prepared on this PC from your Minecraft 26.3 (about 750 MB). They replace the old ones once all received.
+Envoi des ressources du jeu à la Switch	Sending the game's resources to the Switch
+Ouvrir les fichiers de la Switch	Open the Switch's files
+Dans l'Explorateur de fichiers, comme avec un câble USB : sur la Switch, ouvre « Échanger avec le PC » (ou « Ouvrir le dossier du monde » en jeu), puis entre ici son adresse et son code.	In File Explorer, as with a USB cable: on the Switch, open "Exchange with the PC" (or "Open World Folder" in game), then enter its address and code here.

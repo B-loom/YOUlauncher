@@ -250,3 +250,69 @@ les changer casserait la compatibilité réseau et n'apporterait rien au joueur.
   (`mapped_key_event`, `mouse_mapping`). Branché dans `window_handler.rs` (les doigts vont aux
   commandes pendant qu'un monde est joué, sinon ils font la souris), `game.rs` (le dessin, après
   le HUD) et `pointer_capture.rs` (`internal_grab` : pas de pointeur à capturer sur Android).
+
+## YOUlauncher 1.0.4, Switch 1.0.3, Android 1.0.0 (18/12/2026)
+
+- Fullbright n'est plus retenu sur le serveur d'un autre joueur : `game/interface/options.rs`
+  (`fullbright_held` rend toujours faux ; son test `fullbright_is_never_held`).
+- Le logo affiché à côté du nom des joueurs YOUlauncher est un bloc d'herbe et une fusée :
+  `horizon-cosmetics/src/mark.rs` (`MARK`). Les marques s'affichent aussi sur la Switch et
+  Android, qui compilent sans `horizon-extras` : `game/interface/cosmetics/mod.rs` (`enabled`).
+- Les crédits (`Screen::Win`) se ferment avec B ou + à la manette (`pad_menu.rs`,
+  `pad_menu_button`), avec le bouton ✕ tactile sur Android (`touch_controls.rs`,
+  `touch_close_shown`) et d'un toucher sur l'écran de titre de la Switch et d'Android
+  (`startup_menu.rs`).
+- Les messages courts du launcher (`android.rs` `NOTICE`, `notice`, `take_notice`, affichés par
+  `narrator.rs`) existent aussi sur la Switch.
+- Le monde ouvert en LAN laisse entrer les joueurs hors ligne quand le réglage YOUlauncher
+  « LAN hors ligne » est activé (par défaut) : `youlauncher_page.rs` (`LAN_OFFLINE`,
+  `lan_offline`), `game/world/integrated.rs` (pas de vérification en ligne).
+- La création de monde a un onglet YOUlauncher (Homes, `/spec`) : `title/create_world.rs`
+  (`TABS`, `spec`). Un monde créé sans `/spec` a un fichier `youlauncher_no_spec`
+  (`world_loading.rs`), lu par `commands/spec.rs` (`OFF_FILE`).
+- Textes ajoutés dans `assets/horizon/lang/en_us.json` et `fr_fr.json` (`youlauncher.*`).
+- Un message du launcher pour le PC (« Ouvrir le dossier du monde » sur la Switch) :
+  `title.rs` (`Alert::FromPc`).
+- Sur la Switch, `game/runtime/region_cell.rs` (`put`) prouve `Game: Send` avant la fermeture du
+  fil, sinon la limite de récursion du compilateur est atteinte (E0275).
+- `control.rs` : pas de vérification des droits du dossier du socket de contrôle sur la Switch
+  (`check_socket_dir`), où la carte SD n'a pas de propriétaire.
+- La version du serveur est 26.3 par défaut au lieu d'Auto : `net.rs` (`CHOSEN`),
+  `youlauncher_page.rs` (`is_default`).
+- LAN : sur Windows, l'annonce et l'écoute passent par toutes les cartes réseau :
+  `lan/discovery.rs` (`card_addresses`, avec `if-addrs` dans `horizon-client-lib/Cargo.toml`).
+- Les succès, astuces et messages du coin haut droit s'affichent sous le compteur d'images :
+  `perf_overlay.rs` (`toasts_top`), `toasts.rs`, `advancements/mod.rs`, `tutorial.rs`.
+- Le logo YOUlauncher à côté de son propre pseudo, même hors ligne : `scoreboard/mod.rs`
+  (`OWN_MARK`), `cosmetics/mod.rs` (`name_decoration`).
+- La clé enregistrée de la version du serveur change (`youlauncherServerVersion2`) : l'ancienne,
+  qui gardait Auto, est ignorée (`youlauncher_page.rs`).
+- LAN : l'annonce passe aussi en diffusion sur chaque réseau (`lan/discovery.rs`,
+  `card_broadcasts`).
+- Le logo à côté des joueurs YOUlauncher dans un monde en LAN : l'hôte leur envoie la liste
+  (`lan/marks.rs`, `lan/hub.rs` `send_youlauncher_marks`, `net.rs`, `cosmetics/mod.rs`).
+- Les menus de Horizon sur la Switch et Android (`menu_look.rs`, les jetons de `horizon-game`).
+- La manette parcourt le menu de l'écran titre pendant le chargement : `startup_menu.rs`
+  (`menu_pad`), `loading_screen.rs`.
+- Sur la Switch, la console à distance garde le démarrage normal (`resource_load.rs`,
+  `synchronous_startup`).
+- Le message « Ouvrir le dossier du monde » affiche l'état de l'échange et le garde ouvert :
+  `title/draw.rs` (`FOLDER_STATUS`).
+- LAN : sur Windows, chaque carte envoie son annonce par elle-même (`IP_MULTICAST_IF`, avec
+  `socket2` dans `horizon-client-lib/Cargo.toml`) ; l'écoute continue sans le groupe multicast.
+- La liste des joueurs YOUlauncher en LAN est gardée par l'hôte et limitée à 256 joueurs
+  (`lan/marks.rs`, `lan/hub.rs`).
+- À la manette, gauche et droite règlent les curseurs des options : `settings_shell.rs`.
+- Android : un toucher ouvre le clavier sur le champ qui vient de prendre le focus (`ime.rs`).
+- Sur un serveur d'une version plus ancienne, le jeu garde ses propres biomes vanilla :
+  `lan/data.rs` (`client_biomes`), `game/network/remote/level_state.rs`.
+- Le logo devant un pseudo est le logo de YOUlauncher en 16×16 (demi-pixels de texte) :
+  `horizon-cosmetics/src/mark.rs`, `names.rs`, `horizon-hooks/src/players.rs`. L'hôte d'un monde en
+  LAN retrouve l'UUID de ses invités par leur entité : `player_hooks.rs`.
+- Le jeu Windows, compilé sans `horizon-extras`, montre aussi ce logo : `cosmetics/mod.rs` (`enabled`).
+- Easter egg « badapple » sur le menu principal (Windows) : `startup_menu.rs`, et le menu principal
+  du jeu une fois chargé : `clipboard.rs` (`title_edit`).
+- Sur un serveur qui ne déplace jamais le centre de son cache de chunks (Pika), le jeu construit les
+  chunks autour du joueur tant qu'il est dans la portée de ce cache : `world_update.rs`
+  (`view_center`). L'état à distance dit ce qui bloque la construction : `streaming.rs`
+  (`mesh_gate`), `control.rs` (`mesh_view`).

@@ -270,6 +270,10 @@ pub fn start(paths: &Paths, session: Option<super::session::Session>, options: V
         // "Open Pack Folder" in the game: the PC sends its packs there (transfer.rs).
         let _ = horizon_client::desktop::FOLDER_HANDLER.set(super::transfer::game_folder);
         let _ = horizon_client::desktop::FOLDER_STATUS.set(super::transfer::game_status);
+        // "Open World Folder" (and the backups'): the same exchange, the world then goes to the
+        // PC from YOUlauncher > Comptes > Nintendo Switch (transfer.rs `open_on_pc`).
+        let _ = super::transfer::GAME_DIR.set(paths.game_dir.clone());
+        let _ = horizon_client::desktop::OPEN_PATH.set(super::transfer::open_on_pc);
     });
     // A world loads for minutes without a button pressed: no auto-sleep meanwhile, nor while
     // the PC tests the game (test-console.ps1).
@@ -282,6 +286,8 @@ pub fn start(paths: &Paths, session: Option<super::session::Session>, options: V
     let game = horizon_guest_stack::builder()
         .name("main".into())
         .spawn(move || {
+            // The PC's menu look (flat settings rows), as horizon_game::main gives it there.
+            horizon_client::menu_look::give();
             let startup = horizon_client::entry::prepare_command(&command);
             if let Err(error) = mod_api::__private::initialize() {
                 log!("game: mod instrumentation unavailable: {error}");

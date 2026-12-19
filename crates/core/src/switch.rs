@@ -11,7 +11,7 @@
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -25,6 +25,23 @@ const KEY: &str = "switch-session";
 pub const PORT: u16 = 28773;
 /// How long a kept session is sent: Minecraft's tokens last 24 hours.
 const LIFETIME: u64 = 23 * 3600;
+
+/// The device Comptes > Console et téléphone talks to: the Switch, or YOUlauncher for Android.
+static ANDROID: AtomicBool = AtomicBool::new(false);
+
+/// Chooses the device the next requests are for (`device` in each: the other one refuses them).
+pub fn target(android: bool) {
+    ANDROID.store(android, Ordering::Relaxed);
+}
+
+/// "La Switch" or "Le téléphone", for the errors.
+fn who() -> &'static str {
+    if ANDROID.load(Ordering::Relaxed) { "Le téléphone" } else { "La Switch" }
+}
+
+fn device() -> &'static str {
+    if ANDROID.load(Ordering::Relaxed) { "android" } else { "switch" }
+}
 
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
@@ -49,6 +66,26 @@ pub fn keep(session: &Value) -> Result<()> {
     let mut value = session.clone();
     value["saved_at"] = json!(now());
     secrets::set(KEY, &value.to_string())
+}
+
+/// Keeps the session of the Microsoft account signed in to YOUlauncher (the active one, else the
+/// first), renewed if needed, as the bridge does for the official launcher's. Nothing without one.
+pub async fn keep_account(core: &Core) {
+    use crate::accounts::{AccountKind, Accounts};
+    let accounts = Accounts::load(core);
+    let microsoft = |a: &&crate::accounts::Account| a.kind == AccountKind::Microsoft;
+    let Some(account) = accounts.active().filter(microsoft).or_else(|| accounts.list.iter().find(microsoft)).cloned() else {
+        return;
+    };
+    match crate::accounts::session(core, &account).await {
+        Ok(s) => {
+            let value = json!({ "name": s.name, "uuid": s.uuid, "access_token": s.access_token, "user_type": "msa" });
+            if let Err(e) = keep(&value) {
+                eprintln!("YOUlauncher: session pour la console : {e:#}");
+            }
+        },
+        Err(e) => eprintln!("YOUlauncher: session pour la console : {e:#}"),
+    }
 }
 
 /// The kept session, expired or not.
@@ -126,24 +163,24 @@ pub fn send(core: &Core, address: &str, code: &str, skin: Option<Vec<u8>>) -> Re
         .next()
         .with_context(|| format!("Adresse de la Switch invalide : {address}"))?;
     let mut stream = TcpStream::connect_timeout(&target, Duration::from_secs(5))
-        .context("La Switch n'attend pas la session : sur la Switch, ouvre Comptes > « Recevoir la session du PC » (ou « Mettre à jour la session »), sur le même Wi-Fi, et entre le code affiché. Pour les packs et les mondes, ce sont les boutons d'en dessous.")?;
+        .with_context(|| if ANDROID.load(Ordering::Relaxed) { "Le téléphone n'attend pas la session : dans YOUlauncher sur le téléphone, ouvre Comptes > « Recevoir la session du PC », sur le même Wi-Fi, et entre le code affiché.".to_owned() } else { "La Switch n'attend pas la session : sur la Switch, ouvre Comptes > « Recevoir la session du PC » (ou « Mettre à jour la session »), sur le même Wi-Fi, et entre le code affiché. Pour les packs et les mondes, ce sont les boutons d'en dessous.".to_owned() })?;
     stream.set_read_timeout(Some(Duration::from_secs(10)))?;
     let minecraft = proof.as_ref().map(|(versions, profile)| json!({ "versions": versions, "profile": profile }));
     let skin = skin.map(|png| {
         use base64::Engine;
         base64::engine::general_purpose::STANDARD.encode(png)
     });
-    let message = json!({ "code": code, "minecraft": minecraft, "session": session.as_ref().map(|s| &s.value), "skin": skin });
+    let message = json!({ "code": code, "device": device(), "minecraft": minecraft, "session": session.as_ref().map(|s| &s.value), "skin": skin });
     stream.write_all(format!("{message}\n").as_bytes())?;
     let mut reply = String::new();
-    BufReader::new(&stream).read_line(&mut reply).context("La Switch n'a pas répondu")?;
+    BufReader::new(&stream).read_line(&mut reply).with_context(|| format!("{} n'a pas répondu", who()))?;
     match reply.trim() {
         "ok" => Ok(Sent::Session(session.map(|s| s.name).unwrap_or_default())),
         "ok minecraft" => {
             let (versions, profile) = proof.unwrap_or_default();
             Ok(Sent::Minecraft { versions, profile })
         },
-        other => bail!("La Switch a refusé : {}", other.trim_start_matches("erreur : ")),
+        other => bail!("{} a refusé : {}", who(), other.trim_start_matches("erreur : ")),
     }
 }
 
@@ -217,6 +254,7 @@ fn exchange(address: &str, code: &str, mut request: Value, payload: Option<(&Pat
         bail!("Le code de la Switch a 4 chiffres.");
     }
     request["code"] = json!(code);
+    request["device"] = json!(device());
     // The fresher session goes along: the Switch keeps it in place of an older one of the same
     // account (never adds one it was signed out of).
     if let Ok(Some(session)) = kept() {
@@ -230,7 +268,7 @@ fn exchange(address: &str, code: &str, mut request: Value, payload: Option<(&Pat
         .next()
         .with_context(|| format!("Adresse de la Switch invalide : {address}"))?;
     let mut stream = TcpStream::connect_timeout(&target, Duration::from_secs(5))
-        .context("La Switch ne répond pas : ouvre « Échanger avec le PC » dans Captures et mondes, sur le même Wi-Fi.")?;
+        .with_context(|| if ANDROID.load(Ordering::Relaxed) { "Le téléphone ne répond pas : dans YOUlauncher sur le téléphone, ouvre « Échanger avec le PC », sur le même Wi-Fi." } else { "La Switch ne répond pas : ouvre « Échanger avec le PC » dans Captures et mondes, sur le même Wi-Fi." })?;
     // A world zips on the Switch before it comes: its SD card is slow.
     stream.set_read_timeout(Some(Duration::from_secs(600)))?;
     stream.write_all(format!("{request}\n").as_bytes())?;
@@ -245,10 +283,10 @@ fn exchange(address: &str, code: &str, mut request: Value, payload: Option<(&Pat
     stream.flush()?;
     let mut reader = BufReader::new(stream);
     let mut line = String::new();
-    reader.read_line(&mut line).context("La Switch n'a pas répondu")?;
+    reader.read_line(&mut line).with_context(|| format!("{} n'a pas répondu", who()))?;
     let line = line.trim().to_owned();
     if let Some(error) = line.strip_prefix("erreur : ") {
-        bail!("La Switch a refusé : {error}");
+        bail!("{} a refusé : {error}", who());
     }
     Ok((reader, line))
 }
@@ -321,6 +359,46 @@ pub fn fetch_world(core: &Core, address: &str, code: &str, folder: &str, dest: &
     })();
     std::fs::remove_file(&zip).ok();
     result
+}
+
+/// Everything of a game folder on the PC (its `saves/` worlds and `resourcepacks/` packs) to the
+/// Switch or the phone, one after the other. `step` says which, for the progress bar.
+/// Returns how many worlds and packs went.
+pub fn send_all(core: &Core, address: &str, code: &str, game: &Path, step: &dyn Fn(String), progress: &Progress) -> Result<(usize, usize)> {
+    let listed = |dir: &str, keep: &dyn Fn(&Path) -> bool| -> Vec<PathBuf> {
+        let mut found: Vec<PathBuf> = std::fs::read_dir(game.join(dir)).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| keep(p)).collect();
+        found.sort();
+        found
+    };
+    let worlds = listed("saves", &|p| p.join("level.dat").is_file());
+    let packs = listed("resourcepacks", &|p| p.is_file() && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip")));
+    if worlds.is_empty() && packs.is_empty() {
+        bail!("Rien à envoyer : ce dossier n'a ni saves/ avec des mondes, ni resourcepacks/ avec des packs (.zip).");
+    }
+    let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    for (n, world) in worlds.iter().enumerate() {
+        step(format!("Monde {}/{} : {}", n + 1, worlds.len(), name(world)));
+        send_world(core, address, code, world, progress)?;
+    }
+    for (n, pack) in packs.iter().enumerate() {
+        step(format!("Pack {}/{} : {}", n + 1, packs.len(), name(pack)));
+        send_pack(address, code, pack, progress)?;
+    }
+    Ok((worlds.len(), packs.len()))
+}
+
+/// Every world of the Switch or the phone into `dest`, one after the other (`fetch_world`).
+/// Returns how many came.
+pub fn fetch_all(core: &Core, address: &str, code: &str, dest: &Path, step: &dyn Fn(String), progress: &Progress) -> Result<usize> {
+    let worlds = switch_worlds(address, code)?;
+    if worlds.is_empty() {
+        bail!("Aucun monde à récupérer.");
+    }
+    for (n, world) in worlds.iter().enumerate() {
+        step(format!("Monde {}/{} : {}", n + 1, worlds.len(), world.folder));
+        fetch_world(core, address, code, &world.folder, dest, progress)?;
+    }
+    Ok(worlds.len())
 }
 
 // ---- The game's resources to YOUlauncher for Android (android/.../transfer.rs `resources`) ----
@@ -399,7 +477,7 @@ pub fn send_resources(address: &str, code: &str, resources: &Path, progress: &Pr
         .context("Le téléphone ne répond pas : dans YOUlauncher pour Android, ouvre Captures et mondes > Échanger avec le PC, sur le même Wi-Fi.")?;
     stream.set_read_timeout(Some(Duration::from_secs(600)))?;
     let mut out = std::io::BufWriter::with_capacity(1 << 20, &stream);
-    out.write_all(format!("{}\n", json!({ "code": code, "kind": "resources", "size": size })).as_bytes())?;
+    out.write_all(format!("{}\n", json!({ "code": code, "device": device(), "kind": "resources", "size": size })).as_bytes())?;
     progress.start(size);
     let mut sent = 0u64;
     let mut buffer = vec![0u8; 256 * 1024];

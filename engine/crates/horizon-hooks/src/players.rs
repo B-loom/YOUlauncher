@@ -128,8 +128,9 @@ impl Frame {
     }
 }
 
-/// Rectangles drawn before a name: x, y, width, height in text pixels from the name line's top
-/// left corner (a pixel left of its background), and `0xAARRGGBB`.
+/// Rectangles drawn before a name, in a 16×16 square (8 text pixels): x, y, width, height in half
+/// text pixels from the name line's top left corner (a pixel left of its background), and
+/// `0xAARRGGBB`.
 pub type Mark = &'static [(u8, u8, u8, u8, u32)];
 
 /// What a crate draws by a player's name over their head ([`crate::Hooks::name_decoration`]).

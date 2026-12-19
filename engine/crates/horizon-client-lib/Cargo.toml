@@ -16,6 +16,8 @@ horizon-game-discovery = { path = "../horizon-game-discovery" }
 path = "../horizon-client/src/client_lib.rs"
 
 [dependencies]
+# YOUlauncher: Horizon's menu look on the Switch and Android (menu_look.rs).
+horizon-theme = { path = "../horizon-theme" }
 horizon-guest-stack = { path = "../horizon-guest-stack" }
 horizon-mod-api-macros = { path = "../horizon-mod-api-macros" }
 horizon-engine-slots = { path = "../horizon-engine-slots" }
@@ -125,6 +127,11 @@ rustix = { version = "1.1.6", default-features = false, features = ["std", "time
 nix = { version = "0.31", default-features = false, features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]
+# YOUlauncher: LAN worlds announced and heard on every network card (lan/discovery.rs), not only
+# the one Windows picks for multicast (often a virtual machine's).
+if-addrs = "0.15"
+# YOUlauncher: each card's LAN announcement leaves by that card (IP_MULTICAST_IF).
+socket2 = "0.5"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
 # Use the registered URI handler without routing links through Explorer/cmd.
 open = { version = "5.4.5", features = ["shellexecute-on-windows"] }
@@ -183,7 +190,6 @@ tempfile = "3"
 mod_platform = { package = "horizon-mod-api", path = "../horizon-mod-api", features = ["testing"] }
 mod_api = { package = "horizon-mod-vocab", path = "../horizon-mod-vocab", features = ["testing"] }
 # ui_theme's unit tests draw text in the design system's fonts.
-horizon-theme = { path = "../horizon-theme" }
 # dialog_screen's unit tests switch the text direction in a language only their thread sees.
 horizon-client-core = { path = "../horizon-client-core", features = ["test-language-publication"] }
 horizon-client-render = { path = "../horizon-client-render", features = ["test-support"] }

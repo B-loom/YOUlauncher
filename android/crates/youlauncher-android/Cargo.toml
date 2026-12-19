@@ -28,6 +28,8 @@ horizon-theme = { path = "../../../engine/crates/horizon-theme" }
 png = "0.18"
 # The launcher's settings, the PC's messages (session.rs, transfer.rs) and GitHub's releases.
 serde_json = "1"
+# The Minecraft news' pictures (launcher/mcnews.rs), already in the lock through the engine.
+zune-jpeg = "0.4"
 # The proof that Minecraft is on the player's PC, tied to this phone (launcher/mod.rs `proof`).
 sha2 = "0.10"
 # Updates: GitHub's releases over HTTPS (src/update.rs), as the engine's own downloads.

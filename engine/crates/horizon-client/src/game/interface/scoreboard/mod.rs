@@ -1230,7 +1230,14 @@ impl Game<'_> {
             self.serving.is_none(),
             "a server thread calls no client hook"
         );
-        let marked = horizon_hooks::engine::player_mark;
+        // YOUlauncher: the logo by the player's own name too, offline and on any server, where
+        // the cosmetics service (which only knows its signed-in players) answers nothing.
+        const OWN_MARK: horizon_hooks::players::Mark = &horizon_cosmetics::mark::MARK;
+        let own = self.own_uuid();
+        let marked = move |id: u128| {
+            horizon_hooks::engine::player_mark(id)
+                .or_else(|| (id == own && own != 0).then_some(OWN_MARK))
+        };
 
         let inputs = TabInputs {
             players: &players,

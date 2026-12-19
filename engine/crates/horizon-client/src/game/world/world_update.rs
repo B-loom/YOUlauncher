@@ -275,7 +275,7 @@ impl Game<'_> {
             self.streaming.center = self
                 .remote
                 .as_ref()
-                .map_or(own, |r| view_center(own, r.chunk_center));
+                .map_or(own, |r| view_center(own, r.chunk_center, r.view_distance));
         }
         horizon_client::spans::time("tick_pregen", || self.tick_pregen());
         // A headless game has nothing to draw sections with: like a server's, they aren't
@@ -734,12 +734,22 @@ impl Game<'_> {
 /// their chunk cache well away from them (a mod's view centre, horizon-rust/horizon#19219), where
 /// the chunks it sends are. Within two chunks it is the player's: the cache centre lags a move
 /// across a chunk border by a tick, and vanilla's view area follows the camera there anyway.
-pub(in crate::game) fn view_center(own: (i32, i32), cache: (i32, i32)) -> (i32, i32) {
+/// YOUlauncher: it stays the player's too while their chunk is within the cache's storage range
+/// (`ClientChunkCache.Storage`: the server's view distance, at least two, plus three, round
+/// its centre), where the server still sends the chunks round them: a server that never moves
+/// the centre as the player walks (PikaNetwork, view distance 64) left the player's own columns
+/// out of view and unmeshed at a small render distance (the Switch's 5).
+pub(in crate::game) fn view_center(
+    own: (i32, i32),
+    cache: (i32, i32),
+    view_distance: i32,
+) -> (i32, i32) {
     // A server may send any `i32` centre: measured in `i64`, which no pair of them overflows.
     let away = (i64::from(cache.0) - i64::from(own.0))
         .abs()
         .max((i64::from(cache.1) - i64::from(own.1)).abs());
-    if away > 2 { cache } else { own }
+    let storage = i64::from(view_distance.max(2)) + 3;
+    if away > 2 && away > storage { cache } else { own }
 }
 
 #[cfg(test)]
@@ -780,18 +790,22 @@ mod view_center_tests {
 
     #[test]
     fn follows_the_cache_centre_only_when_it_moved_away() {
-        assert_eq!(view_center((0, 0), (0, 0)), (0, 0));
+        assert_eq!(view_center((0, 0), (0, 0), 10), (0, 0));
         // A border crossing the server has not answered yet.
-        assert_eq!(view_center((5, 5), (4, 5)), (5, 5));
-        assert_eq!(view_center((5, 5), (7, 3)), (5, 5));
-        // A mod's view centre far from the player.
-        assert_eq!(view_center((5, 5), (8, 5)), (8, 5));
-        assert_eq!(view_center((0, 0), (-40, 120)), (-40, 120));
+        assert_eq!(view_center((5, 5), (4, 5), 2), (5, 5));
+        assert_eq!(view_center((5, 5), (7, 3), 2), (5, 5));
+        // A mod's view centre far from the player, past the cache's storage range.
+        assert_eq!(view_center((5, 5), (11, 5), 2), (11, 5));
+        assert_eq!(view_center((0, 0), (-40, 120), 10), (-40, 120));
         // Any centre a server sends, however far, measures without overflowing.
-        assert_eq!(view_center((0, 0), (i32::MIN, 0)), (i32::MIN, 0));
+        assert_eq!(view_center((0, 0), (i32::MIN, 0), 10), (i32::MIN, 0));
         assert_eq!(
-            view_center((-1, 0), (i32::MAX, i32::MIN)),
+            view_center((-1, 0), (i32::MAX, i32::MIN), 10),
             (i32::MAX, i32::MIN)
         );
+        // A centre the server never moves, its storage range still round the player
+        // (PikaNetwork, view distance 64): the player's own, as vanilla's camera.
+        assert_eq!(view_center((-108, -3), (-98, -13), 64), (-108, -3));
+        assert_eq!(view_center((-108, -3), (-98, -13), 5), (-98, -13));
     }
 }

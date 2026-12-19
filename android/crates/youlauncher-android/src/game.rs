@@ -120,6 +120,8 @@ pub fn run(paths: &Paths, session: Option<crate::session::Session>, options: Vec
         let _ = horizon_client::android::KEYBOARD_HEIGHT.set(crate::system::keyboard_height);
     });
 
+    // The PC's menu look (flat settings rows), as horizon_game::main gives it there.
+    horizon_client::menu_look::give();
     let startup = horizon_client::entry::prepare_command(&command);
     if let Err(error) = mod_api::__private::initialize() {
         log!("game: mod instrumentation unavailable: {error}");

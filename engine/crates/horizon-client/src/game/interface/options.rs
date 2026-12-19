@@ -939,8 +939,13 @@ impl Game<'_> {
 /// dark: a connection without this window's integrated server, as a multiplayer server
 /// or a LAN guest has. Single player, a LAN host and Replay Studio keep it.
 /// `connection`: none, or whether it plays on this window's integrated server.
+///
+/// YOUlauncher: never held. Its players asked for fullbright on servers too (the Switch, which
+/// plays mostly on servers, lost the row there): it only changes what this client draws, the
+/// server is told nothing.
 fn fullbright_held(connection: Option<bool>, studio: bool) -> bool {
-    connection == Some(false) && !studio
+    let _ = (connection, studio);
+    false
 }
 
 /// The named device can be a connected pad that has not driven the game yet.
@@ -1140,14 +1145,12 @@ mod fullbright_tests {
     use super::fullbright_held;
 
     #[test]
-    fn fullbright_is_held_only_on_another_servers_world() {
-        // The title screen, with no connection.
+    fn fullbright_is_never_held() {
+        // YOUlauncher: the title screen, single player, a LAN host, a multiplayer server or
+        // another player's LAN world, and Replay Studio all keep it.
         assert!(!fullbright_held(None, false));
-        // Single player and a LAN host play their own save; so does a splitscreen seat in P1's.
         assert!(!fullbright_held(Some(true), false));
-        // A multiplayer server, or another player's world opened to LAN.
-        assert!(fullbright_held(Some(false), false));
-        // Replay Studio plays a recording, not a server.
+        assert!(!fullbright_held(Some(false), false));
         assert!(!fullbright_held(Some(false), true));
     }
 }

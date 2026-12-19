@@ -1053,5 +1053,14 @@
   "youlauncher.settings.server_version": "Version des serveurs",
   "youlauncher.settings.server_version.auto": "Auto",
   "youlauncher.settings.server_version.tooltip": "La version de Minecraft avec laquelle le jeu rejoint les serveurs, traduite par le moteur (comme ViaFabricPlus). Auto : celle que chaque serveur annonce. Choisis la version du serveur si Auto ne passe pas (un proxy qui envoie vers un serveur plus ancien).",
-  "youlauncher.settings.server_version.note": "Pour les serveurs seulement ; le solo reste en 26.3. Maj+clic : version précédente."
+  "youlauncher.settings.server_version.note": "Pour les serveurs seulement ; le solo reste en 26.3. Maj+clic : version précédente.",
+  "youlauncher.settings.lan_offline": "LAN : comptes hors ligne",
+  "youlauncher.settings.lan_offline.tooltip": "Un monde que tu ouvres en LAN accepte aussi les joueurs avec un compte hors ligne, même si tu joues avec ton compte Microsoft. Aucune connexion n'est alors vérifiée : n'importe qui sur ton réseau peut entrer sous n'importe quel pseudo, même le tien.",
+  "youlauncher.settings.lan_offline.note": "S'applique la prochaine fois que tu ouvres un monde.",
+  "youlauncher.create_world.tab": "YOUlauncher",
+  "youlauncher.create_world.button": "YOUlauncher...",
+  "youlauncher.spec.option": "/spec",
+  "youlauncher.spec.option.info": "YOUlauncher : le propriétaire du monde passe en spectateur et revient avec /spec, même sans les cheats.",
+  "youlauncher.spec.off": "/spec est désactivé dans ce monde",
+  "youlauncher.world_folder.title": "Monde et PC"
 }

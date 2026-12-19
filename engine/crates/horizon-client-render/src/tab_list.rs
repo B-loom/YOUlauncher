@@ -378,7 +378,7 @@ enum Insertion {
 }
 
 /// A mark drawn after a player's head in the tab list: filled rectangles `(x, y, width, height,
-/// ARGB)` in an 8x8 box. Once any listed player has one, every row gets the column, so the names
+/// ARGB)` in a 16x16 box (half text pixels). Once any listed player has one, every row gets the column, so the names
 /// stay aligned.
 pub type NameMark = &'static [(u8, u8, u8, u8, u32)];
 

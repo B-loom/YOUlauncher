@@ -2967,6 +2967,7 @@ impl Game<'_> {
 
     /// The `AdvancementToast` or `RecipeToast` at `index` in its slot at `y`.
     fn draw_toast(&self, batch: &mut HudBatch, index: usize, y: f32, multiplier: f64) {
+        let y = y + horizon_client::perf_overlay::toasts_top();
         let t = &self.adv.toasts[index];
         let x = batch.width - 160.0 * t.slide.portion;
         let fully_for = t.slide.fully_for;

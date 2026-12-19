@@ -3,6 +3,59 @@
 Chaque build de test a son numéro ici ; le launcher montre la section de la build installée.
 Ce fichier n'est jamais publié tel quel : une version publique a ses nouveautés dans NOUVEAUTES.md.
 
+## Build 15 — 19/12/2026
+
+- **Logo YOUlauncher** : le vrai logo (en petit) à côté du pseudo, au lieu du bloc d'herbe.
+- **Logo chez l'hôte d'un monde en LAN** : il s'affiche aussi à côté des joueurs qui le rejoignent.
+- **Zones vides sur certains serveurs** (Pika…) avec une petite distance d'affichage : les chunks
+  autour de toi sont construits même si le serveur ne déplace jamais son centre.
+
+## Build 14 — 19/12/2026
+
+- **Zones vides sur les serveurs 1.21.8 (Pika…)** : le jeu garde ses propres biomes au lieu de
+  ceux du serveur, écrits dans l'ancien format et mal lus (eau et sol affichés comme du ciel).
+- **Actualités Minecraft** : l'accueil les affiche dès qu'elles arrivent, sans toucher l'écran.
+- **Clavier** : toucher un autre champ (l'adresse du serveur sous son nom) ouvre le clavier.
+- **Mondes en LAN du PC et de la Switch** : le téléphone écoute leurs annonces (verrou multicast du
+  Wi-Fi pris pendant que YOUlauncher est ouvert).
+- **Logo YOUlauncher en LAN** : l'hôte d'un monde l'affiche aussi à côté des joueurs qui le
+  rejoignent.
+- **Options graphiques** : à la manette, gauche et droite règlent directement les curseurs.
+
+## Build 13 — 19/12/2026
+
+- **Actualités Minecraft** : nouvel essai toutes les 15 s si le réseau n'est pas encore prêt (une
+  seule erreur au lancement les faisait disparaître).
+- **Menus du jeu au style du PC** (Options en rangées, cases à cocher), plus les boutons de
+  Minecraft.
+- **Version du serveur : 26.3** par défaut, même si Auto était enregistré.
+- **Logo YOUlauncher** à côté des autres joueurs YOUlauncher dans un monde en LAN.
+- **Monde en LAN du PC** : l'annonce passe aussi en diffusion, pour qu'il s'affiche.
+- **Nouveautés de la version 1.0.0** : la liste complète.
+
+## Build 12 — 18/12/2026
+
+- **Plein écran** : plus de barre de navigation (glisser depuis le bord pour la revoir) ni de bande
+  noire autour de la caméra.
+- **Le clavier ne cache plus** le champ où tu écris : l'écran remonte au-dessus.
+- **Succès et astuces sous le compteur d'images**, plus derrière.
+- **Version du serveur : 26.3** par défaut ; **ton logo** à côté de ton pseudo, même hors ligne.
+- **LAN** avec le PC dans les deux sens.
+- Le PC refuse d'envoyer au téléphone ce qui est fait pour la Switch, et l'inverse.
+
+## Build 11 — 18/12/2026
+
+- **Crédits** : le bouton ✕ les ferme.
+- **Actualités Minecraft** sur l'accueil (les notes de version de Mojang, avec leurs images).
+- **Plusieurs pseudos hors ligne** dans Comptes : ajouter, choisir, retirer.
+- **Tutoriel** après l'assistant (5 pages), à revoir dans Paramètres.
+- **Sur le PC**, les textes renvoient à Comptes > Console et téléphone > **Android** (un vrai choix
+  maintenant), avec **Tout envoyer** et **Tout récupérer**.
+- **Monde en LAN** ouvert aux joueurs hors ligne ; onglet **YOUlauncher** à la création du monde ;
+  logo YOUlauncher à côté du nom des joueurs YOUlauncher.
+- **Mise à jour obligatoire** : si une version plus récente est marquée obligatoire, Jouer attend
+  qu'elle soit installée.
+
 ## Build 10 — 17/12/2026
 
 - **Tes mondes s'ouvrent à nouveau** (« Échec de l'accès au monde » depuis la build 8) : avant d'ouvrir un monde, le jeu pose un verrou sur son fichier `session.lock`, et le stockage partagé du téléphone, où se trouve maintenant le dossier YOUlauncher, ne connaît pas les verrous. Le monde s'ouvre maintenant sans verrou là-bas : de toute façon, une seule partie tourne à la fois sur le téléphone.

@@ -12,6 +12,7 @@
 //! Accueil), L and R change pages, + plays, − quits. The touch screen works as the PC's mouse.
 
 mod library;
+mod mcnews;
 mod pages;
 
 use std::path::{Path, PathBuf};
@@ -122,6 +123,8 @@ struct Saved {
     setup_done: bool,
     /// Play with the offline profile though a Microsoft session is kept (Comptes).
     offline: bool,
+    /// The tutorial (pages.rs `tutorial_window`) has been gone through.
+    tutorial_done: bool,
 }
 
 /// The proof that the PC showed Minecraft for `profile`, tied to this console (its serial number):
@@ -176,6 +179,7 @@ impl Saved {
                 .map(str::to_owned),
             setup_done: value["first_start_done"].as_bool().unwrap_or(false),
             offline: value["play_offline"].as_bool().unwrap_or(false),
+            tutorial_done: value["tutorial_done"].as_bool().unwrap_or(false),
         })
     }
 
@@ -190,6 +194,7 @@ impl Saved {
             "minecraft_proof": self.minecraft.as_deref().map(proof),
             "first_start_done": self.setup_done,
             "play_offline": self.offline,
+            "tutorial_done": self.tutorial_done,
         });
         if let Err(e) = std::fs::write(saved_path(), value.to_string()) {
             log!("launcher: {}: {e}", saved_path().display());
@@ -271,6 +276,14 @@ struct Launcher {
     message: Option<(String, bool)>,
     news: Vec<library::Line>,
     news_open: bool,
+    /// The Minecraft news (mcnews.rs): fetching, then its cards.
+    mc_feed: mcnews::Feed,
+    mc_news: Vec<NewsCard>,
+    /// The tutorial window's page (pages.rs `tutorial_window`), while it is open.
+    pub tutorial: Option<usize>,
+    /// Started in applet mode (the Homebrew Menu opened from the Album): too little memory for
+    /// the game, so the launcher only says how to start it in full (pages.rs `applet_window`).
+    applet: bool,
     /// The first start's setup (pages.rs `setup_window`), as the PC's: its step.
     setup: Option<usize>,
     /// The news window's scroll this frame (up and down).
@@ -301,6 +314,8 @@ struct Launcher {
     pub updater: super::update::Updater,
     /// A newer build was already told in a toast.
     update_told: bool,
+    /// Jouer was pressed while a required update waits (frame tells it, with the time).
+    play_refused: bool,
     /// Waiting for the PC's packs and worlds (transfer.rs), while its window is open.
     pub exchange: Option<super::transfer::Exchange>,
     /// What the exchange did, newest last.
@@ -345,6 +360,7 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
         minecraft: None,
         setup_done: false,
         offline: false,
+        tutorial_done: false,
     });
     if first {
         // Build 42's 60 images/s, over the settings of earlier builds.
@@ -394,8 +410,13 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
     let ctx = egui::Context::default();
     fonts(&ctx);
     theme::apply(&ctx, saved.light);
-    ctx.style_mut(|style| style.spacing.scroll.bar_width = 6.0);
+    touch_friendly(&ctx);
     let logo = load_logo(&ctx);
+    let tutorial_done = saved.tutorial_done;
+    // In applet mode (the Homebrew Menu from the Album) only its explanation shows, and the memory
+    // is short: no worlds, captures, servers, news or update check, whose pictures and threads
+    // used it all up (an allocation refused, then the Homebrew Menu crashed).
+    let applet = !super::full_memory();
     let mut launcher = Launcher {
         page: Page::Home,
         page_since: 0.0,
@@ -406,13 +427,18 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
         receiver: None,
         message: None,
         news: library::changelog(NEWS),
-        news_open: news && !setup,
+        news_open: news && !setup && tutorial_done && !applet,
+        mc_feed: if applet { mcnews::Feed::default() } else { mcnews::Feed::start("YOUlauncher-Switch") },
+        mc_news: Vec::new(),
+        // The tutorial: once, after the setup (setup_end), else now for who never saw it.
+        tutorial: (!setup && !tutorial_done && !applet).then_some(0),
+        applet,
         setup: setup.then_some(0),
         news_scroll: 0.0,
         confirm: None,
         viewer: None,
         toasts: Vec::new(),
-        library: library::Library::new(game_dir),
+        library: if applet { library::Library::empty(game_dir) } else { library::Library::new(game_dir) },
         worlds_tab: pages::WorldsTab::Worlds,
         outcome: None,
         logo,
@@ -424,10 +450,13 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
         face: None,
         updater: super::update::Updater::new(),
         update_told: false,
+        play_refused: false,
         exchange: None,
         exchange_log: Vec::new(),
     };
-    launcher.updater.check();
+    if !applet {
+        launcher.updater.check();
+    }
     launcher.face = std::fs::read(skin_path()).ok().and_then(|png| face_texture(&ctx, &png));
 
     unsafe {
@@ -445,10 +474,26 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
     let mut mouse_down = false;
     let mut keys_before = [0u64; 4];
     let mut repeat: Option<(u64, Instant)> = None;
+    // Frames shown since JOUER: the loading screen is on screen (its fade done) before the
+    // launcher stops drawing for the game.
+    let mut starting_frames = 0u32;
     super::remote::launcher_shown(true);
     let outcome = loop {
         if !unsafe { nx::appletMainLoop() } {
             break Outcome::Quit;
+        }
+        // The game builds its GPU device: the launcher draws no more (its last frame stays on
+        // screen) until the game takes the screen. Two OpenGL contexts submitting at once crash
+        // the console's driver (build 60: pushbuf_submit in this loop's swap).
+        if launcher.starting.is_some() && starting_frames >= STARTING_FRAMES && nx::handover::quiet_wanted() {
+            nx::handover::quieted();
+            if launcher.starting.as_ref().is_some_and(|(thread, _)| nx::handover::wanted() || thread.is_finished()) {
+                if let Some((thread, _)) = launcher.starting.take() {
+                    break Outcome::Started(thread);
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(16));
+            continue;
         }
         // The PC's test (remote.rs): `go` is the JOUER button.
         if super::remote::take_go() && launcher.starting.is_none() {
@@ -514,6 +559,9 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
             super::remote::give_frame(frame_png(&gl, width, height));
         }
         gfx.swap();
+        if launcher.starting.is_some() {
+            starting_frames = starting_frames.saturating_add(1);
+        }
         match launcher.outcome.take() {
             // The game starts on its own thread; the loading screen shows meanwhile.
             Some(Outcome::Play(session, args)) => {
@@ -546,6 +594,10 @@ pub fn run(paths: &super::game::Paths, player: &str) -> Outcome {
     nx::handover::released();
     outcome
 }
+
+/// Frames of « Le jeu se lance… » drawn before the launcher stops drawing for the game (half a
+/// second at 60 frames a second): its last frame is that screen, not the page JOUER was on.
+const STARTING_FRAMES: u32 = 30;
 
 /// The PC launcher's letters: Segoe UI there, the engine's Geist here (horizon-theme, under the SIL
 /// Open Font License), regular and semibold for theme.rs's "bold" family; egui's own fonts after
@@ -581,6 +633,20 @@ fn frame_png(gl: &egui_glow::glow::Context, width: u32, height: u32) -> Result<V
     writer.write_image_data(&flipped).map_err(|e| e.to_string())?;
     writer.finish().map_err(|e| e.to_string())?;
     Ok(png)
+}
+
+/// Bigger buttons and a finger's wobble still a tap: a touch that moves a few points, or rests
+/// a moment, was taken for a drag or a long press and pressed nothing.
+fn touch_friendly(ctx: &egui::Context) {
+    ctx.style_mut(|style| {
+        style.spacing.scroll.bar_width = 6.0;
+        style.spacing.interact_size.y = style.spacing.interact_size.y.max(34.0);
+        style.spacing.button_padding = egui::vec2(style.spacing.button_padding.x.max(12.0), style.spacing.button_padding.y.max(8.0));
+    });
+    ctx.options_mut(|o| {
+        o.input_options.max_click_dist = 24.0;
+        o.input_options.max_click_duration = 1.5;
+    });
 }
 
 fn read_input(pad: &nx::PadState, repeat: &mut Option<(u64, Instant)>) -> Input {
@@ -675,15 +741,40 @@ impl Launcher {
         if !self.update_told {
             if let super::update::State::Available { name, .. } = self.updater.state() {
                 self.update_told = true;
-                self.toast(trf("Nouvelle {} disponible : Paramètres > Mettre à jour.", &[&name]), true, now);
+                if self.updater.required() {
+                    self.toast(trf("Mise à jour obligatoire : {}. Paramètres > Mettre à jour.", &[&name]), false, now);
+                    self.go(Page::Settings, now);
+                } else {
+                    self.toast(trf("Nouvelle {} disponible : Paramètres > Mettre à jour.", &[&name]), true, now);
+                }
             }
+        }
+        if std::mem::take(&mut self.play_refused) {
+            self.toast(tr("Mise à jour obligatoire : installe-la dans Paramètres, puis relance YOUlauncher.").to_owned(), false, now);
+            self.go(Page::Settings, now);
         }
         if let Some((_, since)) = &self.starting {
             pages::loading(self, ctx, now - since);
             return;
         }
+        if self.applet {
+            pages::applet_window(self, ctx);
+            return;
+        }
         self.poll_receiver(ctx, now);
         self.library.poll(ctx);
+        if let Some(entries) = self.mc_feed.take() {
+            self.mc_news = entries
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| NewsCard {
+                    picture: e.picture.map(|p| ctx.load_texture(format!("mc-news-{i}"), p, egui::TextureOptions::LINEAR)),
+                    title: e.title,
+                    kind: e.kind,
+                    day: e.day,
+                })
+                .collect();
+        }
         self.buttons(ctx, input, now);
 
         self.rail(ctx);
@@ -716,6 +807,8 @@ impl Launcher {
             });
         if self.setup.is_some() {
             pages::setup_window(self, ctx);
+        } else if self.tutorial.is_some() {
+            pages::tutorial_window(self, ctx);
         } else if self.news_open {
             pages::news_window(self, ctx);
         }
@@ -739,6 +832,17 @@ impl Launcher {
         self.news_scroll = 0.0;
         if let Some(step) = self.setup {
             self.setup_buttons(ctx, input, step, now);
+            return;
+        }
+        // The tutorial: A next, B back, − skips it.
+        if let Some(page) = self.tutorial {
+            if input.a {
+                pages::tutorial_go(self, Some(page + 1), now);
+            } else if input.b && page > 0 {
+                pages::tutorial_go(self, Some(page - 1), now);
+            } else if input.minus {
+                pages::tutorial_go(self, None, now);
+            }
             return;
         }
         if let Some((index, _)) = &self.viewer {
@@ -820,6 +924,11 @@ impl Launcher {
     /// The game, with `args` (a world or a server), once Minecraft is verified (else the setup's
     /// Minecraft step).
     fn play(&mut self, args: Vec<String>) {
+        // A required update (release.ps1 -Obligatoire): installed and YOUlauncher restarted first.
+        if self.updater.required() {
+            self.play_refused = true;
+            return;
+        }
         if self.saved.minecraft.is_none() {
             self.setup = Some(pages::SETUP_MINECRAFT);
             return;
@@ -837,7 +946,11 @@ impl Launcher {
         self.receiver = None;
         let packs = self.game_dir.join("resourcepacks");
         let saves = self.game_dir.join("saves");
-        match super::transfer::Exchange::start(packs, saves) {
+        // The game's resources may come too (the game is not running here).
+        let resources = self.game_dir.parent().map(|root| root.join("resources"));
+        // The PC's file explorer sees the worlds' folder alone.
+        let share = saves.clone();
+        match super::transfer::Exchange::start(packs, saves, resources, share) {
             Ok(exchange) => {
                 self.exchange_log.clear();
                 self.exchange = Some(exchange);
@@ -908,9 +1021,20 @@ impl Launcher {
     }
 
     /// The setup is over (finished or put off): it does not open by itself again.
+    /// The tutorial is over (finished or skipped): it opens again only from Paramètres.
+    pub fn tutorial_end(&mut self) {
+        self.tutorial = None;
+        self.saved.tutorial_done = true;
+        self.saved.save();
+        self.focus_main = true;
+    }
+
     fn setup_end(&mut self) {
         self.setup = None;
         self.saved.setup_done = true;
+        if !self.saved.tutorial_done {
+            self.tutorial = Some(0);
+        }
         self.saved.save();
         if self.receiver.as_ref().is_some_and(|r| r.wanted == Wanted::Minecraft) {
             self.receiver = None;
@@ -924,7 +1048,7 @@ impl Launcher {
             self.saved.light = light;
             self.saved.save();
             theme::apply(ctx, light);
-            ctx.style_mut(|style| style.spacing.scroll.bar_width = 6.0);
+            touch_friendly(ctx);
         }
     }
 
@@ -1198,4 +1322,12 @@ impl Launcher {
 fn load_logo(ctx: &egui::Context) -> egui::TextureHandle {
     let image = library::decode_png(LOGO, 256).unwrap_or_else(|| egui::ColorImage::new([1, 1], Color32::TRANSPARENT));
     ctx.load_texture("logo", image, library::SMOOTH)
+}
+
+/// A Minecraft news card on the home (pages.rs `minecraft_news`), its picture a texture.
+pub struct NewsCard {
+    pub title: String,
+    pub kind: String,
+    pub day: String,
+    pub picture: Option<egui::TextureHandle>,
 }

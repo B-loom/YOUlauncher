@@ -2,12 +2,12 @@
 
 # YOUlauncher
 
-**A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust — on PC and on Nintendo Switch.**
+**A Minecraft launcher written in Rust, with its own Minecraft engine written in Rust — on PC, on Nintendo Switch and on Android.**
 
-![Version](https://img.shields.io/badge/Windows-1.0.3-8b5cf6?logo=windows)
-![Switch](https://img.shields.io/badge/Switch-1.0.2-e60012?logo=nintendoswitch)
+![Version](https://img.shields.io/badge/Windows-1.0.4-8b5cf6?logo=windows)
+![Switch](https://img.shields.io/badge/Switch-1.0.3-e60012?logo=nintendoswitch)
 ![Rust](https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust)
-![Android](https://img.shields.io/badge/Android-coming%20soon-3ddc84?logo=android)
+![Android](https://img.shields.io/badge/Android-1.0.0-3ddc84?logo=android)
 
 🌌 **Website / Site : [b-loom.github.io/YOUlauncher](https://b-loom.github.io/YOUlauncher/)**
 
@@ -22,17 +22,19 @@
 ## 🇬🇧 English
 
 YOUlauncher plays **Minecraft 26.3 rewritten in Rust** (the Horizon engine): the game runs natively,
-**without the Java virtual machine**, on **Windows** and on a **Nintendo Switch** (homebrew).
+**without the Java virtual machine**, on **Windows**, on a **Nintendo Switch** (homebrew) and on
+**Android**.
 Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no Python.
 
 > [!IMPORTANT]
 > **You must own Minecraft: Java Edition.** YOUlauncher ships **no Mojang file** (textures, sounds,
 > game data): the Rust engine builds them from **your own copy** of the game. Without the game
-> bought on your Microsoft account, you cannot play the Rust version, neither on PC nor on Switch.
+> bought on your Microsoft account, you cannot play the Rust version, on PC, Switch or Android.
 
-> **YOUlauncher 1.0.3 (Windows) and YOUlauncher 1.0.2 for Nintendo Switch** — the launcher is
-> redesigned, and Minecraft Java now runs on the Switch, with its own launcher, servers, worlds and
-> resource packs shared with the PC.
+> **YOUlauncher 1.0.4 (Windows), YOUlauncher 1.0.3 for Nintendo Switch and YOUlauncher 1.0.0 for
+> Android** — YOUlauncher arrives on Android, LAN worlds work between the PC, the Switch and the
+> phone, the YOUlauncher logo shows by players' names, and the empty areas on servers like Pika are
+> fixed. **Every update is required.**
 
 ### A word from Bloom
 
@@ -44,17 +46,17 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 ### Progress
 
-**🖥️ Windows (PC)** — ✅ available: YOUlauncher 1.0.3
+**🖥️ Windows (PC)** — ✅ available: YOUlauncher 1.0.4
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows: 100 %">
 
-**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.2 for Switch (homebrew, Atmosphère)
+**🎮 Nintendo Switch** — ✅ available: YOUlauncher 1.0.3 for Switch (homebrew, Atmosphère)
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch: 100 %">
 
-**📱 Android** — 🔜 not started yet, coming soon
+**📱 Android** — ✅ available: YOUlauncher 1.0.0 for Android (Android 8 or later, 64-bit)
 
-<img src="assets/readme/progress-android.svg" width="460" alt="Android: 0 %">
+<img src="assets/readme/progress-android-2026-12-19.svg" width="460" alt="Android: 100 %">
 
 **🐧 Linux** — ❔ planned, still to be confirmed
 
@@ -71,7 +73,7 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 </tr>
 <tr>
 <td width="50%"><img src="assets/screenshots/pc-3-title.webp" alt="Title screen of the Rust 26.3 engine on PC"></td>
-<td width="50%"><img src="assets/screenshots/pc-4-world.webp" alt="A world in the Rust 26.3 engine on PC, 107 fps"></td>
+<td width="50%"><img src="assets/screenshots/pc-4-lan-logos.webp" alt="A LAN world on PC with players from the Switch and Android, the YOUlauncher logo by their names"></td>
 </tr>
 </table>
 
@@ -80,11 +82,24 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 <table>
 <tr>
 <td width="50%"><img src="assets/screenshots/switch-1-title.webp" alt="Title screen on the Switch"></td>
-<td width="50%"><img src="assets/screenshots/switch-2-world.webp" alt="A LAN world on the Switch, with a PC player"></td>
+<td width="50%"><img src="assets/screenshots/switch-2-lan-logos.webp" alt="The same LAN world on the Switch, with the PC and Android players"></td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/screenshots/switch-3-hypixel.webp" alt="Hypixel on the Switch"></td>
 <td width="50%"><img src="assets/screenshots/switch-4-launcher.png" alt="The YOUlauncher launcher on the Switch"></td>
+</tr>
+</table>
+
+**📱 Android**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/android-1-launcher.webp" alt="The YOUlauncher launcher on Android"></td>
+<td width="50%"><img src="assets/screenshots/android-2-title.webp" alt="Title screen on Android, with the touch buttons"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/android-3-lan-logos.webp" alt="The same LAN world on Android, with the PC and Switch players"></td>
+<td width="50%"><img src="assets/screenshots/android-4-pika.webp" alt="PikaNetwork on Android"></td>
 </tr>
 </table>
 
@@ -96,24 +111,26 @@ Native interface (egui), asynchronous core (Tokio): no Electron, no web page, no
 
 | Version | Released | Minecraft supported | Download | Status |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.3** | 15/12/2026 | Rust engine **26.3** (new Horizon) · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 💜 **Latest** |
-| **YOUlauncher 1.0.2** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 🟡 Update recommended (can wait) |
+| **YOUlauncher 1.0.4** | 19/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge · the Switch and Android from the PC | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.3** | 15/12/2026 | Rust engine **26.3** (new Horizon) · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 🔴 Update required |
+| **YOUlauncher 1.0.2** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · official versions with Fabric, Quilt, Forge, NeoForge | 🟢 Available | 🔴 Update required |
 | **YOUlauncher 1.0.1** | 04/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 | 🟢 Available | 🔴 Update required |
 | **YOUlauncher 1.0.0** | 30/11/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 · Vanilla, Fabric, Quilt | ⚪ Not available | 🔴 Update required |
 | **YOUlauncher 0.1.0 → 0.9.0** | 21/11 → 30/11/2026 | Rust engine **26.3** (development versions) | ⚪ Not available | 🔴 Update required |
 
-💜 latest version · 🟡 still works, update when you want · 🔴 no longer supported: update now.
-YOUlauncher offers the update itself at its next start.
+💜 latest version · 🔴 no longer supported: update now. **Every update is required**: from 1.0.4
+on, YOUlauncher asks you to install a new version before you play.
 
 ### Download and install
 
 1. Open the **[Releases](../../releases/latest)** page.
-2. Take **`YOUlauncher-setup-1.0.3.exe`** (installer) or **`YOUlauncher-portable-1.0.3.zip`**
+2. Take **`YOUlauncher-setup-1.0.4.exe`** (installer) or **`YOUlauncher-portable-1.0.4.zip`**
    (portable: everything stays in its folder, a USB stick works too).
 3. Windows 10 or 11, 64-bit.
 
 **Already have YOUlauncher?** When a new version is out, **YOUlauncher shows a window at startup**
-to download and install it in one click. Please install it: older versions are no longer fixed.
+to download and install it in one click. **Every update is required**: install it before you play,
+older versions are no longer fixed.
 
 ### Before playing the Rust 26.3 engine
 
@@ -158,8 +175,11 @@ turn it on in the list. Servers with their own pack (evolucraft…) load it by t
   cheats, **Twitch chat in game**, **zoom**, **windowed fullscreen**.
 - **Light or dark theme**, verified downloads, automatic Java, independent instances, servers,
   worlds, screenshots, backups.
-- **The Switch** from the PC (Accounts › Nintendo Switch): send your session, resource packs and
-  worlds to the console, and get your Switch worlds back.
+- **The Switch and Android** from the PC (Accounts › Console and phone): send your session, the
+  game's resources, resource packs and worlds, and get their worlds back (**Send everything…**,
+  **Get everything…**).
+- **LAN worlds** between the PC, the Switch and Android, in both directions, offline players
+  included, with the **YOUlauncher logo** by the names of YOUlauncher players.
 - **Language**: follows Windows (French or English), or chosen in Settings.
 
 ---
@@ -178,17 +198,19 @@ YOUlauncher for Switch is a **homebrew**: it needs a Switch that runs **custom f
 
 | Version | Released | Minecraft supported | Download | Status |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.2 for Switch** | 15/12/2026 | Rust engine **26.3** (new Horizon) · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 💜 **Latest** |
-| **YOUlauncher 1.0.1 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 🟡 Update recommended (can wait) |
+| **YOUlauncher 1.0.3 for Switch** | 19/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) · LAN with the PC and Android | 🟢 Available | 💜 **Latest** |
+| **YOUlauncher 1.0.2 for Switch** | 15/12/2026 | Rust engine **26.3** (new Horizon) · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 🔴 Update required |
+| **YOUlauncher 1.0.1 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | 🟢 Available | 🔴 Update required |
 | **YOUlauncher 1.0.0 for Switch** | 13/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) | ⚪ Not available (replaced by 1.0.1) | 🔴 Update required |
 
-On the Switch: **Settings › Check for an update** installs the latest version.
+On the Switch: **Settings › Check for an update** installs the latest version. **Every update is
+required**: from 1.0.3 on, the Switch asks you to install a new version before you play.
 
 ### What you need
 
 - A Switch with **Atmosphère** and the **Homebrew Menu** (hbmenu). Tested on **firmware 23.0.1**
   with **Atmosphère 1.12.3**.
-- **Minecraft: Java Edition** on your account, and a **Windows PC** with YOUlauncher 1.0.3: the
+- **Minecraft: Java Edition** on your account, and a **Windows PC** with YOUlauncher 1.0.4: the
   game's resources are prepared on the PC, from your copy.
 - The Switch and the PC on the **same Wi-Fi** (for the account, the packs and the worlds).
 
@@ -199,20 +221,23 @@ On the Switch: **Settings › Check for an update** installs the latest version.
 2. Copy **the content** of that folder to the SD card, in `sdmc:/switch/YOUlauncher/resources/`
    (it must contain `horizon-resources.json`). Copy **everything**, `horizon-data.bin` included:
    with it, the game loads in about 30 s; without it, the first start reads every file one by one
-   and stays several minutes on a black screen (do not turn the console off).
-3. Download **`YOUlauncher-Horizon-1.0.2.nro`** from the **[Releases](../../releases/latest)** page,
+   and stays several minutes on a black screen (do not turn the console off). Or, without taking
+   the SD card out: on the Switch, **Screenshots and worlds › Exchange with the PC**; on the PC,
+   **Accounts › Console and phone › Nintendo Switch › Send the resources (Switch)…**.
+3. Download **`YOUlauncher-Horizon-1.0.3.nro`** from the **[Releases](../../releases/latest)** page,
    rename it **`YOUlauncher-Horizon.nro`** and put it in `sdmc:/switch/YOUlauncher/`.
 4. Start the Homebrew Menu **by holding R while launching a game** (application mode, the game needs
    all its memory: not from the Album), then open **YOUlauncher**.
 5. At its first start, the Switch checks that Minecraft Java Edition is on your PC: on the PC, open
-   **Accounts › Nintendo Switch**, type the address and the code the Switch shows, then **Send to
-   the Switch**.
+   **Accounts › Console and phone › Nintendo Switch**, type the address and the code the Switch
+   shows, then **Send to the Switch**.
 
 ### Add your account
 
 - **Microsoft account**: on the PC, launch « YOUlauncher Rust 26.3 » once from the official
   launcher (YOUlauncher keeps the session, about 24 h). On the Switch, open **Accounts › Receive the
-  session from the PC**; on the PC, **Accounts › Nintendo Switch**, type the address and the code,
+  session from the PC**; on the PC, **Accounts › Console and phone › Nintendo Switch**, type the
+  address and the code,
   **Send to the Switch**.
 - **Offline**: choose it in the Switch's **Accounts** page (single player, LAN, servers that accept
   offline players). You can switch between both without signing out.
@@ -220,8 +245,9 @@ On the Switch: **Settings › Check for an update** installs the latest version.
 ### Resource packs and worlds
 
 On the Switch, open **Screenshots and worlds › Exchange with the PC** (or, in the game, **Open Pack
-Folder**): it shows an address and a code. On the PC, in **Accounts › Nintendo Switch**, type them,
-then **Send packs…**, **Send a world…** or **Get a world…**. A % is shown on both sides. In the
+Folder**): it shows an address and a code. On the PC, in **Accounts › Console and phone › Nintendo
+Switch**, type them, then **Send packs…**, **Send a world…**, **Get a world…**, **Send everything…**
+or **Get everything…**. A % is shown on both sides. In the
 game, open **Options › Resource Packs** again to turn the pack on.
 
 ### Mods
@@ -252,7 +278,8 @@ The touch screen works as a mouse; a USB keyboard and mouse work too.
 
 The Switch looks for new versions itself: **Settings › Check for an update**. It downloads the new
 `.nro` from this page and starts it next time. A new version is also announced on the launcher's
-home page. Please install it: older versions are no longer fixed.
+home page. **Every update is required**: install it before you play, older versions are no longer
+fixed.
 
 ### Known issues
 
@@ -261,21 +288,96 @@ home page. Please install it: older versions are no longer fixed.
   resources, the first start can take several minutes.
 - **Controllers not detected right away?** Sometimes the Joy-Con or the controller are not
   recognised as soon as the game starts: **wait a moment**, they are detected after a short while.
-- On some **1.21.8 servers** (Hypixel, Pika), picking up items, clicking NPCs and some chunks
-  loading can still fail.
+- On some **1.21.8 servers** (Hypixel, Pika), picking up items and clicking NPCs can still fail.
 - Tested on **firmware 23.0.1** with **Atmosphère 1.12.3**.
-
-These issues will most likely be fixed, together with Horizon's newest versions, in the same
-update as the Android version.
 - The game's resources are prepared on a PC (the Switch cannot run Mojang's Java tools).
 - No mods on the Switch yet.
+
+---
+
+## 📱 Android
+
+YOUlauncher for Android is an app (`.apk`) that runs the same Rust 26.3 engine as on PC, with its
+own launcher and touch buttons. It is not on the Play Store: you install it from this page.
+
+### Versions
+
+| Version | Released | Minecraft supported | Download | Status |
+|:--|:--|:--|:--|:--|
+| **YOUlauncher 1.0.0 for Android** | 19/12/2026 | Rust engine **26.3** · servers 1.20.2 → 26.3 and 1.8.9 (Hypixel, Pika…) · LAN with the PC and the Switch | 🟢 Available | 💜 **Latest** |
+
+### What you need
+
+- A phone or tablet with **Android 8 or later, 64-bit** (arm64). A recent phone with 6 GB of
+  memory or more plays best.
+- **Minecraft: Java Edition** on your account, and a **Windows PC** with YOUlauncher 1.0.4: the
+  game's resources are prepared on the PC, from your copy (about 750 MB).
+- The phone and the PC on the **same Wi-Fi** (for the resources, the account, the packs and the
+  worlds).
+
+### Install
+
+1. Download **`YOUlauncher-Android-1.0.0.apk`** from the **[Releases](../../releases/latest)** page,
+   on the phone.
+2. Open it. Android asks to allow installing apps from your browser (or your file app): allow it,
+   then **Install**. If Play Protect warns about an unknown app, choose **Install anyway**.
+3. Open **YOUlauncher**. Its first start guides you: theme, image quality, then the check that
+   Minecraft Java Edition is on your PC, and the game's resources.
+
+### Put the game's resources on the phone
+
+First, on the PC, play the **Rust 26.3** instance once (see *Before playing* above): YOUlauncher
+prepares the resources in `%APPDATA%\YOUlauncher\horizon\resources\<version>\`. Then, either:
+
+- **Over Wi-Fi, with YOUlauncher on the PC** (the easiest): the phone shows an address and a code.
+  On the PC, open **Accounts › Console and phone › Android › Send the resources (Android)…**, type
+  them, and wait for 100 %.
+- **With a cable or an SD card**: copy **the content** of that PC folder (it must contain
+  `horizon-resources.json`) to the phone, in
+  `Android/data/io.github.b_loom.youlauncher/files/resources/`, then restart YOUlauncher.
+
+### Add your account
+
+- **Microsoft account**: on the PC, launch « YOUlauncher Rust 26.3 » once from the official
+  launcher. On the phone, open **Accounts › Receive the session from the PC**; on the PC,
+  **Accounts › Console and phone › Android**, type the address and the code, then **Send to the phone**.
+- **Offline**: add one or more names in the phone's **Accounts** page (single player, LAN, servers
+  that accept offline players).
+
+### Resource packs and worlds
+
+On the phone, open **Screenshots and worlds › Exchange with the PC**: it shows an address and a
+code. On the PC, in **Accounts › Console and phone › Android**, type them, then send or get packs
+and worlds (**Send everything…**, **Get everything…** too). With **All files access** allowed, your
+worlds and packs are also in the phone's `YOUlauncher` folder.
+
+### Controls
+
+- **Left joystick**: move (pushed all the way, you sprint). **Slide on the right**: look.
+- **Short tap**: use or place. **Long press**: break.
+- **Buttons**: Jump, Break, Place, Tab (player list), the down arrow to sneak (held, or tapped twice
+  to stay sneaking), F5 to change the view.
+- **Mouse** button: in menus, the inventory, chests and the chat, your finger becomes a touchpad.
+- **Button editor** (pencil, top left): move, rename, resize or remove the buttons.
+
+### Updates
+
+YOUlauncher looks for a new version on this page by itself and tells you; you install the new
+`.apk` over the old one, your worlds stay. **Every update is required**: the app asks you to install
+it before you play.
+
+### Known issues
+
+- The first start of a world can take a little while: wait, the game is loading.
+- On some **1.21.8 servers** (Hypixel, Pika), picking up items and clicking NPCs can still fail.
+- No mods on Android yet.
 
 ---
 
 ## 🐞 Found a bug?
 
 Please tell us on GitHub: **[open an issue](../../issues/new)**, with what you did, what happened,
-your version (Windows 1.0.3 / Switch 1.0.2) and a screenshot if you can. **Never post** your
+your version (Windows 1.0.4 / Switch 1.0.3 / Android 1.0.0) and a screenshot if you can. **Never post** your
 password, your tokens or your console's keys.
 
 > [!CAUTION]
@@ -295,6 +397,8 @@ YOUlauncher stands on the work of these projects. Thank you to their authors.
 | [OverkillLabs3/horizon-nx2](https://github.com/OverkillLabs3/horizon-nx2) | Faster resizing of animated sprites | LGPL-3.0 |
 | [devkitPro](https://devkitpro.org) — devkitA64, libnx, switch-mesa, switch-tools | Building the Switch homebrew, the Switch system library, OpenGL ES | ISC / MIT / GPL tools |
 | [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs), [cpal](https://github.com/RustAudio/cpal) and every crate in `Cargo.lock` | Interface, async core, network, rendering, sound | MIT / Apache-2.0 |
+| [Android NDK and SDK](https://developer.android.com) (Google) | Building the Android app | Apache-2.0 |
+| [android-activity](https://github.com/rust-mobile/android-activity), [jni](https://github.com/jni-rs/jni-rs) | The Android app's entry point and its calls to Android | MIT / Apache-2.0 |
 | [Modrinth](https://modrinth.com) | Mods and modpacks API | — |
 | [Claude](https://claude.ai) (Anthropic) | Helped write and test the code of this project | — |
 
@@ -306,6 +410,7 @@ YOUlauncher is not affiliated with or endorsed by these projects.
 - Rust engine: `packaging\build-engine.ps1` (about 1 hour the first time).
 - Portable version and installer: `packaging\make-portable.ps1`, `packaging\release.ps1`.
 - Switch homebrew: `switch\build.ps1` (devkitPro and Rust nightly, see [switch/README.md](switch/README.md)).
+- Android app: `android\build.ps1` then `android\package.ps1` (Android NDK and SDK).
 
 ### Licence
 
@@ -313,9 +418,11 @@ YOUlauncher is not affiliated with or endorsed by these projects.
 - `engine/` (the engine, derived from Horizon): LGPL-3.0-or-later, see `engine/LICENSE`.
 - `switch/` (the Switch homebrew): it contains GPL-3.0 code (Lciarallo/horizon-nx), so the `.nro`
   is distributed under GPL-3.0, with its sources in this repository.
+- `android/` (the Android app, built with the engine): LGPL-3.0-or-later.
 
 Minecraft is a trademark of Mojang AB and Microsoft. Nintendo Switch is a trademark of Nintendo.
-YOUlauncher is not affiliated with or endorsed by Mojang, Microsoft or Nintendo, and ships no game
+Android is a trademark of Google LLC.
+YOUlauncher is not affiliated with or endorsed by Mojang, Microsoft, Nintendo or Google, and ships no game
 file: they come from your own copy.
 
 ---
@@ -325,19 +432,20 @@ file: they come from your own copy.
 ## 🇫🇷 Français
 
 YOUlauncher fait jouer à **Minecraft 26.3 réécrit en Rust** (le moteur Horizon) : le jeu tourne
-nativement, **sans la machine virtuelle Java**, sur **Windows** et sur une **Nintendo Switch**
-(homebrew). Interface native (egui), cœur asynchrone (Tokio) : pas d'Electron, pas de page web, pas
+nativement, **sans la machine virtuelle Java**, sur **Windows**, sur une **Nintendo Switch**
+(homebrew) et sur **Android**. Interface native (egui), cœur asynchrone (Tokio) : pas d'Electron, pas de page web, pas
 de Python.
 
 > [!IMPORTANT]
 > **Il faut posséder Minecraft: Java Edition.** YOUlauncher ne contient **aucun fichier de Mojang**
 > (textures, sons, données du jeu) : le moteur Rust les fabrique à partir de **ta propre copie** du
-> jeu. Sans le jeu acheté sur ton compte Microsoft, il est impossible de jouer à la version Rust, ni
-> sur PC ni sur Switch.
+> jeu. Sans le jeu acheté sur ton compte Microsoft, il est impossible de jouer à la version Rust, que
+> ce soit sur PC, sur Switch ou sur Android.
 
-> **YOUlauncher 1.0.3 (Windows) et YOUlauncher 1.0.2 pour Nintendo Switch** — le launcher est
-> refait, et Minecraft Java tourne maintenant sur la Switch, avec son propre launcher, les serveurs,
-> les mondes et les packs de ressources partagés avec le PC.
+> **YOUlauncher 1.0.4 (Windows), YOUlauncher 1.0.3 pour Nintendo Switch et YOUlauncher 1.0.0 pour
+> Android** — YOUlauncher arrive sur Android, les mondes en LAN marchent entre le PC, la Switch et le
+> téléphone, le logo YOUlauncher s'affiche à côté des pseudos, et les zones vides sur les serveurs
+> comme Pika sont corrigées. **Toutes les mises à jour sont obligatoires.**
 
 ### Le mot de Bloom
 
@@ -349,17 +457,17 @@ de Python.
 
 ### Avancement
 
-**🖥️ Windows (PC)** — ✅ disponible : YOUlauncher 1.0.3
+**🖥️ Windows (PC)** — ✅ disponible : YOUlauncher 1.0.4
 
 <img src="assets/readme/progress-windows.svg" width="460" alt="Windows : 100 %">
 
-**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.2 pour Switch (homebrew, Atmosphère)
+**🎮 Nintendo Switch** — ✅ disponible : YOUlauncher 1.0.3 pour Switch (homebrew, Atmosphère)
 
 <img src="assets/readme/progress-switch-2026-12-13.svg" width="460" alt="Nintendo Switch : 100 %">
 
-**📱 Android** — 🔜 pas encore commencé, bientôt
+**📱 Android** — ✅ disponible : YOUlauncher 1.0.0 pour Android (Android 8 ou plus, 64 bits)
 
-<img src="assets/readme/progress-android.svg" width="460" alt="Android : 0 %">
+<img src="assets/readme/progress-android-2026-12-19.svg" width="460" alt="Android : 100 %">
 
 **🐧 Linux** — ❔ prévu, reste à confirmer
 
@@ -376,7 +484,7 @@ de Python.
 </tr>
 <tr>
 <td width="50%"><img src="assets/screenshots/pc-3-title.webp" alt="Écran titre du moteur Rust 26.3 sur PC"></td>
-<td width="50%"><img src="assets/screenshots/pc-4-world.webp" alt="Un monde dans le moteur Rust 26.3 sur PC, 107 images/s"></td>
+<td width="50%"><img src="assets/screenshots/pc-4-lan-logos.webp" alt="Un monde en LAN sur PC avec des joueurs de la Switch et d'Android, le logo YOUlauncher à côté de leur pseudo"></td>
 </tr>
 </table>
 
@@ -385,11 +493,24 @@ de Python.
 <table>
 <tr>
 <td width="50%"><img src="assets/screenshots/switch-1-title.webp" alt="Écran titre sur la Switch"></td>
-<td width="50%"><img src="assets/screenshots/switch-2-world.webp" alt="Un monde en LAN sur la Switch, avec un joueur du PC"></td>
+<td width="50%"><img src="assets/screenshots/switch-2-lan-logos.webp" alt="Le même monde en LAN sur la Switch, avec les joueurs du PC et d'Android"></td>
 </tr>
 <tr>
 <td width="50%"><img src="assets/screenshots/switch-3-hypixel.webp" alt="Hypixel sur la Switch"></td>
 <td width="50%"><img src="assets/screenshots/switch-4-launcher.png" alt="Le launcher YOUlauncher sur la Switch"></td>
+</tr>
+</table>
+
+**📱 Android**
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshots/android-1-launcher.webp" alt="Le launcher YOUlauncher sur Android"></td>
+<td width="50%"><img src="assets/screenshots/android-2-title.webp" alt="L'écran titre sur Android, avec les boutons tactiles"></td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/screenshots/android-3-lan-logos.webp" alt="Le même monde en LAN sur Android, avec les joueurs du PC et de la Switch"></td>
+<td width="50%"><img src="assets/screenshots/android-4-pika.webp" alt="PikaNetwork sur Android"></td>
 </tr>
 </table>
 
@@ -401,25 +522,27 @@ de Python.
 
 | Version | Sortie | Minecraft supporté | Téléchargement | Statut |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.3** | 15/12/2026 | Moteur Rust **26.3** (nouvel Horizon) · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 💜 **Dernière** |
-| **YOUlauncher 1.0.2** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 🟡 Mise à jour conseillée (peut attendre) |
+| **YOUlauncher 1.0.4** | 19/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge · la Switch et Android depuis le PC | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.3** | 15/12/2026 | Moteur Rust **26.3** (nouvel Horizon) · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 🔴 Mise à jour obligatoire |
+| **YOUlauncher 1.0.2** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · versions officielles avec Fabric, Quilt, Forge, NeoForge | 🟢 Disponible | 🔴 Mise à jour obligatoire |
 | **YOUlauncher 1.0.1** | 04/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 | 🟢 Disponible | 🔴 Mise à jour obligatoire |
 | **YOUlauncher 1.0.0** | 30/11/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 · Vanilla, Fabric, Quilt | ⚪ Non disponible | 🔴 Mise à jour obligatoire |
 | **YOUlauncher 0.1.0 → 0.9.0** | 21/11 → 30/11/2026 | Moteur Rust **26.3** (versions de développement) | ⚪ Non disponible | 🔴 Mise à jour obligatoire |
 
-💜 dernière version · 🟡 marche encore, mets à jour quand tu veux · 🔴 plus supportée : mets à jour
-maintenant. YOUlauncher propose lui-même la mise à jour à son prochain démarrage.
+💜 dernière version · 🔴 plus supportée : mets à jour maintenant. **Toutes les mises à jour sont
+obligatoires** : à partir de la 1.0.4, YOUlauncher demande d'installer une nouvelle version avant de
+jouer.
 
 ### Télécharger et installer
 
 1. Ouvre la page **[Releases](../../releases/latest)**.
-2. Prends **`YOUlauncher-setup-1.0.3.exe`** (installateur) ou **`YOUlauncher-portable-1.0.3.zip`**
+2. Prends **`YOUlauncher-setup-1.0.4.exe`** (installateur) ou **`YOUlauncher-portable-1.0.4.zip`**
    (portable : tout reste dans son dossier, ça marche aussi sur une clé USB).
 3. Windows 10 ou 11, 64 bits.
 
 **Tu as déjà YOUlauncher ?** Quand une nouvelle version sort, **YOUlauncher affiche une fenêtre au
-démarrage** pour la télécharger et l'installer en un clic. Installe-la : les anciennes versions ne
-sont plus corrigées.
+démarrage** pour la télécharger et l'installer en un clic. **Toutes les mises à jour sont
+obligatoires** : installe-la avant de jouer, les anciennes versions ne sont plus corrigées.
 
 ### Avant de jouer au moteur Rust 26.3
 
@@ -466,8 +589,11 @@ chargent tout seuls.
   **chat Twitch dans le jeu**, **zoom**, **plein écran fenêtré**.
 - **Thème clair ou sombre**, téléchargements vérifiés, Java automatique, instances indépendantes,
   serveurs, mondes, captures, sauvegardes.
-- **La Switch** depuis le PC (Comptes › Nintendo Switch) : envoie ta session, tes packs de
-  ressources et tes mondes à la console, et récupère les mondes de ta Switch.
+- **La Switch et Android** depuis le PC (Comptes › Console et téléphone) : envoie ta session, les
+  ressources du jeu, tes packs de ressources et tes mondes, et récupère leurs mondes (**Tout
+  envoyer…**, **Tout récupérer…**).
+- **Mondes en LAN** entre le PC, la Switch et Android, dans les deux sens, joueurs hors ligne
+  compris, avec le **logo YOUlauncher** à côté du pseudo des joueurs YOUlauncher.
 - **Langue** : suit celle de Windows (français ou anglais), ou se choisit dans Paramètres.
 
 ---
@@ -486,17 +612,20 @@ YOUlauncher pour Switch est un **homebrew** : il faut une Switch avec un **firmw
 
 | Version | Sortie | Minecraft supporté | Téléchargement | Statut |
 |:--|:--|:--|:--|:--|
-| **YOUlauncher 1.0.2 pour Switch** | 15/12/2026 | Moteur Rust **26.3** (nouvel Horizon) · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 💜 **Dernière** |
-| **YOUlauncher 1.0.1 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 🟡 Mise à jour conseillée (peut attendre) |
+| **YOUlauncher 1.0.3 pour Switch** | 19/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) · LAN avec le PC et Android | 🟢 Disponible | 💜 **Dernière** |
+| **YOUlauncher 1.0.2 pour Switch** | 15/12/2026 | Moteur Rust **26.3** (nouvel Horizon) · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 🔴 Mise à jour obligatoire |
+| **YOUlauncher 1.0.1 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | 🟢 Disponible | 🔴 Mise à jour obligatoire |
 | **YOUlauncher 1.0.0 pour Switch** | 13/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) | ⚪ Non disponible (remplacée par la 1.0.1) | 🔴 Mise à jour obligatoire |
 
-Sur la Switch : **Paramètres › Chercher une mise à jour** installe la dernière version.
+Sur la Switch : **Paramètres › Chercher une mise à jour** installe la dernière version. **Toutes les
+mises à jour sont obligatoires** : à partir de la 1.0.3, la Switch demande d'installer une nouvelle
+version avant de jouer.
 
 ### Ce qu'il faut
 
 - Une Switch avec **Atmosphère** et le **Homebrew Menu** (hbmenu). Testé sur le **firmware 23.0.1**
   avec **Atmosphère 1.12.3**.
-- **Minecraft: Java Edition** sur ton compte, et un **PC Windows** avec YOUlauncher 1.0.3 : les
+- **Minecraft: Java Edition** sur ton compte, et un **PC Windows** avec YOUlauncher 1.0.4 : les
   ressources du jeu sont préparées sur le PC, à partir de ta copie.
 - La Switch et le PC sur le **même Wi-Fi** (pour le compte, les packs et les mondes).
 
@@ -507,20 +636,24 @@ Sur la Switch : **Paramètres › Chercher une mise à jour** installe la derni�
 2. Copie **le contenu** de ce dossier sur la carte SD, dans `sdmc:/switch/YOUlauncher/resources/`
    (il doit contenir `horizon-resources.json`). Copie **tout**, `horizon-data.bin` compris :
    avec lui, le jeu se charge en 30 s environ ; sans lui, le premier lancement relit chaque fichier
-   un par un et reste plusieurs minutes sur un écran noir (n'éteins pas la console).
-3. Télécharge **`YOUlauncher-Horizon-1.0.2.nro`** sur la page **[Releases](../../releases/latest)**,
+   un par un et reste plusieurs minutes sur un écran noir (n'éteins pas la console). Ou, sans
+   sortir la carte SD : sur la Switch, **Captures et mondes › Échanger avec le PC** ; sur le PC,
+   **Comptes › Console et téléphone › Nintendo Switch › Envoyer les ressources (Switch)…**.
+3. Télécharge **`YOUlauncher-Horizon-1.0.3.nro`** sur la page **[Releases](../../releases/latest)**,
    renomme-le **`YOUlauncher-Horizon.nro`** et mets-le dans `sdmc:/switch/YOUlauncher/`.
 4. Lance le Homebrew Menu **en maintenant R au lancement d'un jeu** (mode application : le jeu a
    besoin de toute sa mémoire ; pas depuis l'Album), puis ouvre **YOUlauncher**.
 5. À son premier démarrage, la Switch vérifie que Minecraft Java Edition est sur ton PC : sur le
-   PC, ouvre **Comptes › Nintendo Switch**, entre l'adresse et le code affichés par la Switch, puis
+   PC, ouvre **Comptes › Console et téléphone › Nintendo Switch**, entre l'adresse et le code
+   affichés par la Switch, puis
    **Envoyer à la Switch**.
 
 ### Ajouter ton compte
 
 - **Compte Microsoft** : sur le PC, lance une fois « YOUlauncher Rust 26.3 » depuis le launcher
   officiel (YOUlauncher garde la session, environ 24 h). Sur la Switch, ouvre **Comptes › Recevoir la
-  session du PC** ; sur le PC, **Comptes › Nintendo Switch**, entre l'adresse et le code, puis
+  session du PC** ; sur le PC, **Comptes › Console et téléphone › Nintendo Switch**, entre l'adresse
+  et le code, puis
   **Envoyer à la Switch**.
 - **Hors ligne** : choisis-le dans la page **Comptes** de la Switch (solo, LAN, serveurs qui acceptent
   les joueurs hors ligne). Tu passes de l'un à l'autre sans te déconnecter.
@@ -528,8 +661,9 @@ Sur la Switch : **Paramètres › Chercher une mise à jour** installe la derni�
 ### Packs de ressources et mondes
 
 Sur la Switch, ouvre **Captures et mondes › Échanger avec le PC** (ou, dans le jeu, **Ouvrir le
-dossier des packs**) : une adresse et un code s'affichent. Sur le PC, dans **Comptes › Nintendo
-Switch**, entre-les, puis **Envoyer des packs…**, **Envoyer un monde…** ou **Récupérer un monde…**.
+dossier des packs**) : une adresse et un code s'affichent. Sur le PC, dans **Comptes › Console et
+téléphone › Nintendo Switch**, entre-les, puis **Envoyer des packs…**, **Envoyer un monde…**,
+**Récupérer un monde…**, **Tout envoyer…** ou **Tout récupérer…**.
 Un % s'affiche des deux côtés. Dans le jeu, rouvre **Options › Packs de ressources** pour activer
 le pack.
 
@@ -561,8 +695,8 @@ L'écran tactile sert de souris ; un clavier et une souris USB marchent aussi.
 
 La Switch cherche elle-même les nouvelles versions : **Paramètres › Chercher une mise à jour**. Elle
 télécharge le nouveau `.nro` depuis cette page et le lance la fois suivante. Une nouvelle version
-est aussi annoncée sur l'accueil du launcher. Installe-la : les anciennes versions ne sont plus
-corrigées.
+est aussi annoncée sur l'accueil du launcher. **Toutes les mises à jour sont obligatoires** :
+installe-la avant de jouer, les anciennes versions ne sont plus corrigées.
 
 ### Problèmes connus
 
@@ -572,22 +706,106 @@ corrigées.
 - **Les manettes ne sont pas détectées tout de suite ?** Il arrive que les Joy-Con ou la manette
   ne soient pas reconnus dès le lancement du jeu : **attends un peu**, ils sont détectés après
   un court moment.
-- Sur certains **serveurs 1.21.8** (Hypixel, Pika), ramasser des objets, cliquer sur les NPC et le
-  chargement de certains chunks peuvent encore échouer.
+- Sur certains **serveurs 1.21.8** (Hypixel, Pika), ramasser des objets et cliquer sur les NPC
+  peuvent encore échouer.
 - Testé sur le **firmware 23.0.1** avec **Atmosphère 1.12.3**.
-
-Ces problèmes seront sûrement corrigés, avec les nouvelles versions d'Horizon, dans la même mise à
-jour que la version Android.
 - Les ressources du jeu se préparent sur un PC (la Switch ne peut pas faire tourner les outils Java
   de Mojang).
 - Pas encore de mods sur la Switch.
 
 ---
 
+## 📱 Android
+
+YOUlauncher pour Android est une application (`.apk`) qui fait tourner le même moteur Rust 26.3 que
+sur PC, avec son propre launcher et des boutons tactiles. Elle n'est pas sur le Play Store : tu
+l'installes depuis cette page.
+
+### Versions
+
+| Version | Sortie | Minecraft supporté | Téléchargement | Statut |
+|:--|:--|:--|:--|:--|
+| **YOUlauncher 1.0.0 pour Android** | 19/12/2026 | Moteur Rust **26.3** · serveurs 1.20.2 → 26.3 et 1.8.9 (Hypixel, Pika…) · LAN avec le PC et la Switch | 🟢 Disponible | 💜 **Dernière** |
+
+### Ce qu'il faut
+
+- Un téléphone ou une tablette sous **Android 8 ou plus, 64 bits** (arm64). Un téléphone récent avec
+  6 Go de mémoire ou plus joue le mieux.
+- **Minecraft: Java Edition** sur ton compte, et un **PC Windows** avec YOUlauncher 1.0.4 : les
+  ressources du jeu sont préparées sur le PC, à partir de ta copie (environ 750 Mo).
+- Le téléphone et le PC sur le **même Wi-Fi** (pour les ressources, le compte, les packs et les
+  mondes).
+
+### Installer
+
+1. Télécharge **`YOUlauncher-Android-1.0.0.apk`** sur la page **[Releases](../../releases/latest)**,
+   depuis le téléphone.
+2. Ouvre-le. Android demande d'autoriser l'installation d'applications depuis ton navigateur (ou ton
+   appli de fichiers) : autorise-la, puis **Installer**. Si Play Protect prévient d'une application
+   inconnue, choisis **Installer quand même**.
+3. Ouvre **YOUlauncher**. Son premier lancement te guide : thème, qualité de l'image, puis la
+   vérification que Minecraft Java Edition est sur ton PC, et les ressources du jeu.
+
+### Mettre les ressources du jeu sur le téléphone
+
+D'abord, sur le PC, lance une fois l'instance **Rust 26.3** (voir *Avant de jouer* plus haut) :
+YOUlauncher prépare les ressources dans `%APPDATA%\YOUlauncher\horizon\resources\<version>\`.
+Ensuite, au choix :
+
+- **Par le Wi-Fi, avec YOUlauncher sur le PC** (le plus simple) : le téléphone affiche une adresse
+  et un code. Sur le PC, ouvre **Comptes › Console et téléphone › Android › Envoyer les ressources
+  (Android)…**, entre-les, et attends 100 %.
+- **Avec un câble ou une carte SD** : copie **le contenu** de ce dossier du PC (il doit contenir
+  `horizon-resources.json`) sur le téléphone, dans
+  `Android/data/io.github.b_loom.youlauncher/files/resources/`, puis relance YOUlauncher.
+
+### Ajouter ton compte
+
+- **Compte Microsoft** : sur le PC, lance une fois « YOUlauncher Rust 26.3 » depuis le launcher
+  officiel. Sur le téléphone, ouvre **Comptes › Recevoir la session du PC** ; sur le PC,
+  **Comptes › Console et téléphone › Android**, entre l'adresse et le code, puis **Envoyer au
+  téléphone**.
+- **Hors ligne** : ajoute un ou plusieurs pseudos dans la page **Comptes** du téléphone (solo, LAN,
+  serveurs qui acceptent les joueurs hors ligne).
+
+### Packs de ressources et mondes
+
+Sur le téléphone, ouvre **Captures et mondes › Échanger avec le PC** : une adresse et un code
+s'affichent. Sur le PC, dans **Comptes › Console et téléphone › Android**, entre-les, puis envoie ou
+récupère des packs et des mondes (**Tout envoyer…**, **Tout récupérer…** aussi). Avec **« Accès à
+tous les fichiers »** autorisé, tes mondes et tes packs sont aussi dans le dossier `YOUlauncher` du
+téléphone.
+
+### Contrôles
+
+- **Joystick à gauche** : se déplacer (poussé à fond, tu cours). **Glisser à droite** : regarder.
+- **Appui court** : utiliser ou poser. **Appui long** : casser.
+- **Boutons** : Sauter, Casser, Poser, Tab (liste des joueurs), la flèche du bas pour s'accroupir
+  (maintenue, ou touchée deux fois pour rester accroupi), F5 pour changer de vue.
+- Bouton **Souris** : dans les menus, l'inventaire, les coffres et le chat, ton doigt devient un
+  pavé tactile.
+- **Éditeur de boutons** (crayon en haut à gauche) : déplace, renomme, redimensionne ou supprime les
+  boutons.
+
+### Mises à jour
+
+YOUlauncher cherche lui-même une nouvelle version sur cette page et te prévient ; tu installes le
+nouveau `.apk` par-dessus l'ancien, tes mondes restent. **Toutes les mises à jour sont
+obligatoires** : l'application demande de l'installer avant de jouer.
+
+### Problèmes connus
+
+- Le premier lancement d'un monde peut prendre un moment : attends, le jeu charge.
+- Sur certains **serveurs 1.21.8** (Hypixel, Pika), ramasser des objets et cliquer sur les NPC
+  peuvent encore échouer.
+- Pas encore de mods sur Android.
+
+---
+
 ## 🐞 Un bug ?
 
 Dis-le-nous sur GitHub : **[ouvre une issue](../../issues/new)**, avec ce que tu as fait, ce qui
-s'est passé, ta version (Windows 1.0.3 / Switch 1.0.2) et une capture si tu peux. **Ne poste
+s'est passé, ta version (Windows 1.0.4 / Switch 1.0.3 / Android 1.0.0) et une capture si tu peux. **Ne poste
 jamais** ton mot de passe, tes jetons ni les clés de ta console.
 
 > [!CAUTION]
@@ -608,6 +826,8 @@ YOUlauncher repose sur le travail de ces projets. Merci à leurs auteurs.
 | [OverkillLabs3/horizon-nx2](https://github.com/OverkillLabs3/horizon-nx2) | Le redimensionnement plus rapide des sprites animés | LGPL-3.0 |
 | [devkitPro](https://devkitpro.org) — devkitA64, libnx, switch-mesa, switch-tools | La compilation du homebrew, la bibliothèque système de la Switch, OpenGL ES | ISC / MIT / outils GPL |
 | [egui / eframe](https://github.com/emilk/egui), [Tokio](https://tokio.rs), [reqwest](https://github.com/seanmonstar/reqwest), [wgpu](https://wgpu.rs), [cpal](https://github.com/RustAudio/cpal) et toutes les crates de `Cargo.lock` | Interface, cœur asynchrone, réseau, rendu, son | MIT / Apache-2.0 |
+| [Android NDK et SDK](https://developer.android.com) (Google) | La compilation de l'application Android | Apache-2.0 |
+| [android-activity](https://github.com/rust-mobile/android-activity), [jni](https://github.com/jni-rs/jni-rs) | L'entrée de l'application Android et ses appels à Android | MIT / Apache-2.0 |
 | [Modrinth](https://modrinth.com) | API des mods et modpacks | — |
 | [Claude](https://claude.ai) (Anthropic) | A aidé à écrire et tester le code de ce projet | — |
 
@@ -619,6 +839,7 @@ YOUlauncher n'est ni affilié à ces projets ni approuvé par eux.
 - Moteur Rust : `packaging\build-engine.ps1` (environ 1 h la première fois).
 - Version portable et installateur : `packaging\make-portable.ps1`, `packaging\release.ps1`.
 - Homebrew Switch : `switch\build.ps1` (devkitPro et Rust nightly, voir [switch/README.md](switch/README.md)).
+- Application Android : `android\build.ps1` puis `android\package.ps1` (Android NDK et SDK).
 
 ### Licence
 
@@ -626,7 +847,9 @@ YOUlauncher n'est ni affilié à ces projets ni approuvé par eux.
 - `engine/` (le moteur, dérivé d'Horizon) : LGPL-3.0 ou ultérieure, voir `engine/LICENSE`.
 - `switch/` (le homebrew Switch) : il contient du code GPL-3.0 (Lciarallo/horizon-nx), le `.nro` est
   donc distribué sous GPL-3.0, avec ses sources dans ce dépôt.
+- `android/` (l'application Android, compilée avec le moteur) : LGPL-3.0 ou ultérieure.
 
 Minecraft est une marque de Mojang AB et Microsoft. Nintendo Switch est une marque de Nintendo.
-YOUlauncher n'est ni affilié ni approuvé par Mojang, Microsoft ou Nintendo, et ne distribue aucun
+Android est une marque de Google LLC.
+YOUlauncher n'est ni affilié ni approuvé par Mojang, Microsoft, Nintendo ou Google, et ne distribue aucun
 fichier du jeu : ils viennent de ta propre copie.

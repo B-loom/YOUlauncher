@@ -29,6 +29,9 @@ impl Window {
         // YOUlauncher's launcher shows its loading screen: it keeps the screen until the game
         // configures its surface (`platform::switch::claim_screen`), after its shaders.
         if nx_sys::handover::held() {
+            // The game's device comes next: the launcher stops drawing first (its last frame
+            // stays), two OpenGL contexts at once crash the console's driver.
+            nx_sys::handover::quiet();
             *super::PENDING_SIZE.lock().unwrap() = Some(size);
             *shared.size.lock().unwrap() = size;
             shared.created.store(true, Ordering::Release);

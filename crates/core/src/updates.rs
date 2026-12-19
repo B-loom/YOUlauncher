@@ -47,6 +47,22 @@ pub struct Update {
     pub notes: String,
     /// What this copy downloads: the portable zip, or the installer.
     pub file: Option<(String, String, u64)>,
+    /// To install before playing: the release was made with `packaging/release.ps1 -Obligatoire
+    /// windows` (`required_for`).
+    pub required: bool,
+}
+
+/// The mark `packaging/release.ps1 -Obligatoire` leaves in a release's notes, hidden on GitHub:
+/// `<!-- youlauncher-required: windows switch android -->`, the platforms that must update.
+const REQUIRED_MARK: &str = "<!-- youlauncher-required:";
+
+/// Whether a release's notes make it required on `platform` ("windows", "switch" or "android").
+/// The Switch's and Android's update.rs read the same mark.
+pub fn required_for(body: &str, platform: &str) -> bool {
+    body.lines()
+        .filter_map(|line| line.trim().strip_prefix(REQUIRED_MARK))
+        .filter_map(|rest| rest.split("-->").next())
+        .any(|list| list.split_whitespace().any(|p| p.eq_ignore_ascii_case(platform)))
 }
 
 /// `1.2.3` (a leading `v` ignored) as numbers, for comparing.
@@ -84,7 +100,8 @@ pub async fn check(core: &Core) -> Result<Option<Update>> {
         }
     };
     let file = release.assets.iter().find(|a| wanted(a)).map(|a| (a.name.clone(), a.browser_download_url.clone(), a.size));
-    Ok(Some(Update { version, page: release.html_url, notes: plain_text(in_language(&release.body)), file }))
+    let required = required_for(&release.body, "windows");
+    Ok(Some(Update { version, page: release.html_url, notes: plain_text(in_language(&release.body)), file, required }))
 }
 
 /// The notes are English first, then French after a `## 🇫🇷` heading (`packaging/release.ps1`):
@@ -152,7 +169,16 @@ pub fn start(program: &std::path::Path) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{in_language, is_newer};
+    use super::{in_language, is_newer, required_for};
+
+    #[test]
+    fn required_mark() {
+        let body = "Notes\n\n<!-- youlauncher-required: windows android -->\n";
+        assert!(required_for(body, "windows"));
+        assert!(required_for(body, "android"));
+        assert!(!required_for(body, "switch"));
+        assert!(!required_for("Notes without the mark", "windows"));
+    }
 
     #[test]
     fn notes_keep_one_language() {

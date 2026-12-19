@@ -155,6 +155,8 @@ pub mod osk;
 pub mod patrol;
 pub mod perf_net;
 pub mod perf_overlay;
+/// YOUlauncher: the menus' look on the Switch and Android.
+pub mod menu_look;
 pub mod pick_item;
 pub mod player_sync;
 pub mod portal_sections;

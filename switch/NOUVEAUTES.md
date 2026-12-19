@@ -3,6 +3,21 @@
 Ce que le launcher de la Switch montre dans une version publique (`switch\build.ps1 -Version`).
 Une section `## Version x.y.z — date` par version, la plus récente en haut.
 
+## Version 1.0.3 — 19/12/2026
+
+- **Fullbright** de retour dans Options vidéo, même sur le serveur d'un autre joueur.
+- **Les crédits se quittent** avec B, + ou un toucher de l'écran.
+- **« Ouvrir le dossier du monde »** explique comment voir le monde depuis le PC.
+- **Actualités Minecraft** sur l'accueil.
+- **Plusieurs pseudos hors ligne** (Comptes), **tutoriel** (Paramètres > Revoir le tutoriel).
+- **Mode applet** : un écran explique comment lancer YOUlauncher avec toute la mémoire.
+- **Création de monde** : onglet YOUlauncher (Homes, `/spec`) ; LAN ouvert aux joueurs hors ligne.
+- **Logo YOUlauncher** à côté du nom des joueurs YOUlauncher.
+- **Mises à jour obligatoires** possibles à partir de cette version.
+- **Zones vides corrigées** sur certains serveurs (Pika…), en 1.21.8 comme en 26.3.
+- **« Le jeu se lance… »** s'affiche bien pendant la préparation du jeu.
+- **Monde en LAN** avec le PC et Android, dans les deux sens.
+
 ## Version 1.0.2 — 14/12/2026
 
 - **Moteur Horizon à jour** : la grosse mise à jour d'Horizon, avec un rendu plus rapide, une

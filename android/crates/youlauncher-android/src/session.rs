@@ -182,6 +182,8 @@ impl Receiver {
                 self.wrong += 1;
                 Err("code faux".to_owned())
             },
+            // The PC chose the other device (`device`, YOUlauncher 1.0.4).
+            Ok(message) if message["device"].as_str() == Some("switch") => Err("ce téléphone est sous Android : sur le PC, dans Comptes > Console et téléphone, choisis « Android »".to_owned()),
             Ok(message) => {
                 self.skin = message["skin"].as_str().map(str::to_owned);
                 match self.wanted {

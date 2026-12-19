@@ -3,6 +3,84 @@
 English translation of [CHANGELOG.md](CHANGELOG.md) (the French original).
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), semantic versioning.
 
+## [1.0.4] — 2026-12-19
+
+- **YOUlauncher comes to Android** (1.0.0): the Rust 26.3 game on your phone, with the resources
+  prepared on your PC from your Minecraft.
+- **Tutorial** at first start (Windows, Switch, Android): a small window in the corner that opens
+  each page it talks about (playing, accounts, the Switch and the phone, updates). It opens again
+  from Settings.
+- **Built-in title bar** on Windows: the window has the launcher's style (drag, double click to
+  maximize, edges to resize).
+- **Accounts > Console and phone**: a real **Nintendo Switch** or **Android** choice, and two new
+  buttons, **Send everything** (all worlds and packs of a game folder) and **Get everything** (all
+  worlds of the other device), with the address and code. Each device refuses what is sent to the
+  other one (Switch or Android), and the Microsoft account signed in to YOUlauncher is now sent
+  directly, without the official launcher.
+- **Send the resources** of the game to the Switch too, and **Open the Switch's files**: the
+  Switch's game folder in File Explorer, as with a USB cable.
+- **First start**: if the game's preparation looks stuck for 30 seconds, a small window explains
+  that this is normal (Minecraft's resources are prepared only once).
+- **Server version: 26.3** by default (instead of Auto, still available), also for those who had
+  Auto saved.
+- **LAN**: a world opened to LAN on the PC now shows on the Switch and Android, and the other way
+  round (the PC announces and listens on all its network cards, and also broadcasts the
+  announcement on each network, each card sending its own; Android keeps Wi-Fi multicast open,
+  the Switch listens even without multicast).
+- **Several offline names** on the Switch and Android: add, pick or remove a name.
+- **LAN multiplayer**: a player with a Microsoft account who opens their world to LAN now lets
+  offline players join (YOUlauncher setting, on by default).
+- **World creation**: a **YOUlauncher** tab groups Homes and the `/spec` command (which can now be
+  turned off for a world).
+- **YOUlauncher logo** (the real logo, small) next to YOUlauncher players' names, also on the
+  Switch and Android, and always next to your own name (player list, third person), even offline.
+  In a LAN world, the host tells who plays with YOUlauncher: the logo shows next to their names,
+  even offline (on the host too).
+- **Engine update**: a rebuilt engine now replaces the old one in the data folder, even with the
+  same version number, in its own folder (no second copy; prepared resources stay).
+- **Easter egg**: type "badapple" on the game's main menu (Windows).
+- **Empty areas on some servers** (Pika...) at a small render distance: the game builds the chunks
+  around you, no longer around the centre the server announces and never moves.
+- **Graphics settings with a controller**: left and right change sliders directly.
+- **Empty areas on 1.21.8 servers (Pika...)**: the game keeps its own biomes instead of the
+  server's, written in the old format and misread (water and ground drawn as sky).
+- **Advancements and hints**: shown below the frames-per-second counter, no longer behind it.
+- **Required updates**: a version can now be marked required; the launcher then asks to install it
+  before playing (from this version on).
+
+### Nintendo Switch: YOUlauncher 1.0.3
+
+- **Fullbright** is back in Video settings, even on another player's server.
+- **Credits can be left** with B, + or a touch of the screen.
+- **"Open world folder"** no longer shows an error: it opens the exchange window with the PC, and
+  only that world's folder also opens in the PC's File Explorer (`ftp://`). Closing the window
+  ends the PC's access.
+- **Game resources** received from the PC over Wi-Fi (Exchange with the PC), without taking out the
+  SD card.
+- **Buttons easier to touch** on the touch screen, and a touch that moves a little still counts as
+  a press.
+- **Minecraft news** on Home (the official patch notes), instead of the build's news.
+- **Applet mode**: a screen explains how to start YOUlauncher with all the memory (hold R while
+  starting a game), and starting from the Album no longer crashes.
+- **Controller ready sooner**: the game's menu can be used with the controller while loading ends,
+  without waiting.
+- **Game menus in the PC's style** (Options in rows, check boxes).
+- **Empty areas fixed** on some servers (Pika...), on 1.21.8 as on 26.3.
+- **"The game is starting..."** now shows while the game gets ready.
+- **LAN world** with the PC and Android, both ways.
+- Several offline names, tutorial, required updates.
+
+### Android: YOUlauncher 1.0.0
+
+- First public version: the launcher (play, servers, worlds, accounts, settings), the Rust 26.3
+  game with touch buttons, file exchange with the PC over Wi-Fi.
+- **Credits can be left** with the ✕ button.
+- **Full screen**: no navigation bar and no black strip around the camera any more.
+- **The keyboard no longer hides** the field you type in.
+- **Game menus in the PC's style** (Options in rows, check boxes).
+- **No empty areas** on servers like Pika, and **LAN world** with the PC and the Switch.
+- Minecraft news, several offline names, tutorial, required updates.
+
 ## [1.0.3] — 2026-12-15
 
 - **Engine updated with Horizon's big update** (gitlab.com/horizon-rust/horizon, commit

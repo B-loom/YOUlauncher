@@ -233,6 +233,10 @@ impl WorldRequest {
             if o.homes {
                 crate::game::commands::homes::create(&save_root)?;
             }
+            // YOUlauncher's /spec: on unless turned off, the file turns it off.
+            if !o.spec {
+                std::fs::write(save_root.join("youlauncher_no_spec"), "")?; // commands/spec.rs OFF_FILE
+            }
             // The DataPackConfig the screen chose: the picked packs on,
             // everything else disabled — the built-in pack and the feature packs
             // left out, and the world packs the Data Packs screen held back

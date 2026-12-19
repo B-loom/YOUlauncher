@@ -661,6 +661,12 @@ impl Title {
             Mode::Error { message, alert, .. } => {
                 crate::ui::menu_background(batch, atlas, 0.0, 0.0, w, h, false);
                 phases(crate::screen_draw::RenderPhase::Background, batch);
+                // YOUlauncher (Switch): the world's exchange with the PC, as it is now; asking also
+                // tells it the window is still open (it stops once the window is gone).
+                let live = matches!(alert, Some(Alert::FromPc))
+                    .then(|| crate::desktop::FOLDER_STATUS.get().and_then(|status| status()))
+                    .flatten();
+                let message: &str = live.as_deref().unwrap_or(message.as_str());
                 let lines: Vec<String> = message
                     .split('\n')
                     .flat_map(|line| wrapped(atlas, line, w - 50.0))
@@ -682,6 +688,11 @@ impl Title {
                         Alert::Symlink => (
                             "symlink_warning.title.world",
                             "The world folder contains links",
+                            u32::MAX,
+                        ),
+                        Alert::FromPc => (
+                            "youlauncher.world_folder.title",
+                            "World and PC",
                             u32::MAX,
                         ),
                     };

@@ -205,6 +205,19 @@ pub fn import_folder(core: &Core, src: &Path, origin: Option<Origin>) -> Result<
     Ok(build)
 }
 
+/// `src` in place of `old`'s files, in `old`'s folder (same id), installed now.
+fn replace_folder(core: &Core, src: &Path, old: &Build) -> Result<Build> {
+    validate(src)?;
+    let (minecraft, java_major) = preparer_pins(src)?;
+    let dir = builds_dir(core).join(&old.id);
+    std::fs::remove_dir_all(&dir)?;
+    util::copy_dir(src, &dir)?;
+    let mut build = Build { id: String::new(), minecraft, java_major, origin: old.origin.clone(), installed_at: util::now_unix() };
+    util::write_json(&dir.join(META), &build)?;
+    build.id = old.id.clone();
+    Ok(build)
+}
+
 /// The engine shipped with YOUlauncher (1.0.2): `engine\<build>` beside the executable (the
 /// installer puts it there). Installed into the data folder at start when that commit isn't
 /// there yet, whatever the data folder (`%APPDATA%`, portable, `YOULAUNCHER_HOME`), then the
@@ -218,13 +231,28 @@ pub fn install_bundled(core: &Core) -> Result<Option<Build>> {
     let bundled: Vec<PathBuf> = rd.flatten().map(|e| e.path()).filter(|p| validate(p).is_ok()).collect();
     let mut newest = None;
     for src in bundled {
-        let commit = util::read_json::<serde_json::Value>(&src.join("horizon-build.json"))
-            .ok()
-            .flatten()
-            .and_then(|v| v["commit"].as_str().map(str::to_string));
-        let have = list(core).into_iter().any(|b| matches!(&b.origin, Origin::Local { commit: c } if c.is_some() && *c == commit));
-        if !have {
-            newest = Some(import_folder(core, &src, None)?);
+        let stamp = |dir: &Path| {
+            let v = util::read_json::<serde_json::Value>(&dir.join("horizon-build.json")).ok().flatten();
+            let field = |k: &str| v.as_ref().and_then(|v| v[k].as_str().map(str::to_string));
+            (field("commit"), field("built"))
+        };
+        let (commit, built) = stamp(&src);
+        // The same commit built again (changes not committed yet) is another engine: the time it
+        // was built tells them apart, or the data folder would keep running the first one. It
+        // replaces that build in its own folder (the newest of that commit): same id, so the
+        // instances and the prepared resources stay (`prepared_dir` checks them with the new
+        // engine's preparer), instead of a second 240 MB copy beside it.
+        let same = list(core)
+            .into_iter()
+            .find(|b| matches!(&b.origin, Origin::Local { commit: c } if c.is_some() && *c == commit));
+        match same {
+            Some(b) if stamp(&builds_dir(core).join(&b.id)).1 == built => {},
+            Some(b) => newest = Some(match replace_folder(core, &src, &b) {
+                Ok(build) => build,
+                // Its files in use (the game still open): a new folder, as before.
+                Err(_) => import_folder(core, &src, None)?,
+            }),
+            None => newest = Some(import_folder(core, &src, None)?),
         }
         std::fs::remove_dir_all(&src).ok();
     }

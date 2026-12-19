@@ -2076,7 +2076,51 @@ impl Game<'_> {
         self.repro
             .fill_summary(&mut input, self.input_trace.events());
         status["input"] = input;
+        status["mesh_view"] = self.mesh_view_status();
         status
+    }
+
+    /// YOUlauncher: why the 3x3 columns round the player mesh or not (`Streaming::mesh_gate`),
+    /// with the streaming view and the server's chunk cache centre, for sections a Switch left
+    /// unmeshed on a server where a PC meshed them.
+    fn mesh_view_status(&self) -> Value {
+        let Some(p) = self.player.as_ref() else {
+            return Value::Null;
+        };
+        let (px, pz) = super::player_chunk(p.position);
+        let gate = |x: i32, z: i32| {
+            let g = self.streaming.mesh_gate(&self.world, x, z);
+            json!({
+                "column": [x, z],
+                "loaded": g.loaded,
+                "in_view": g.in_view,
+                "lit": g.lit,
+                "lighting": g.lighting,
+                "dirty_light": g.dirty_light,
+                "ready": g.ready,
+                "dirty_sections": g.dirty_sections,
+                "waiting_sections": g.waiting_sections,
+            })
+        };
+        let totals = self.streaming.mesh_gate(&self.world, px, pz);
+        json!({
+            "player_column": [px, pz],
+            "center": self.streaming.center,
+            "radius": self.streaming.radius,
+            "server_center": self.remote.as_ref().map(|r| r.chunk_center),
+            "server_view_distance": self.remote.as_ref().map(|r| r.view_distance),
+            "lit_columns": totals.lit_columns,
+            "lighting_columns": totals.lighting_columns,
+            "dirty_light_columns": totals.dirty_light_columns,
+            "waiting_sections": totals.waiting_total,
+            "meshing": totals.meshing_total,
+            "workers": totals.workers,
+            "upload_backlog": totals.upload_backlog,
+            "columns": (-1..=1)
+                .flat_map(|dz| (-1..=1).map(move |dx| (px + dx, pz + dz)))
+                .map(|(x, z)| gate(x, z))
+                .collect::<Vec<_>>(),
+        })
     }
 }
 

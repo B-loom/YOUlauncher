@@ -130,6 +130,10 @@ impl Game<'_> {
                 title.backspace();
             }
         } else if let Some(text) = typed {
+            // YOUlauncher: the game's own title menu too (the startup menu's is `startup_menu.rs`).
+            if matches!(title.mode, horizon_client::title::Mode::Main) {
+                super::startup_menu::easter_egg(text);
+            }
             title.type_text(text);
         }
     }

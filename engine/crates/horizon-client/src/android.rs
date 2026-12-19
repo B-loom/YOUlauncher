@@ -121,17 +121,17 @@ pub fn keyboard_height() -> u32 {
 /// A message from the app for the player, shown as one of the game's notices (a system toast,
 /// top right) whatever screen is up: a title and its text. YOUlauncher's folder buttons say there
 /// what the phone needs before they can open a folder (build 9).
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "horizon"))]
 pub static NOTICE: std::sync::Mutex<Option<(String, String)>> = std::sync::Mutex::new(None);
 
 /// Puts up `title` and `text` as the game's next notice (see [`NOTICE`]).
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "horizon"))]
 pub fn notice(title: &str, text: &str) {
     *NOTICE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some((title.to_owned(), text.to_owned()));
 }
 
 /// The notice waiting to be shown, taken (see [`NOTICE`]).
-#[cfg(target_os = "android")]
+#[cfg(any(target_os = "android", target_os = "horizon"))]
 pub fn take_notice() -> Option<(String, String)> {
     NOTICE.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take()
 }

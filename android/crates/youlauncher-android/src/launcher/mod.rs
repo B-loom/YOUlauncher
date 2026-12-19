@@ -10,6 +10,7 @@
 //! then to Accueil, then asks to quit).
 
 pub(crate) mod library;
+mod mcnews;
 mod pages;
 
 use std::cell::RefCell;
@@ -112,6 +113,8 @@ struct Saved {
     setup_done: bool,
     /// Play with the offline profile though a Microsoft session is kept (Comptes).
     offline: bool,
+    /// The tutorial (pages.rs `tutorial_window`) has been gone through.
+    tutorial_done: bool,
 }
 
 /// The proof that the PC showed Minecraft for `profile`, tied to this phone (its own identity,
@@ -159,6 +162,7 @@ impl Saved {
                 .map(str::to_owned),
             setup_done: value["first_start_done"].as_bool().unwrap_or(false),
             offline: value["play_offline"].as_bool().unwrap_or(false),
+            tutorial_done: value["tutorial_done"].as_bool().unwrap_or(false),
         })
     }
 
@@ -173,6 +177,7 @@ impl Saved {
             "minecraft_proof": self.minecraft.as_deref().map(proof),
             "first_start_done": self.setup_done,
             "play_offline": self.offline,
+            "tutorial_done": self.tutorial_done,
         });
         if let Err(e) = std::fs::write(saved_path(), value.to_string()) {
             log!("launcher: {}: {e}", saved_path().display());
@@ -249,6 +254,11 @@ pub struct Launcher {
     message: Option<(String, bool)>,
     news: Vec<library::Line>,
     news_open: bool,
+    /// The Minecraft news (mcnews.rs): fetching, then its cards.
+    mc_feed: mcnews::Feed,
+    mc_news: Vec<NewsCard>,
+    /// The tutorial window's page (pages.rs `tutorial_window`), while it is open.
+    pub tutorial: Option<usize>,
     /// The first start's setup (pages.rs `setup_window`), as the PC's: its step.
     setup: Option<usize>,
     news_scroll: f32,
@@ -270,6 +280,8 @@ pub struct Launcher {
     pub updater: crate::update::Updater,
     /// A newer app was already told in a toast.
     update_told: bool,
+    /// Jouer was pressed while a required update waits (frame tells it, with the time).
+    play_refused: bool,
     /// Waiting for the PC's packs, worlds and resources (transfer.rs), while its window is open.
     pub exchange: Option<crate::transfer::Exchange>,
     /// What the exchange did, newest last.
@@ -282,6 +294,10 @@ pub struct Launcher {
     pub switch: Option<crate::switch_link::Link>,
     /// Android's keyboard is shown (a text field has the focus).
     keyboard: bool,
+    /// The keyboard's height in pixels while shown, asked again every few frames: the window's
+    /// layout ends above it, so the field being typed in stays in sight.
+    keyboard_px: f32,
+    keyboard_asked: u32,
     /// The game's files going to the visible `YOUlauncher` folder (files.rs), until it answers.
     files_moving: Option<std::sync::mpsc::Receiver<Result<PathBuf, String>>>,
     /// Android's "All files access" page was opened: the launcher looks each second whether
@@ -307,8 +323,26 @@ impl eframe::App for App {
     /// The phone's GPU allows a 16k texture, and egui then makes its font atlas that wide: the
     /// shaders' medium-precision coordinates no longer land on one glyph that far in, and the
     /// letters added after the first frame come out mixed with their neighbours.
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         raw_input.max_texture_side = Some(raw_input.max_texture_side.unwrap_or(4096).min(4096));
+        // The keyboard covers the bottom of the screen: everything (the window being typed in
+        // included) is laid out above it.
+        if self.launcher.keyboard {
+            if self.launcher.keyboard_asked % 15 == 0 {
+                self.launcher.keyboard_px = crate::system::keyboard_height() as f32;
+            }
+            self.launcher.keyboard_asked = self.launcher.keyboard_asked.wrapping_add(1);
+            if let Some(rect) = &mut raw_input.screen_rect {
+                let above = self.launcher.keyboard_px / ctx.pixels_per_point();
+                if above > 0.0 && above < rect.height() - 120.0 {
+                    rect.max.y -= above;
+                }
+            }
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        } else {
+            self.launcher.keyboard_px = 0.0;
+            self.launcher.keyboard_asked = 0;
+        }
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -489,6 +523,7 @@ impl Launcher {
             minecraft: None,
             setup_done: false,
             offline: false,
+            tutorial_done: false,
         });
         if first {
             if let Err(e) = saved.quality.apply(game_dir) {
@@ -496,6 +531,7 @@ impl Launcher {
             }
         }
         let news = saved.seen_build < BUILD;
+        let tutorial_done = saved.tutorial_done;
         saved.seen_build = BUILD;
         saved.save();
         let setup = !saved.setup_done;
@@ -533,7 +569,11 @@ impl Launcher {
             receiver: None,
             message: None,
             news: library::changelog(NEWS),
-            news_open: news && !setup,
+            news_open: news && !setup && tutorial_done,
+            mc_feed: mcnews::Feed::start("YOUlauncher-Android", ctx.clone()),
+            mc_news: Vec::new(),
+            // The tutorial: once, after the setup (setup_end), else now for who never saw it.
+            tutorial: (!setup && !tutorial_done).then_some(0),
             setup: setup.then_some(0),
             news_scroll: 0.0,
             confirm: None,
@@ -549,12 +589,15 @@ impl Launcher {
             face: None,
             updater: crate::update::Updater::new(),
             update_told: false,
+            play_refused: false,
             exchange: None,
             exchange_log: Vec::new(),
             resources_ready,
             form: None,
             switch: None,
             keyboard: false,
+            keyboard_px: 0.0,
+            keyboard_asked: 0,
             files_moving: None,
             files_asked: false,
             files_check: 0.0,
@@ -574,12 +617,33 @@ impl Launcher {
         if !self.update_told {
             if let crate::update::State::Available { name, .. } = self.updater.state() {
                 self.update_told = true;
-                self.toast(trf("Nouvelle {} disponible : Paramètres > Mettre à jour.", &[&name]), true, now);
+                if self.updater.required() {
+                    self.toast(trf("Mise à jour obligatoire : {}. Paramètres > Mettre à jour.", &[&name]), false, now);
+                    self.go(Page::Settings, now);
+                } else {
+                    self.toast(trf("Nouvelle {} disponible : Paramètres > Mettre à jour.", &[&name]), true, now);
+                }
             }
+        }
+        if std::mem::take(&mut self.play_refused) {
+            self.toast(tr("Mise à jour obligatoire : installe-la dans Paramètres, puis relance YOUlauncher.").to_owned(), false, now);
+            self.go(Page::Settings, now);
         }
         self.poll_receiver(ctx, now);
         self.poll_files(ctx, now);
         self.library.poll(ctx);
+        if let Some(entries) = self.mc_feed.take() {
+            self.mc_news = entries
+                .into_iter()
+                .enumerate()
+                .map(|(i, e)| NewsCard {
+                    picture: e.picture.map(|p| ctx.load_texture(format!("mc-news-{i}"), p, egui::TextureOptions::LINEAR)),
+                    title: e.title,
+                    kind: e.kind,
+                    day: e.day,
+                })
+                .collect();
+        }
         self.buttons(ctx, input, now);
 
         self.rail(ctx);
@@ -607,6 +671,8 @@ impl Launcher {
             });
         if self.setup.is_some() {
             pages::setup_window(self, ctx);
+        } else if self.tutorial.is_some() {
+            pages::tutorial_window(self, ctx);
         } else if self.news_open {
             pages::news_window(self, ctx);
         }
@@ -777,6 +843,11 @@ impl Launcher {
     /// Minecraft step) and its resources are on the phone (else the setup's resources step), and
     /// not while its files move.
     fn play(&mut self, args: Vec<String>) {
+        // A required update (release.ps1 -Obligatoire): installed and YOUlauncher restarted first.
+        if self.updater.required() {
+            self.play_refused = true;
+            return;
+        }
         if self.files_moving.is_some() {
             return;
         }
@@ -870,9 +941,20 @@ impl Launcher {
     }
 
     /// The setup is over (finished or put off): it does not open by itself again.
+    /// The tutorial is over (finished or skipped): it opens again only from Paramètres.
+    pub fn tutorial_end(&mut self) {
+        self.tutorial = None;
+        self.saved.tutorial_done = true;
+        self.saved.save();
+        self.focus_main = true;
+    }
+
     fn setup_end(&mut self) {
         self.setup = None;
         self.saved.setup_done = true;
+        if !self.saved.tutorial_done {
+            self.tutorial = Some(0);
+        }
         self.saved.save();
         if self.receiver.as_ref().is_some_and(|r| r.wanted == Wanted::Minecraft) {
             self.receiver = None;
@@ -1123,4 +1205,12 @@ impl Launcher {
 fn load_logo(ctx: &egui::Context) -> egui::TextureHandle {
     let image = library::decode_png(LOGO, 256).unwrap_or_else(|| egui::ColorImage::new([1, 1], Color32::TRANSPARENT));
     ctx.load_texture("logo", image, library::SMOOTH)
+}
+
+/// A Minecraft news card on the home (pages.rs `minecraft_news`), its picture a texture.
+pub struct NewsCard {
+    pub title: String,
+    pub kind: String,
+    pub day: String,
+    pub picture: Option<egui::TextureHandle>,
 }

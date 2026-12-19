@@ -67,6 +67,8 @@ mod terrain_view;
 pub mod tracking;
 pub mod viewed_levels;
 pub mod waypoints;
+/// YOUlauncher: the logo beside YOUlauncher players' names in a LAN world.
+pub mod marks;
 
 pub use body::{Body, OneOrMany};
 pub use conn::{Holding, PlayerSender, Ruling, flush_all};

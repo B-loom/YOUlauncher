@@ -96,7 +96,7 @@ fn now(ui: &egui::Ui) -> f64 {
 pub fn home(l: &mut Launcher, ui: &mut egui::Ui) {
     hero(l, ui);
     ui.add_space(22.0);
-    news_cards(l, ui);
+    minecraft_news(l, ui);
     ui.add_space(22.0);
     ui.columns(2, |cols| {
         let (left, right) = cols.split_at_mut(1);
@@ -729,13 +729,26 @@ pub fn accounts(l: &mut Launcher, ui: &mut egui::Ui) {
     group(ui, tr("Hors ligne : sans compte"), |ui| {
         ui.label(theme::muted(tr("Pour le solo, le réseau local et les serveurs sans compte. Le compte Microsoft reste gardé.")));
         ui.add_space(6.0);
-        ui.horizontal(|ui| {
-            ui.label("Pseudo");
-            ui.label(RichText::new(&l.player).font(theme::bold(14.5)));
-            if ui.button(tr("Changer le pseudo")).clicked() {
-                change_name(l, now(ui));
-            }
-        });
+        // The offline names kept (`names.txt`): pick the one to play under, add, remove.
+        let names = offline_names(&l.player);
+        for name in &names {
+            ui.horizontal(|ui| {
+                if *name == l.player {
+                    ui.label(RichText::new(name).font(theme::bold(14.5)));
+                    theme::badge(ui, tr("Choisi"), theme::SUCCESS());
+                } else {
+                    if ui.button(RichText::new(name).font(theme::bold(14.5))).clicked() {
+                        pick_name(l, name, now(ui));
+                    }
+                    if ui.small_button(RichText::new(tr("Retirer")).color(theme::DANGER())).clicked() {
+                        save_names(&names.iter().filter(|n| *n != name).cloned().collect::<Vec<_>>());
+                    }
+                }
+            });
+        }
+        if ui.button(tr("Ajouter un pseudo")).clicked() {
+            change_name(l, now(ui));
+        }
         ui.add_space(6.0);
         if !online {
             theme::badge(ui, tr("Utilisé pour jouer"), theme::SUCCESS());
@@ -745,20 +758,15 @@ pub fn accounts(l: &mut Launcher, ui: &mut egui::Ui) {
     });
 }
 
-/// The console's keyboard for the offline name, kept in `name.txt` (game.rs `player_name`).
+/// The console's keyboard for a new offline name, kept with the others (`names.txt`) and played
+/// under from now on (`name.txt`, game.rs `player_name`).
 fn change_name(l: &mut Launcher, now: f64) {
-    let Some(name) = nx::keyboard(tr("Ton pseudo"), tr("3 à 16 lettres, chiffres ou _"), &l.player, 16) else { return };
-    if !(3..=16).contains(&name.len()) || !name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+    let Some(name) = nx::keyboard(tr("Ton pseudo"), tr("3 à 16 lettres, chiffres ou _"), "", 16) else { return };
+    if !valid_name(&name) {
         l.toast(tr("Un pseudo : 3 à 16 lettres sans accent, chiffres ou _.").to_owned(), false, now);
         return;
     }
-    match std::fs::write(std::path::Path::new(crate::switch::DATA_DIR).join("name.txt"), &name) {
-        Ok(()) => {
-            l.toast(trf("Tu joues hors ligne sous le nom {}.", &[&name]), true, now);
-            l.player = name;
-        },
-        Err(e) => l.toast(trf("Pseudo non enregistré : {}", &[&e]), false, now),
-    }
+    add_name(l, &name, now);
 }
 
 // ---- Paramètres ------------------------------------------------------------------------------
@@ -775,6 +783,9 @@ pub fn settings(l: &mut Launcher, ui: &mut egui::Ui) {
         });
     });
     l.set_light(ui.ctx(), light);
+    if ui.button(tr("Revoir le tutoriel")).clicked() {
+        tutorial_go(l, Some(0), now(ui));
+    }
 
     let mut chosen = None;
     group(ui, tr("Qualité de l'image"), |ui| {
@@ -1350,4 +1361,213 @@ pub fn hints(ui: &mut egui::Ui, page: Page) {
         }
         hint(ui, "A", "Choisir");
     });
+}
+
+/// Applet mode (the Homebrew Menu opened from the Album): the game needs the memory only a game's
+/// title gives, so the launcher says how to start YOUlauncher that way, and quits.
+pub fn applet_window(l: &mut Launcher, ctx: &egui::Context) {
+    egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::BG()).inner_margin(egui::Margin::same(40))).show(ctx, |ui| {
+        ui.vertical_centered(|ui| {
+            ui.add_space(60.0);
+            ui.label(theme::section(tr("Lance YOUlauncher sans le mode applet")));
+            ui.add_space(14.0);
+            ui.set_max_width(720.0);
+            ui.add(egui::Label::new(tr("YOUlauncher a été ouvert depuis l'Album : la Switch lui donne alors trop peu de mémoire pour Minecraft.")).wrap());
+            ui.add_space(12.0);
+            for step in [
+                tr("1. Quitte YOUlauncher (bouton ci-dessous)."),
+                tr("2. Sur l'accueil de la Switch, lance n'importe quel jeu en maintenant R enfoncé."),
+                tr("3. Le Homebrew Menu s'ouvre à la place du jeu : lance YOUlauncher."),
+            ] {
+                ui.add(egui::Label::new(step).wrap());
+                ui.add_space(4.0);
+            }
+            ui.add_space(20.0);
+            let button = ui.button(RichText::new(tr("Quitter")).strong());
+            button.request_focus();
+            if button.clicked() {
+                l.outcome = Some(super::Outcome::Quit);
+            }
+        });
+    });
+}
+
+#[allow(non_snake_case)]
+fn NAME_FILE() -> std::path::PathBuf {
+    std::path::Path::new(crate::switch::DATA_DIR).join("name.txt")
+}
+#[allow(non_snake_case)]
+fn NAMES_FILE() -> std::path::PathBuf {
+    std::path::Path::new(crate::switch::DATA_DIR).join("names.txt")
+}
+
+/// The offline names kept in `names.txt`, one a line, `current` (`name.txt`) among them.
+fn offline_names(current: &str) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_to_string(NAMES_FILE())
+        .unwrap_or_default()
+        .lines()
+        .map(|l| l.trim().to_owned())
+        .filter(|n| valid_name(n))
+        .collect();
+    if !names.iter().any(|n| n == current) {
+        names.insert(0, current.to_owned());
+    }
+    names.dedup();
+    names
+}
+
+fn save_names(names: &[String]) {
+    let _ = std::fs::write(NAMES_FILE(), names.join("\n"));
+}
+
+/// 3 to 16 letters without accents, digits or `_`: the names the game takes.
+fn valid_name(name: &str) -> bool {
+    (3..=16).contains(&name.len()) && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Plays offline under `name`, one of the names kept: it becomes `name.txt`'s.
+fn pick_name(l: &mut Launcher, name: &str, now: f64) {
+    match std::fs::write(NAME_FILE(), name) {
+        Ok(()) => {
+            l.player = name.to_owned();
+            l.use_offline(true, now);
+        }
+        Err(e) => l.toast(trf("Pseudo non enregistré : {}", &[&e]), false, now),
+    }
+}
+
+/// A new offline name: kept with the others, and the one played under from now on.
+fn add_name(l: &mut Launcher, name: &str, now: f64) {
+    let mut names = offline_names(&l.player);
+    if !names.iter().any(|n| n == name) {
+        names.push(name.to_owned());
+        save_names(&names);
+    }
+    pick_name(l, name, now);
+}
+
+/// The tutorial's pages: a title, its text in French (`tr` gives the other languages), and the
+/// launcher's page it talks about, shown behind it.
+const TUTORIAL: [(&str, &str, Page); 5] = [
+    ("Lancer le jeu", "Sur l'accueil, appuie sur JOUER (ou A). Le premier chargement d'un monde est long : un écran noir est normal, attends un peu.", Page::Home),
+    ("Minecraft sur ton PC", "La Switch joue avec les ressources préparées par YOUlauncher sur ton PC, depuis ton Minecraft 26.3. Sur le PC, lance une fois « YOUlauncher Rust 26.3 » depuis le launcher Minecraft officiel.", Page::Play),
+    ("Changer de compte", "Comptes : reçois ta session Microsoft du PC pour les serveurs en ligne, ou choisis un pseudo hors ligne (Joueur1, Joueur2…). L et R changent de page.", Page::Accounts),
+    ("Échanger avec le PC", "Captures et mondes > Échanger avec le PC : packs, mondes et captures passent par le réseau, avec l'adresse et le code affichés. Pas besoin de sortir la carte SD.", Page::Worlds),
+    ("Mises à jour", "Paramètres > Chercher une mise à jour. Une mise à jour marquée obligatoire doit être installée avant de jouer. Ce tutoriel se rouvre dans Paramètres.", Page::Settings),
+];
+
+/// Goes to the tutorial's page `page` (its launcher page behind it), or ends it (None).
+pub fn tutorial_go(l: &mut Launcher, page: Option<usize>, now: f64) {
+    match page {
+        Some(page) if page < TUTORIAL.len() => {
+            l.tutorial = Some(page);
+            l.go(TUTORIAL[page].2, now);
+        }
+        _ => l.tutorial_end(),
+    }
+}
+
+/// The tutorial: a small window in a corner, a page at a time, over the launcher's page it
+/// talks about (the user asked to see the page, not a big window over it). It opens once, and
+/// again from Paramètres.
+pub fn tutorial_window(l: &mut Launcher, ctx: &egui::Context) {
+    let page = l.tutorial.unwrap_or(0).min(TUTORIAL.len() - 1);
+    let (title, text, shown) = TUTORIAL[page];
+    let now = ctx.input(|i| i.time);
+    if l.page != shown {
+        l.go(shown, now);
+    }
+    let last = page + 1 == TUTORIAL.len();
+    let mut next = None;
+    egui::Window::new("tutorial")
+        .title_bar(false)
+        .resizable(false)
+        .collapsible(false)
+        .anchor(egui::Align2::RIGHT_BOTTOM, vec2(-16.0, -16.0))
+        .fixed_size(vec2(380.0, 0.0))
+        .frame(egui::Frame::window(&ctx.style()).fill(theme::CARD()).stroke(Stroke::new(2.0_f32, ACCENT())).inner_margin(egui::Margin::same(16)))
+        .show(ctx, |ui| {
+            ui.label(theme::small(format!("{} {} / {}", tr("Tutoriel"), page + 1, TUTORIAL.len())));
+            ui.label(RichText::new(tr(title)).font(theme::bold(18.0)));
+            ui.add_space(4.0);
+            ui.add(egui::Label::new(tr(text)).wrap());
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                if page > 0 && ui.button(tr("Précédent")).clicked() {
+                    next = Some(Some(page - 1));
+                }
+                if ui.button(RichText::new(if last { tr("Terminer") } else { tr("Suivant") }).strong()).clicked() {
+                    next = Some(if last { None } else { Some(page + 1) });
+                }
+                if !last && ui.button(tr("Passer")).clicked() {
+                    next = Some(None);
+                }
+            });
+            ui.label(theme::small(tr("A : suivant · B : précédent · − : passer")));
+        });
+    if let Some(page) = next {
+        tutorial_go(l, page, now);
+    }
+}
+
+/// The Minecraft news as picture cards, three a row (home.rs `news`, the PC's): Mojang's patch
+/// notes (mcnews.rs). Before they come (or offline), this build's news.
+fn minecraft_news(l: &mut Launcher, ui: &mut egui::Ui) {
+    if l.mc_news.is_empty() {
+        news_cards(l, ui);
+        return;
+    }
+    section_title(ui, tr("Actualités Minecraft"), Some(l.mc_news.len()));
+    let gap = 16.0;
+    let per_row = 3usize;
+    let card_w = ((ui.available_width() - gap * (per_row as f32 - 1.0)) / per_row as f32).max(180.0);
+    for (row_index, row) in l.mc_news.chunks(per_row).enumerate() {
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            for (n, card) in row.iter().enumerate() {
+                ui.push_id(("mc-news", row_index * per_row + n), |ui| minecraft_card(ui, card, card_w));
+            }
+        });
+        ui.add_space(gap);
+    }
+}
+
+/// One patch note's card: its picture (or the accent gradient), RELEASE or SNAPSHOT, title, day.
+fn minecraft_card(ui: &mut egui::Ui, card: &super::NewsCard, width: f32) -> egui::Response {
+    let image_h = width * 0.52;
+    let (rect, resp) = ui.allocate_exact_size(vec2(width, image_h + 80.0), Sense::hover());
+    let radius = CornerRadius::same(14);
+    ui.painter().rect_filled(rect.translate(vec2(0.0, 4.0)), radius, Color32::from_black_alpha(if theme::is_light() { 14 } else { 50 }));
+    ui.painter().rect(rect, radius, theme::CARD(), Stroke::new(1.0_f32, BORDER()), StrokeKind::Inside);
+    let image = Rect::from_min_size(rect.min, vec2(width, image_h));
+    let top = CornerRadius { nw: 14, ne: 14, sw: 0, se: 0 };
+    match &card.picture {
+        Some(texture) => {
+            // Cover the place, cropping the picture's longer side.
+            let [tw, th] = texture.size().map(|v| v as f32);
+            let (want, have) = (image.width() / image.height(), tw / th.max(1.0));
+            let uv = if have > want {
+                let cut = (1.0 - want / have) / 2.0;
+                Rect::from_min_max(Pos2::new(cut, 0.0), Pos2::new(1.0 - cut, 1.0))
+            } else {
+                let cut = (1.0 - have / want) / 2.0;
+                Rect::from_min_max(Pos2::new(0.0, cut), Pos2::new(1.0, 1.0 - cut))
+            };
+            egui::Image::new((texture.id(), image.size())).uv(uv).corner_radius(top).paint_at(ui, image);
+        }
+        None => theme::gradient_rect(ui.painter(), image, ACCENT().gamma_multiply(0.5), ACCENT2().gamma_multiply(0.5), top),
+    }
+    let snapshot = card.kind == "snapshot";
+    let label = if snapshot { "SNAPSHOT" } else { "RELEASE" };
+    let galley = ui.painter().layout_no_wrap(label.to_owned(), theme::bold(11.0), Color32::WHITE);
+    let tag = Rect::from_min_size(image.min + vec2(10.0, 10.0), galley.size() + vec2(14.0, 8.0));
+    let fill = if snapshot { Color32::from_rgb(0xF5, 0xA6, 0x23) } else { Color32::from_rgb(0x4C, 0xAF, 0x50) };
+    ui.painter().rect_filled(tag, CornerRadius::same(6), fill);
+    ui.painter().galley(tag.center() - galley.size() / 2.0, galley, Color32::WHITE);
+    let text_rect = Rect::from_min_max(Pos2::new(rect.left() + 14.0, image.bottom() + 10.0), Pos2::new(rect.right() - 14.0, rect.bottom() - 8.0));
+    let mut child = ui.new_child(UiBuilder::new().max_rect(text_rect).layout(Layout::top_down(Align::Min)));
+    child.set_clip_rect(text_rect.intersect(ui.clip_rect()));
+    child.add(egui::Label::new(RichText::new(&card.title).font(theme::bold(15.0)).color(TEXT())).truncate().selectable(false));
+    child.add(egui::Label::new(theme::small(&card.day)).selectable(false));
+    resp
 }

@@ -124,6 +124,8 @@ pub struct App {
     pub play: pages::play::State,
     pub versions: pages::versions::State,
     pub setup: Option<pages::setup::State>,
+    /// The tutorial window (`pages::tutorial`), after the setup.
+    pub tutorial: Option<pages::tutorial::State>,
     /// This version's news, shown once after an update (`pages::changelog`).
     pub changelog: Option<pages::changelog::State>,
     pub horizon: pages::horizon::State,
@@ -140,6 +142,9 @@ pub struct App {
     logo: egui::TextureHandle,
     /// "Preparing the Rust engine takes a while" is shown for this instance's install.
     pub long_install: Option<String>,
+    /// A running job's progress text and when it last changed: 30 s without a change, the
+    /// "nothing is frozen" note (`stall_note`).
+    stall: Option<(String, f64)>,
     /// The bundled engine is being installed (`install_bundled_engine`).
     pub engine_installing: bool,
 }
@@ -173,6 +178,7 @@ impl App {
             play: Default::default(),
             versions: Default::default(),
             setup: None,
+            tutorial: None,
             changelog: None,
             horizon: Default::default(),
             mods: Default::default(),
@@ -184,6 +190,7 @@ impl App {
             update_busy: false,
             logo: load_logo(&cc.egui_ctx),
             long_install: None,
+            stall: None,
             engine_installing: false,
             core,
         };
@@ -200,6 +207,8 @@ impl App {
         app.apply_animation_setting();
         if !app.core.settings().setup_done {
             app.setup = Some(pages::setup::State::new(&app.core));
+        } else if !app.core.settings().tutorial_done {
+            app.tutorial = Some(pages::tutorial::State::default());
         }
         pages::changelog::at_start(&mut app);
         app.install_bundled_engine();
@@ -371,6 +380,10 @@ impl App {
 
     /// Prepares and starts an instance with the active account.
     pub fn launch(&mut self, inst: Instance, server: Option<(String, u16)>) {
+        if self.update.as_ref().is_some_and(|u| u.required) {
+            self.notify(Level::Error, crate::i18n::t("Mise à jour obligatoire : installe-la avant de jouer."));
+            return;
+        }
         // The Rust engines play solo without an account; Java Edition always needs one.
         let account = self.accounts.active().cloned();
         if account.is_none() && !inst.is_native() {
@@ -470,6 +483,63 @@ impl App {
     }
 
     // ---- frame -------------------------------------------------------------------------
+
+    /// The window's own title bar (the system's is off, main.rs `with_decorations(false)`): the
+    /// logo and name, a strip to drag the window by (double click: maximize), the minimize,
+    /// maximize and close buttons; and the window's edges, which resize it.
+    fn title_bar(&mut self, ctx: &egui::Context) {
+        const HEIGHT: f32 = 32.0;
+        let maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+        if !maximized {
+            resize_edges(ctx);
+        }
+        egui::TopBottomPanel::top("title_bar")
+            .exact_height(HEIGHT)
+            .frame(egui::Frame::new().fill(theme::SIDEBAR()).stroke(Stroke::new(1.0_f32, BORDER())))
+            .show(ctx, |ui| {
+                let bar = ui.max_rect();
+                // The strip under everything else: what no button takes moves the window.
+                let drag = ui.interact(bar, egui::Id::new("title_bar_drag"), egui::Sense::click_and_drag());
+                if drag.double_clicked() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+                } else if drag.drag_started_by(egui::PointerButton::Primary) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                }
+                let logo = self.logo.clone();
+                let icon = Rect::from_center_size(Pos2::new(bar.left() + 20.0, bar.center().y), Vec2::splat(18.0));
+                ui.painter().image(logo.id(), icon, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
+                ui.painter().text(
+                    Pos2::new(icon.right() + 8.0, bar.center().y),
+                    egui::Align2::LEFT_CENTER,
+                    "YOUlauncher",
+                    egui::FontId::proportional(13.0),
+                    theme::MUTED(),
+                );
+                // Right to left: close, maximize or restore, minimize.
+                let mut right = bar.right();
+                let mut button = |ui: &mut egui::Ui, glyph: Glyph, close: bool| {
+                    let rect = Rect::from_min_max(Pos2::new(right - 46.0, bar.top()), Pos2::new(right, bar.bottom()));
+                    right -= 46.0;
+                    let resp = ui.interact(rect, egui::Id::new(("title_button", glyph as u8)), egui::Sense::click());
+                    if resp.hovered() {
+                        let fill = if close { Color32::from_rgb(0xE8, 0x11, 0x23) } else { theme::BORDER() };
+                        ui.painter().rect_filled(rect, CornerRadius::ZERO, fill);
+                    }
+                    let color = if resp.hovered() && close { Color32::WHITE } else { theme::TEXT() };
+                    draw_glyph(ui.painter(), rect.center(), glyph, color);
+                    resp.clicked()
+                };
+                if button(ui, Glyph::Close, true) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                if button(ui, if maximized { Glyph::Restore } else { Glyph::Maximize }, false) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+                }
+                if button(ui, Glyph::Minimize, false) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                }
+            });
+    }
 
     /// The narrow bar on the left: the logo, one icon per page (its name on hover), and at the
     /// bottom the downloads, notifications, settings and the account.
@@ -713,6 +783,10 @@ impl App {
             ui.label(theme::section(self.tr("Nouvelle version disponible", "New version available")));
             ui.add_space(6.0);
             ui.label(format!("YOUlauncher {} → {}", youlauncher_core::VERSION, update.version));
+            if update.required {
+                ui.add_space(4.0);
+                ui.label(RichText::new(self.tr("Mise à jour obligatoire : installe-la avant de jouer.", "Required update: install it before playing.")).color(theme::WARNING()).strong());
+            }
             if !update.notes.trim().is_empty() {
                 ui.add_space(6.0);
                 egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
@@ -736,7 +810,8 @@ impl App {
                 if ui.add(egui::Button::new(RichText::new(label).color(Color32::WHITE).strong()).fill(ACCENT())).clicked() {
                     download = true;
                 }
-                if ui.button(self.tr("Plus tard", "Later")).clicked() {
+                // A required update has no "later": the launcher plays only once it is installed.
+                if !update.required && ui.button(self.tr("Plus tard", "Later")).clicked() {
                     later = true;
                 }
             });
@@ -759,7 +834,10 @@ impl App {
                     // The new copy (or the installer) runs: this one closes.
                     Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
                     Err(e) => {
-                        app.update = None;
+                        // A required one stays, to try again.
+                        if !app.update.as_ref().is_some_and(|u| u.required) {
+                            app.update = None;
+                        }
                         app.report(crate::i18n::t("Mise à jour"), &e);
                     }
                 }
@@ -769,6 +847,46 @@ impl App {
 
     /// "The Rust engine takes a long time to install": shown at each install of a Rust 26.3
     /// instance, while it lasts, so a long wait is not taken for a freeze.
+    /// While a job's progress stays still for 30 s (the Rust engine preparing Minecraft's
+    /// resources, the first launch: tens of thousands of files), a small note in the corner says
+    /// it is not frozen.
+    fn stall_note(&mut self, ctx: &egui::Context) {
+        let now = ctx.input(|i| i.time);
+        let Some(job) = self.core.jobs.running().into_iter().next() else {
+            self.stall = None;
+            return;
+        };
+        let state = format!("{}|{}|{:.4}", job.title, job.stage(), job.fraction());
+        let since = match &self.stall {
+            Some((last, since)) if *last == state => *since,
+            _ => {
+                self.stall = Some((state, now));
+                now
+            }
+        };
+        ctx.request_repaint_after(std::time::Duration::from_secs(1));
+        if now - since < 30.0 {
+            return;
+        }
+        egui::Window::new("stall-note")
+            .title_bar(false)
+            .resizable(false)
+            .collapsible(false)
+            .anchor(egui::Align2::LEFT_BOTTOM, Vec2::new(100.0, -20.0))
+            .fixed_size(Vec2::new(380.0, 0.0))
+            .frame(egui::Frame::window(&ctx.style()).stroke(egui::Stroke::new(1.5, ACCENT())).inner_margin(egui::Margin::same(14)))
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(RichText::new(crate::i18n::t("Pas d'inquiétude, rien n'est bloqué")).strong());
+                });
+                ui.add_space(4.0);
+                ui.add(egui::Label::new(theme::muted(crate::i18n::t(
+                    "Si ça a l'air figé, c'est normal : YOUlauncher prépare les ressources de Minecraft à partir de ton jeu officiel (des dizaines de milliers de fichiers, une seule fois). Laisse-le finir sans le fermer.",
+                ))).wrap());
+            });
+    }
+
     fn long_install_dialog(&mut self, ctx: &egui::Context) {
         let Some(name) = self.long_install.clone() else { return };
         let busy = self.instances.iter().find(|i| i.name == name).is_some_and(|i| self.core.jobs.is_busy(&Resume::Instance { id: i.id.clone() }));
@@ -870,6 +988,7 @@ impl eframe::App for App {
             ctx.request_repaint_after(Duration::from_secs(1));
         }
 
+        self.title_bar(ctx);
         self.rail(ctx);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::BG()).inner_margin(Margin { left: 30, right: 22, top: 24, bottom: 12 }))
@@ -902,7 +1021,9 @@ impl eframe::App for App {
         pages::play::dialogs(self, ctx);
         pages::versions::dialogs(self, ctx);
         self.long_install_dialog(ctx);
+        self.stall_note(ctx);
         pages::setup::show(self, ctx);
+        pages::tutorial::show(self, ctx);
         pages::changelog::show(self, ctx);
         self.toasts(ctx);
         self.confirm_dialog(ctx);
@@ -917,4 +1038,68 @@ pub fn header(ui: &mut egui::Ui, title: &str, subtitle: &str) {
         ui.label(theme::muted(subtitle));
     }
     ui.add_space(14.0);
+}
+
+/// The title bar's buttons (`App::title_bar`).
+#[derive(Clone, Copy)]
+enum Glyph {
+    Minimize,
+    Maximize,
+    Restore,
+    Close,
+}
+
+/// A title bar button's symbol, drawn with lines (the fonts have no such glyphs).
+fn draw_glyph(painter: &egui::Painter, c: Pos2, glyph: Glyph, color: Color32) {
+    let stroke = Stroke::new(1.0_f32, color);
+    match glyph {
+        Glyph::Minimize => {
+            painter.line_segment([Pos2::new(c.x - 5.0, c.y), Pos2::new(c.x + 5.0, c.y)], stroke);
+        }
+        Glyph::Maximize => {
+            painter.rect_stroke(Rect::from_center_size(c, Vec2::splat(10.0)), CornerRadius::ZERO, stroke, StrokeKind::Inside);
+        }
+        Glyph::Restore => {
+            painter.rect_stroke(Rect::from_center_size(c + Vec2::new(-1.5, 1.5), Vec2::splat(8.0)), CornerRadius::ZERO, stroke, StrokeKind::Inside);
+            painter.line_segment([Pos2::new(c.x - 2.5, c.y - 4.5), Pos2::new(c.x + 4.5, c.y - 4.5)], stroke);
+            painter.line_segment([Pos2::new(c.x + 4.5, c.y - 4.5), Pos2::new(c.x + 4.5, c.y + 2.5)], stroke);
+        }
+        Glyph::Close => {
+            painter.line_segment([c + Vec2::new(-5.0, -5.0), c + Vec2::new(5.0, 5.0)], stroke);
+            painter.line_segment([c + Vec2::new(-5.0, 5.0), c + Vec2::new(5.0, -5.0)], stroke);
+        }
+    }
+}
+
+/// Without the system's frame, the window's edges and corners resize it: the pointer within a few
+/// points of one shows the resize cursor, and a press there starts the system's resize.
+fn resize_edges(ctx: &egui::Context) {
+    use egui::{CursorIcon, ResizeDirection as D};
+    const BAND: f32 = 5.0;
+    let screen = ctx.screen_rect();
+    let Some(at) = ctx.input(|i| i.pointer.hover_pos()) else {
+        return;
+    };
+    let (left, right) = (at.x - screen.left() < BAND, screen.right() - at.x < BAND);
+    let (top, bottom) = (at.y - screen.top() < BAND, screen.bottom() - at.y < BAND);
+    let dir = match (left, right, top, bottom) {
+        (true, _, true, _) => D::NorthWest,
+        (_, true, true, _) => D::NorthEast,
+        (true, _, _, true) => D::SouthWest,
+        (_, true, _, true) => D::SouthEast,
+        (true, ..) => D::West,
+        (_, true, ..) => D::East,
+        (_, _, true, _) => D::North,
+        (.., true) => D::South,
+        _ => return,
+    };
+    ctx.set_cursor_icon(match dir {
+        D::North | D::South => CursorIcon::ResizeVertical,
+        D::East | D::West => CursorIcon::ResizeHorizontal,
+        D::NorthWest | D::SouthEast => CursorIcon::ResizeNwSe,
+        D::NorthEast | D::SouthWest => CursorIcon::ResizeNeSw,
+    });
+    if ctx.input(|i| i.pointer.primary_pressed()) {
+        ctx.send_viewport_cmd(egui::ViewportCommand::BeginResize(dir));
+    }
 }

@@ -244,4 +244,8 @@ fn save(app: &mut App, st: &State) {
     app.versions.invalidate();
     app.sync_official_launcher();
     app.notify(Level::Success, crate::i18n::t("Réglages enregistrés. Bon jeu !"));
+    // Then the tutorial, the first time.
+    if !app.core.settings().tutorial_done {
+        app.tutorial = Some(crate::pages::tutorial::State::default());
+    }
 }

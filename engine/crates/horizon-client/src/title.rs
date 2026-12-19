@@ -287,6 +287,9 @@ pub enum Alert {
     /// `symlink_warning.title.world`
     /// (`NoticeWithLinkScreen.createWorldSymlinkWarningScreen`).
     Symlink,
+    /// YOUlauncher (Switch): Open World Folder answered by the platform's folder window
+    /// (`desktop::FOLDER_HANDLER`), the PC's address and code, as the pack screen's.
+    FromPc,
 }
 #[derive(Clone, Debug)]
 pub enum Mode {
@@ -2466,6 +2469,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                         "symlink_warning.title.world",
                         "The world folder contains links",
                     ),
+                    Some(Alert::FromPc) => get("youlauncher.world_folder.title", "World and PC"),
                     None => get("selectWorld.access_failure", "Failed to access world"),
                 };
                 ScreenInfo::new("world_error", join(&[&title, message]))
@@ -3109,6 +3113,31 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             (Mode::Edit { world, name, .. }, Some(id @ (30..=36))) => {
                 let world = world.clone();
                 let name = name.clone();
+                // A platform without a file manager (YOUlauncher on the Switch): the world's
+                // folder (or the backups') is the window that exchanges it with the PC. Android
+                // opens it in the phone's file app (`desktop::OPEN_PATH`).
+                if cfg!(target_os = "horizon")
+                    && matches!(id, 31 | 33)
+                    && let Some(handler) = crate::desktop::FOLDER_HANDLER.get()
+                {
+                    let dir = if id == 31 {
+                        self.saves.join(&world.folder)
+                    } else {
+                        world_management::backups_path(&self.saves)
+                    };
+                    match handler(&dir) {
+                        Ok(message) => {
+                            let return_to = Box::new(self.mode.clone());
+                            self.set_mode(Mode::Error {
+                                message,
+                                return_to,
+                                alert: Some(Alert::FromPc),
+                            });
+                        }
+                        Err(error) => self.failed(error),
+                    }
+                    return Action::None;
+                }
                 let result = match id {
                     30 => world_management::reset_icon(&self.saves, &world.folder),
                     31 => world_management::open_folder(&self.saves.join(&world.folder)),

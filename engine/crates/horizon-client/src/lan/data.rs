@@ -75,12 +75,16 @@ pub const BIOME_REGISTRY: &str = "minecraft:worldgen/biome";
 /// server's biome registry that it lacks built from their data, and the ones
 /// it has whose data differs from its own file (a pack's or a mod's
 /// replacement) replaced, keeping their ids; None when there are none.
+/// `older`: the server plays an older release, whose data for the biomes the game has is in that
+/// release's format: those keep the game's own (YOUlauncher).
 pub fn client_biomes(
     known: &crate::biome::Biomes,
     registry: &[(String, Option<Tag>)],
+    older: bool,
 ) -> Option<crate::biome::Biomes> {
     let files: Vec<(&str, Value)> = registry
         .iter()
+        .filter(|(name, _)| !older || known.builtin_file(name).is_none())
         .filter_map(|(name, data)| {
             let json = crate::scoreboard::tag_to_json(data.as_ref()?);
             // Both sides through the NBT form: it turns 0.8 into the float it is sent as.

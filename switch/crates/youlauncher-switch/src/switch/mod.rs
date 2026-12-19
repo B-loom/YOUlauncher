@@ -3,6 +3,7 @@
 mod boost;
 mod clocks;
 mod frames;
+mod ftp;
 mod game;
 mod gfx;
 mod i18n;
@@ -55,7 +56,7 @@ pub fn run() {
     let applet = unsafe { nx::__nx_applet_type };
     log!(
         "applet type {applet} ({}), operation mode {}",
-        if applet == nx::AppletType_Application || applet == nx::AppletType_SystemApplication {
+        if full_memory() {
             "application: full memory"
         } else {
             "applet: reduced memory, start from a game's title for full memory"
@@ -245,4 +246,11 @@ fn refused_allocation(layout: std::alloc::Layout) {
         layout.size(),
         refused_allocation as fn(std::alloc::Layout) as usize
     );
+}
+
+/// Started as an application (a game's title held with R), not as an applet (the Homebrew Menu
+/// from the Album): only then does the Switch give the memory the game needs.
+pub fn full_memory() -> bool {
+    let applet = unsafe { nx::__nx_applet_type };
+    applet == nx::AppletType_Application || applet == nx::AppletType_SystemApplication
 }
