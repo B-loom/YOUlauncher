@@ -853,3 +853,9 @@ Minecraft est une marque de Mojang AB et Microsoft. Nintendo Switch est une marq
 Android est une marque de Google LLC.
 YOUlauncher n'est ni affilié ni approuvé par Mojang, Microsoft, Nintendo ou Google, et ne distribue aucun
 fichier du jeu : ils viennent de ta propre copie.
+
+---
+
+### 👀 Project views · Vues du projet
+
+<img src="https://count.getloli.com/@B-loom-YOUlauncher?name=B-loom-YOUlauncher&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto" alt="YOUlauncher view counter"/>
